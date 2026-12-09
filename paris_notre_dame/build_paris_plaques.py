@@ -291,10 +291,13 @@ def place_one_plaque_live(spec: PlaqueSpec) -> tuple[str, tuple[int, int, int]]:
     time.sleep(0.18)
 
     # Limpiar placas previas cercanas para garantizar idempotencia total
-    mc_bridge.request_json(
-        "/mcp/command",
-        {"command": f"execute positioned {spec.x} {spec.y_hint} {spec.z} run kill @e[tag=paris_plaque,distance=..10]"},
-    )
+    try:
+        mc_bridge.request_json(
+            "/mcp/command",
+            {"command": f"execute positioned {spec.x} {spec.y_hint} {spec.z} if entity @e[tag=paris_plaque,distance=..10] run kill @e[tag=paris_plaque,distance=..10]"},
+        )
+    except mc_bridge.BridgeConnectionError:
+        pass
 
     grid = _read_box(spec.x - 6, 61, spec.z - 6, spec.x + 6, 74, spec.z + 6)
 

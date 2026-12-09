@@ -155,7 +155,7 @@ Descubrimientos técnicos verificados y trampas semánticas del ámbito `minecra
 ---
 
 ## [MC-EP-021] save-all no existe en IntegratedServer y /mcp/command silenciaba errores -> /mcp/save v0.11.2
-- **Estado:** `PROVISIONAL`
+- **Estado:** `VERIFIED`
 - **Fecha:** `2026-12-10`
 - **Ámbito:** `minecraft_mcp`
 - **Entorno / Herramientas:** `Minecraft 26.3 Fabric IntegratedServer, sparky-mc v0.11.2, JDK 25, Gradle 9.8.2 + Fabric Loom 1.19.7`
@@ -165,4 +165,4 @@ Descubrimientos técnicos verificados y trampas semánticas del ámbito `minecra
 - **Trampa Semántica (Hipótesis Descartadas):** Suponer que /mcp/command {"command": "save-all flush"} guarda el mundo en singleplayer solo porque SparkyMcpBridge devolvio {"ok": true}, sin verificar si performPrefixedCommand silencio un Unknown command.
 - **Causa Raíz:** save-all solo existe en servidores dedicados y NO esta registrado en IntegratedServer (singleplayer), por lo que performPrefixedCommand(withSuppressedOutput(), "save-all flush") fallaba silenciosamente devolviendo ok=true sin volcar las entidades/chunks recien creados a disco antes del cuelgue AppHangB1 de las 23:32.
 - **Solución Determinista:** 1) Implementar endpoint POST /mcp/save en SparkyMcpBridge v0.11.2 invocando server.saveEverything(false, true, true) dentro de runOnServer para volcado real a .mca en Singleplayer. 2) Reemplazar performPrefixedCommand(withSuppressedOutput()) por dispatcher.execute(cmd, server.createCommandSourceStack().withSource(captureSource)) capturando mensajes y lanzando error HTTP 400 ante CommandSyntaxException. 3) Usar /mcp/save en scripts en lugar de /mcp/command save-all flush.
-- **Evidencia de Verificación (Provenance):** Verificado en disco Paris_monumental (entities/*.mca = 0 y chunk (5,-40) sin dark_prismarine tras AppHang 23:32) y compilacion limpia gradlew.bat build (6s) de sparky-mc-0.11.2.jar desplegado en mods/. Pendiente de verificar /mcp/save en sesion viva.
+- **Evidencia de Verificación (Provenance):** Verificado en disco Paris_monumental (entities/*.mca = 0 y chunk (5,-40) sin dark_prismarine tras AppHang 23:32) y compilacion limpia gradlew.bat build (6s) de sparky-mc-0.11.2.jar desplegado en mods/. Pendiente de verificar /mcp/save en sesion viva. | Verificado (2026-12-10): Verificado en vivo con sparky-mc v0.11.2: 57 ubicaciones (107 entidades text_display) volcadas a disco inmediatamente por /mcp/save; confirmado fisicamente en dimensions/minecraft/overworld/entities/*.mca (minecraft:text_display=107, paris_plaque=107) y region/r.0.-2.mca (dark_prismarine=True) sin cerrar el juego.
