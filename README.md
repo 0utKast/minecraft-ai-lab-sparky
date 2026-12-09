@@ -2,6 +2,8 @@
 
 Portal central de lanzamientos, guías y noticias: **[videotutoriales.com](https://videotutoriales.com/)**
 
+Videotutorial 4K (ES): **[Mirar por el Telescopio: Minecraft como Laboratorio de IA con MCP, Blender y Sociedad Viva](https://www.youtube.com/watch?v=BHITWy0SF4w)**
+
 > **Open Modding & Open Lab (MIT):** Todo el código, modelos esculpidos en Blender, scripts de voxelización, verificación peatonal BFS 3D y sistema de ciudadanos vivos se distribuye sin dependencias privativas para que cualquiera pueda replicar, estudiar y ampliar este laboratorio sobre **Minecraft Java 26.3 (Fabric)**.
 
 ---

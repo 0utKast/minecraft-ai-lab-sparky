@@ -126,7 +126,7 @@ def upload_video(
     }
     media = MediaFileUpload(
         str(video_path),
-        chunksize=16 * 1024 * 1024,
+        chunksize=64 * 1024 * 1024,
         resumable=True,
         mimetype="video/mp4",
     )
@@ -139,12 +139,12 @@ def upload_video(
             status, response = request.next_chunk()
             if status:
                 pct = int(status.progress() * 100)
-                print(f"  [Subida YouTube] {pct:3d}% completado...")
+                print(f"  [Subida YouTube] {pct:3d}% completado...", flush=True)
         except HttpError as err:
             if err.resp.status in (500, 502, 503, 504) and retries < 5:
                 retries += 1
                 wait_s = 2 ** retries
-                print(f"  [Reintento {retries}/5] HTTP {err.resp.status}, esperando {wait_s}s...")
+                print(f"  [Reintento {retries}/5] HTTP {err.resp.status}, esperando {wait_s}s...", flush=True)
                 time.sleep(wait_s)
                 continue
             raise
@@ -201,7 +201,7 @@ def main() -> None:
         raise FileNotFoundError(f"Debes indicar un archivo --video válido (recibido: {args.video}).")
 
     size_mb = args.video.stat().st_size / (1024 * 1024)
-    print(f"Iniciando subida resumible de {args.video.name} ({size_mb:.1f} MB)...")
+    print(f"Iniciando subida resumible de {args.video.name} ({size_mb:.1f} MB)...", flush=True)
     resp = upload_video(youtube, args.video, title, description, args.privacy, DEFAULT_TAGS)
     vid_id = resp.get("id", "")
 
