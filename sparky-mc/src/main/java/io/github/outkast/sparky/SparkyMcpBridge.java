@@ -9,6 +9,8 @@ import com.google.gson.JsonParser;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
+import net.minecraft.commands.CommandSource;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -157,6 +159,7 @@ public final class SparkyMcpBridge {
 			this.httpServer.createContext("/mcp/set_blocks", ex -> handleRoute(ex, true, this::handleSetBlocks));
 			this.httpServer.createContext("/mcp/undo", ex -> handleRoute(ex, true, this::handleUndo));
 			this.httpServer.createContext("/mcp/command", ex -> handleRoute(ex, true, this::handleCommand));
+			this.httpServer.createContext("/mcp/save", ex -> handleRoute(ex, true, this::handleSave));
 			this.httpServer.createContext("/mcp/teleport", ex -> handleRoute(ex, true, this::handleTeleport));
 			this.httpServer.createContext("/mcp/sign", ex -> handleRoute(ex, true, this::handleSign));
 			this.httpServer.createContext("/mcp/sparky_order", ex -> handleRoute(ex, true, this::handleSparkyOrder));
@@ -215,7 +218,7 @@ public final class SparkyMcpBridge {
 		return runOnServer(server, () -> {
 			JsonObject out = new JsonObject();
 			out.addProperty("ok", true);
-			out.addProperty("version", "0.11.1");
+			out.addProperty("version", "0.11.2");
 			out.addProperty("mc_version", "26.3");
 			out.addProperty("port", this.port);
 			JsonArray players = new JsonArray();
@@ -576,10 +579,55 @@ public final class SparkyMcpBridge {
 		}
 		String cmd = rawCmd.startsWith("/") ? rawCmd.substring(1).trim() : rawCmd;
 		return runOnServer(server, () -> {
-			server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), cmd);
+			List<String> messages = new ArrayList<>();
+			CommandSource captureSource = new CommandSource() {
+				@Override
+				public void sendSystemMessage(Component component) {
+					messages.add(component.getString());
+				}
+
+				@Override
+				public boolean acceptsSuccess() {
+					return true;
+				}
+
+				@Override
+				public boolean acceptsFailure() {
+					return true;
+				}
+
+				@Override
+				public boolean shouldInformAdmins() {
+					return false;
+				}
+			};
+			CommandSourceStack source = server.createCommandSourceStack().withSource(captureSource);
 			JsonObject out = new JsonObject();
-			out.addProperty("ok", true);
 			out.addProperty("command", cmd);
+			try {
+				int result = server.getCommands().getDispatcher().execute(cmd, source);
+				out.addProperty("ok", true);
+				out.addProperty("result", result);
+			} catch (CommandSyntaxException e) {
+				out.addProperty("ok", false);
+				out.addProperty("error", e.getMessage());
+			}
+			JsonArray msgArr = new JsonArray();
+			for (String m : messages) {
+				msgArr.add(m);
+			}
+			out.add("messages", msgArr);
+			return out;
+		});
+	}
+
+	private JsonObject handleSave(HttpExchange exchange, JsonObject body, MinecraftServer server) throws Exception {
+		return runOnServer(server, () -> {
+			boolean saved = server.saveEverything(false, true, true);
+			JsonObject out = new JsonObject();
+			out.addProperty("ok", saved);
+			out.addProperty("saved", saved);
+			out.addProperty("flushed", true);
 			return out;
 		});
 	}

@@ -979,8 +979,10 @@ def inject_live(builder: Phase4BHotelDeVilleBuilder, batch_size: int = 16384, wa
         },
     )
     mc_bridge.request_json("/mcp/command", {"command": "forceload remove all"})
-    mc_bridge.request_json("/mcp/command", {"command": "save-all flush"})
-    print(f"=== FASE 4B COMPLETADA EN VIVO: {total_sent:,} bloques + save-all flush OK ===")
+    save_res = mc_bridge.request_json("/mcp/save", {})
+    if not save_res.get("saved"):
+        raise RuntimeError(f"Error al guardar el mundo con /mcp/save: {save_res}")
+    print(f"=== FASE 4B COMPLETADA EN VIVO: {total_sent:,} bloques + /mcp/save FLUSH OK ===")
     return total_sent
 
 

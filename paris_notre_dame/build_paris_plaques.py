@@ -310,7 +310,9 @@ def place_one_plaque_live(spec: PlaqueSpec) -> tuple[str, tuple[int, int, int]]:
         wz = (fz - vz) + 0.5 + vz * 0.58
         yaw = DIR_TO_YAW[facing]
         nbt = build_text_display_nbt(spec, yaw)
-        mc_bridge.request_json("/mcp/command", {"command": f"summon minecraft:text_display {wx:.2f} {wy + 0.35:.2f} {wz:.2f} {nbt}"})
+        res = mc_bridge.request_json("/mcp/command", {"command": f"summon minecraft:text_display {wx:.2f} {wy + 0.35:.2f} {wz:.2f} {nbt}"})
+        if not res.get("ok"):
+            raise RuntimeError(f"Error al crear placa {spec.title} en muro: {res}")
         return f"WALL({facing})", (fx, wy, fz)
 
     spot = _find_post_spot(grid, spec.x, spec.z, spec.y_hint)
@@ -335,7 +337,9 @@ def place_one_plaque_live(spec: PlaqueSpec) -> tuple[str, tuple[int, int, int]]:
         sz = pz + 0.5 + vz * 0.55
         yaw = DIR_TO_YAW[facing]
         nbt = build_text_display_nbt(spec, yaw)
-        mc_bridge.request_json("/mcp/command", {"command": f"summon minecraft:text_display {sx:.2f} {py + 3.5:.2f} {sz:.2f} {nbt}"})
+        res = mc_bridge.request_json("/mcp/command", {"command": f"summon minecraft:text_display {sx:.2f} {py + 3.5:.2f} {sz:.2f} {nbt}"})
+        if not res.get("ok"):
+            raise RuntimeError(f"Error al crear placa {spec.title} en poste: {res}")
     return f"POST({spec.axis})", (px, py, pz)
 
 
@@ -435,8 +439,10 @@ def inject_live() -> None:
         print(f"  [{idx:02d}/{len(PLAQUES)}] {spec.title:28s} | {spec.arr:12s} | {how:10s} @ {pos}", flush=True)
 
     mc_bridge.request_json("/mcp/command", {"command": "forceload remove all"})
-    mc_bridge.request_json("/mcp/command", {"command": "save-all flush"})
-    print(f"=== PLACAS PARISINAS COMPLETADAS: {len(PLAQUES)} ubicaciones (Wall={stats['wall']}, Post={stats['post']}) + save-all flush OK ===")
+    save_res = mc_bridge.request_json("/mcp/save", {})
+    if not save_res.get("saved"):
+        raise RuntimeError(f"Error al guardar el mundo con /mcp/save: {save_res}")
+    print(f"=== PLACAS PARISINAS COMPLETADAS: {len(PLAQUES)} ubicaciones (Wall={stats['wall']}, Post={stats['post']}) + /mcp/save FLUSH OK ===")
 
 
 def main() -> None:

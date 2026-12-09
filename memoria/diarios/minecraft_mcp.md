@@ -151,3 +151,18 @@ Descubrimientos técnicos verificados y trampas semánticas del ámbito `minecra
 - **Causa Raíz:** Colocar 8 edificios densos de mayor altura en la franja intermedia entre la Plaza Mayor y el Puerto redujo los corredores peatonales y provoco apinamiento visual y desplazamiento masivo de los aldeanos hacia la plaza.
 - **Solución Determinista:** Disenar primero un plano urbano 2D con presupuesto de suelo abierto (81.0% abierto: Parques=417m2 [40.5%], Calles/Plazuelas=417m2 [40.5%], Edificios=196m2 [19.0%]), limitar la altura de las 4 edificaciones a 8-12 bloques (Casa Marinera 9b, Taberna 10b, Panaderia 8b, Casa Torreon 12b) dejando amplios pasillos visuales hacia el mar y Puerto, incorporar 2 parques costeros con Pozo y Pergola, validar navegabilidad a pie mediante BFS 3D completo (15/15 destinos alcanzables, 1593 celdas transitables en Barrios+Puerto) y desplegar en vivo tras limpiar Oleada 0 respetando celdas protegidas de Fase 2 y Fase 3 v2, cerrando con save-all.
 - **Evidencia de Verificación (Provenance):** task-1869 (exit_code=0, duration 1m5s): C:\Python313\python.exe c:\proyectos_python\Mods_Minecraft\villa_costera\build_phase4_v2_village.py --live --wave-delay 0.8 -> 49672 bloques enviados (Oleada 0 limpieza 38459 + Oleada 1 Plazuelas 5797 + Oleada 2 Parques 3622 + 6 modelos voxelizados en 2 tramos + Oleada 4 mobiliario 7) + 6 habitantes invocados, BFS 3D 15/15 destinos, save-all OK.
+
+---
+
+## [MC-EP-021] save-all no existe en IntegratedServer y /mcp/command silenciaba errores -> /mcp/save v0.11.2
+- **Estado:** `PROVISIONAL`
+- **Fecha:** `2026-12-10`
+- **Ámbito:** `minecraft_mcp`
+- **Entorno / Herramientas:** `Minecraft 26.3 Fabric IntegratedServer, sparky-mc v0.11.2, JDK 25, Gradle 9.8.2 + Fabric Loom 1.19.7`
+- **Ocurrencias:** `1`
+- **Regla Promovida:** `Ninguna`
+- **Síntoma / Log Exacto:** Las 57 placas parisinas (text_display + postes dark_prismarine) colocadas en la sesion de las 23:12 desaparecieron por completo tras el bloqueo y reinicio de las 23:56, verificandose 0 text_display y 0 dark_prismarine guardados en los .mca de Paris_monumental.
+- **Trampa Semántica (Hipótesis Descartadas):** Suponer que /mcp/command {"command": "save-all flush"} guarda el mundo en singleplayer solo porque SparkyMcpBridge devolvio {"ok": true}, sin verificar si performPrefixedCommand silencio un Unknown command.
+- **Causa Raíz:** save-all solo existe en servidores dedicados y NO esta registrado en IntegratedServer (singleplayer), por lo que performPrefixedCommand(withSuppressedOutput(), "save-all flush") fallaba silenciosamente devolviendo ok=true sin volcar las entidades/chunks recien creados a disco antes del cuelgue AppHangB1 de las 23:32.
+- **Solución Determinista:** 1) Implementar endpoint POST /mcp/save en SparkyMcpBridge v0.11.2 invocando server.saveEverything(false, true, true) dentro de runOnServer para volcado real a .mca en Singleplayer. 2) Reemplazar performPrefixedCommand(withSuppressedOutput()) por dispatcher.execute(cmd, server.createCommandSourceStack().withSource(captureSource)) capturando mensajes y lanzando error HTTP 400 ante CommandSyntaxException. 3) Usar /mcp/save en scripts en lugar de /mcp/command save-all flush.
+- **Evidencia de Verificación (Provenance):** Verificado en disco Paris_monumental (entities/*.mca = 0 y chunk (5,-40) sin dark_prismarine tras AppHang 23:32) y compilacion limpia gradlew.bat build (6s) de sparky-mc-0.11.2.jar desplegado en mods/. Pendiente de verificar /mcp/save en sesion viva.
