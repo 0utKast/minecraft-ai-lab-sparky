@@ -24,3 +24,8 @@ Cumpliendo la **Open Modding Policy** del proyecto, todos los conjuntos de datos
 - **OpenStreetMap API v0.6 (`ODbL 1.0`):** `22191` elementos (`2501` ways) en el corredor Rue de Rivoli -> Tour Saint-Jacques -> Place du Châtelet y Pont au Change.
 - **IGN France BD TOPO® v3 (`Licence Ouverte Etalab 2.0`):** `557` polígonos edificados con cotas métricas reales.
 - **Ville de Paris Open Data (`ODbL 1.0`):** `770` árboles (`les-arbres`) y `1089` farolas (`eclairage-public`) en un radio de `340 m` alrededor de Place du Châtelet.
+
+## Extensión Île de la Cité Oeste (Fase 6 — Conciergerie, Sainte-Chapelle y Palais de Justice)
+- **OpenStreetMap API v0.6 (`ODbL 1.0`):** `15265` elementos (`1857` ways) en el corredor Boulevard du Palais -> Conciergerie -> Sainte-Chapelle -> Pont Saint-Michel.
+- **IGN France BD TOPO® v3 (`Licence Ouverte Etalab 2.0`):** `287` polígonos edificados con cotas métricas reales.
+- **Ville de Paris Open Data (`ODbL 1.0`):** `484` árboles (`les-arbres`) y `809` farolas (`eclairage-public`) en un radio de `320 m` sobre la Île de la Cité Oeste.

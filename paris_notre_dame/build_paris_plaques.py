@@ -42,8 +42,8 @@ if hasattr(sys.stdout, "reconfigure"):
 
 MAP_PATH = PARIS_DIR / "paris_plaques_map.png"
 
-# Dominio continuo completo construido (Fases 1–5)
-WORLD_XMIN, WORLD_XMAX = -645, 285
+# Dominio continuo completo construido (Fases 1–6)
+WORLD_XMIN, WORLD_XMAX = -725, 285
 WORLD_ZMIN, WORLD_ZMAX = -865, 212
 
 # ARGB firmado 32 bits para #FF0E2D6E (azul esmalte Paris) = 0xFF0E2D6E - 2^32
@@ -201,6 +201,24 @@ PLAQUES: list[PlaqueSpec] = [
     PlaqueSpec("street", "AVENUE VICTORIA", "1er ARR.", "", -540, -610, "post", "ns", 64, 1.25),
     PlaqueSpec("street", "BOULEVARD DE SÉBASTOPOL", "4e / 1er ARR.", "", -412, -790, "post", "ew", 64, 1.30),
     PlaqueSpec("street", "BOULEVARD DE SÉBASTOPOL", "4e / 1er ARR.", "", -418, -660, "post", "ew", 64, 1.30),
+
+    # === 8. EXTENSIÓN FASE 6: ÎLE DE LA CITÉ OESTE (CONCIERGERIE, SAINTE-CHAPELLE, PALAIS & PONT ST-MICHEL) ===
+    PlaqueSpec("bridge", "PONT SAINT-MICHEL", "1er / 4e ARR.", "Petit Bras de la Seine", -458, 52, "post", "ns", 64, 1.45),
+    PlaqueSpec("bridge", "PONT SAINT-MICHEL", "5e / 6e ARR.", "Place Saint-Michel", -468, 140, "post", "ns", 64, 1.45),
+    PlaqueSpec("square", "TOUR DE L'HORLOGE", "1er ARR.", "Horloge Royale • 1370", -445, -306, "post", "ew", 64, 1.40),
+    PlaqueSpec("square", "LA CONCIERGERIE", "1er ARR.", "Salle des Gens d'Armes", -508, -311, "post", "ns", 64, 1.40),
+    PlaqueSpec("square", "TOURS CÉSAR & D'ARGENT", "1er ARR.", "Conciergerie • Quai Horloge", -547, -320, "post", "ns", 64, 1.35),
+    PlaqueSpec("square", "TOUR BONBEC", "1er ARR.", "Conciergerie • 1250", -615, -318, "post", "ns", 64, 1.35),
+    PlaqueSpec("square", "TRIBUNAL DE COMMERCE", "4e ARR.", "Coupole Renaissance", -404, -255, "post", "ew", 64, 1.40),
+    PlaqueSpec("square", "COUR DE MAI", "1er ARR.", "Grille Dorée • Palais Justice", -440, -172, "post", "ew", 64, 1.40),
+    PlaqueSpec("square", "PALAIS DE JUSTICE", "1er ARR.", "Peristyle Monumental", -482, -172, "post", "ew", 64, 1.35),
+    PlaqueSpec("square", "LA SAINTE-CHAPELLE", "1er ARR.", "Vitraux & Flèche 75 m (1248)", -548, -130, "post", "ew", 64, 1.45),
+    PlaqueSpec("quai", "QUAI DE L'HORLOGE", "1er ARR.", "Île de la Cité", -485, -322, "post", "ns", 64, 1.25),
+    PlaqueSpec("quai", "QUAI DE L'HORLOGE", "1er ARR.", "Île de la Cité", -585, -322, "post", "ns", 64, 1.25),
+    PlaqueSpec("quai", "QUAI DES ORFÈVRES", "1er ARR.", "Petit Bras • Tour Pointue", -520, 38, "post", "ns", 64, 1.25),
+    PlaqueSpec("quai", "QUAI DES ORFÈVRES", "1er ARR.", "36 Quai des Orfèvres", -630, 0, "post", "ns", 64, 1.25),
+    PlaqueSpec("street", "BOULEVARD DU PALAIS", "1er / 4e ARR.", "", -432, -245, "post", "ew", 64, 1.30),
+    PlaqueSpec("street", "BOULEVARD DU PALAIS", "1er / 4e ARR.", "", -448, -60, "post", "ew", 64, 1.30),
 ]
 
 
@@ -390,6 +408,10 @@ def validate_offline_and_map() -> dict[str, Any]:
 
     # Franjas de referencia del Sena y ejes principales
     for x0, z0, x1, z1, col, lbl in [
+        (-625, -318, -448, -268, (86, 74, 52), "Conciergerie"),
+        (-401, -309, -309, -201, (76, 66, 44), "Tribunal Commerce"),
+        (-625, -242, -445, -8, (64, 56, 42), "Palais de Justice"),
+        (-544, -146, -481, -115, (92, 68, 128), "Sainte-Chapelle"),
         (-488, -612, -377, -478, (54, 48, 36), "Place Châtelet"),
         (-628, -587, -489, -516, (76, 66, 44), "Théâtre Châtelet"),
         (-376, -590, -305, -521, (76, 66, 44), "Théâtre Ville"),
@@ -399,8 +421,8 @@ def validate_offline_and_map() -> dict[str, Any]:
         (94, -742, 237, -517, (76, 66, 44), "Palais HDV"),
         (-186, -54, 38, 108, (54, 48, 36), "Parvis ND"),
         (39, -29, 240, 45, (76, 66, 44), "Notre-Dame"),
-        (-640, -474, 285, -320, (24, 62, 108), "Grand Bras Seine"),
-        (-242, 105, 285, 165, (24, 62, 108), "Petit Bras Seine"),
+        (-720, -474, 285, -320, (24, 62, 108), "Grand Bras Seine"),
+        (-720, 45, 285, 165, (24, 62, 108), "Petit Bras Seine"),
     ]:
         px0, pz0 = to_px(x0, z0)
         px1, pz1 = to_px(x1, z1)
@@ -436,11 +458,11 @@ def validate_offline_and_map() -> dict[str, Any]:
     return {"total": len(PLAQUES), "counts": counts, "map": str(MAP_PATH)}
 
 
-def inject_live(only_west_of: int | None = None) -> None:
+def inject_live(only_west_of: int | None = None, min_index: int = 0) -> None:
     health = mc_bridge.request_json("/mcp/health")
     print(f"[Live OK] Conectado a Minecraft {health.get('mc_version')} | Jugadores: {health.get('players')}")
 
-    if only_west_of is None:
+    if only_west_of is None and min_index == 0:
         # Limpiar los dos carteles viejos de madera que ya sustituyen las placas parisinas
         mc_bridge.request_json("/mcp/command", {"command": "forceload remove all"})
         mc_bridge.request_json("/mcp/command", {"command": "forceload add 20 -645 100 -320"})
@@ -455,7 +477,7 @@ def inject_live(only_west_of: int | None = None) -> None:
             },
         )
 
-    selected = [p for p in PLAQUES if only_west_of is None or p.x <= only_west_of]
+    selected = [p for idx, p in enumerate(PLAQUES) if idx >= min_index and (only_west_of is None or p.x <= only_west_of)]
     stats = {"wall": 0, "post": 0}
     for idx, spec in enumerate(selected, start=1):
         how, pos = place_one_plaque_live(spec)
@@ -478,6 +500,7 @@ def main() -> None:
     grp.add_argument("--dry-run", action="store_true", help="Valida ubicaciones y genera paris_plaques_map.png.")
     grp.add_argument("--live", action="store_true", help="Coloca todas las placas en directo en Minecraft 26.3.")
     parser.add_argument("--only-west-of", type=int, default=None, help="Coloca solo placas con X <= valor (ej. -243 para Fase 5).")
+    parser.add_argument("--min-index", type=int, default=0, help="Índice inicial en PLAQUES (ej. 72 para solo Fase 6).")
     args = parser.parse_args()
 
     res = validate_offline_and_map()
@@ -489,7 +512,7 @@ def main() -> None:
         print("[Dry-Run OK] CERO cambios en Minecraft.")
         return
 
-    inject_live(only_west_of=args.only_west_of)
+    inject_live(only_west_of=args.only_west_of, min_index=args.min_index)
 
 
 if __name__ == "__main__":
