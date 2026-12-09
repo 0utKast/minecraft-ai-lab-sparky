@@ -19,3 +19,8 @@ Cumpliendo la **Open Modding Policy** del proyecto, todos los conjuntos de datos
 - **OpenStreetMap API v0.6 (`ODbL 1.0`):** `20313` elementos (`2109` ways) en el corredor Rue d'Arcole -> Place & Palais de l'Hôtel de Ville.
 - **IGN France BD TOPO® v3 (`Licence Ouverte Etalab 2.0`):** `318` polígonos edificados con cotas métricas reales.
 - **Ville de Paris Open Data (`ODbL 1.0`):** `562` árboles (`les-arbres`) y `658` farolas (`eclairage-public`) en un radio de `280 m` sobre la Place de l'Hôtel de Ville.
+
+## Extensión Oeste (Fase 5 — Rue de Rivoli, Tour Saint-Jacques y Place du Châtelet)
+- **OpenStreetMap API v0.6 (`ODbL 1.0`):** `22191` elementos (`2501` ways) en el corredor Rue de Rivoli -> Tour Saint-Jacques -> Place du Châtelet y Pont au Change.
+- **IGN France BD TOPO® v3 (`Licence Ouverte Etalab 2.0`):** `557` polígonos edificados con cotas métricas reales.
+- **Ville de Paris Open Data (`ODbL 1.0`):** `770` árboles (`les-arbres`) y `1089` farolas (`eclairage-public`) en un radio de `340 m` alrededor de Place du Châtelet.

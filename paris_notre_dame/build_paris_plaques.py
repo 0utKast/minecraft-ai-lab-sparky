@@ -42,9 +42,9 @@ if hasattr(sys.stdout, "reconfigure"):
 
 MAP_PATH = PARIS_DIR / "paris_plaques_map.png"
 
-# Dominio continuo completo construido (Fases 1–4B)
-WORLD_XMIN, WORLD_XMAX = -242, 285
-WORLD_ZMIN, WORLD_ZMAX = -760, 212
+# Dominio continuo completo construido (Fases 1–5)
+WORLD_XMIN, WORLD_XMAX = -645, 285
+WORLD_ZMIN, WORLD_ZMAX = -865, 212
 
 # ARGB firmado 32 bits para #FF0E2D6E (azul esmalte Paris) = 0xFF0E2D6E - 2^32
 PARIS_NAVY_BG = -15848082
@@ -184,6 +184,23 @@ PLAQUES: list[PlaqueSpec] = [
     PlaqueSpec("street", "RUE SAINT-JULIEN LE PAUVRE", "5e ARR.", "", -70, 182, "wall_or_post", "ew", 64, 1.15),
     PlaqueSpec("street", "RUE LAGRANGE", "5e ARR.", "", 18, 192, "wall_or_post", "ew", 64, 1.15),
     PlaqueSpec("street", "RUE DE L'HÔTEL COLBERT", "5e ARR.", "", 143, 200, "wall_or_post", "ew", 64, 1.15),
+
+    # === 7. EXTENSIÓN FASE 5: RUE DE RIVOLI OESTE, TOUR SAINT-JACQUES Y CHÂTELET (4e ARR.) ===
+    PlaqueSpec("bridge", "PONT AU CHANGE", "4e ARR.", "Grand Bras de la Seine", -429, -476, "post", "ns", 64, 1.45),
+    PlaqueSpec("bridge", "PONT AU CHANGE", "4e / 1er ARR.", "Île de la Cité", -425, -322, "post", "ns", 64, 1.45),
+    PlaqueSpec("square", "TOUR SAINT-JACQUES", "4e ARR.", "Square • Tour 54 m (1523)", -304, -686, "post", "ns", 64, 1.40),
+    PlaqueSpec("square", "SQUARE TOUR SAINT-JACQUES", "4e ARR.", "Accès Parc", -252, -672, "post", "ew", 64, 1.30),
+    PlaqueSpec("square", "PLACE DU CHÂTELET", "4e / 1er ARR.", "Fontaine du Palmier", -434, -568, "post", "ns", 64, 1.45),
+    PlaqueSpec("square", "THÉÂTRE DU CHÂTELET", "1er ARR.", "Façade Gabriel Davioud", -486, -553, "post", "ew", 64, 1.35),
+    PlaqueSpec("square", "THÉÂTRE DE LA VILLE", "4e ARR.", "Espace Sarah-Bernhardt", -380, -553, "post", "ew", 64, 1.35),
+    PlaqueSpec("quai", "QUAI DE LA MÉGISSERIE", "1er ARR.", "Rive Droite", -550, -474, "post", "ns", 64, 1.25),
+    PlaqueSpec("quai", "QUAI DE GESVRES", "4e ARR.", "Rive Droite", -320, -480, "post", "ns", 64, 1.25),
+    PlaqueSpec("street", "RUE DE RIVOLI", "4e / 1er ARR.", "Galeries Porticadas", -310, -752, "wall_or_post", "ns", 64, 1.25),
+    PlaqueSpec("street", "RUE DE RIVOLI", "1er ARR.", "Vers le Louvre ->", -540, -760, "wall_or_post", "ns", 64, 1.30),
+    PlaqueSpec("street", "AVENUE VICTORIA", "4e / 1er ARR.", "", -310, -614, "post", "ns", 64, 1.25),
+    PlaqueSpec("street", "AVENUE VICTORIA", "1er ARR.", "", -540, -610, "post", "ns", 64, 1.25),
+    PlaqueSpec("street", "BOULEVARD DE SÉBASTOPOL", "4e / 1er ARR.", "", -412, -790, "post", "ew", 64, 1.30),
+    PlaqueSpec("street", "BOULEVARD DE SÉBASTOPOL", "4e / 1er ARR.", "", -418, -660, "post", "ew", 64, 1.30),
 ]
 
 
@@ -373,11 +390,16 @@ def validate_offline_and_map() -> dict[str, Any]:
 
     # Franjas de referencia del Sena y ejes principales
     for x0, z0, x1, z1, col, lbl in [
+        (-488, -612, -377, -478, (54, 48, 36), "Place Châtelet"),
+        (-628, -587, -489, -516, (76, 66, 44), "Théâtre Châtelet"),
+        (-376, -590, -305, -521, (76, 66, 44), "Théâtre Ville"),
+        (-386, -732, -243, -631, (38, 66, 42), "Square St-Jacques"),
+        (-315, -713, -295, -693, (96, 86, 60), "Tour St-Jacques"),
         (-15, -744, 93, -490, (54, 48, 36), "Place HDV"),
         (94, -742, 237, -517, (76, 66, 44), "Palais HDV"),
         (-186, -54, 38, 108, (54, 48, 36), "Parvis ND"),
         (39, -29, 240, 45, (76, 66, 44), "Notre-Dame"),
-        (-242, -460, 285, -330, (24, 62, 108), "Grand Bras Seine"),
+        (-640, -474, 285, -320, (24, 62, 108), "Grand Bras Seine"),
         (-242, 105, 285, 165, (24, 62, 108), "Petit Bras Seine"),
     ]:
         px0, pz0 = to_px(x0, z0)
@@ -414,38 +436,40 @@ def validate_offline_and_map() -> dict[str, Any]:
     return {"total": len(PLAQUES), "counts": counts, "map": str(MAP_PATH)}
 
 
-def inject_live() -> None:
+def inject_live(only_west_of: int | None = None) -> None:
     health = mc_bridge.request_json("/mcp/health")
     print(f"[Live OK] Conectado a Minecraft {health.get('mc_version')} | Jugadores: {health.get('players')}")
 
-    # Limpiar los dos carteles viejos de madera que ya sustituyen las placas parisinas
-    mc_bridge.request_json("/mcp/command", {"command": "forceload remove all"})
-    mc_bridge.request_json("/mcp/command", {"command": "forceload add 20 -645 100 -320"})
-    time.sleep(0.35)
-    mc_bridge.request_json(
-        "/mcp/set_blocks",
-        {
-            "blocks": [
-                {"x": 33, "y": 64, "z": -330, "block": "minecraft:air"},
-                {"x": 92, "y": 64, "z": -632, "block": "minecraft:air"},
-            ]
-        },
-    )
+    if only_west_of is None:
+        # Limpiar los dos carteles viejos de madera que ya sustituyen las placas parisinas
+        mc_bridge.request_json("/mcp/command", {"command": "forceload remove all"})
+        mc_bridge.request_json("/mcp/command", {"command": "forceload add 20 -645 100 -320"})
+        time.sleep(0.35)
+        mc_bridge.request_json(
+            "/mcp/set_blocks",
+            {
+                "blocks": [
+                    {"x": 33, "y": 64, "z": -330, "block": "minecraft:air"},
+                    {"x": 92, "y": 64, "z": -632, "block": "minecraft:air"},
+                ]
+            },
+        )
 
+    selected = [p for p in PLAQUES if only_west_of is None or p.x <= only_west_of]
     stats = {"wall": 0, "post": 0}
-    for idx, spec in enumerate(PLAQUES, start=1):
+    for idx, spec in enumerate(selected, start=1):
         how, pos = place_one_plaque_live(spec)
         if how.startswith("WALL"):
             stats["wall"] += 1
         else:
             stats["post"] += 1
-        print(f"  [{idx:02d}/{len(PLAQUES)}] {spec.title:28s} | {spec.arr:12s} | {how:10s} @ {pos}", flush=True)
+        print(f"  [{idx:02d}/{len(selected)}] {spec.title:28s} | {spec.arr:12s} | {how:10s} @ {pos}", flush=True)
 
     mc_bridge.request_json("/mcp/command", {"command": "forceload remove all"})
     save_res = mc_bridge.request_json("/mcp/save", {})
     if not save_res.get("saved"):
         raise RuntimeError(f"Error al guardar el mundo con /mcp/save: {save_res}")
-    print(f"=== PLACAS PARISINAS COMPLETADAS: {len(PLAQUES)} ubicaciones (Wall={stats['wall']}, Post={stats['post']}) + /mcp/save FLUSH OK ===")
+    print(f"=== PLACAS PARISINAS COMPLETADAS: {len(selected)} ubicaciones (Wall={stats['wall']}, Post={stats['post']}) + /mcp/save FLUSH OK ===")
 
 
 def main() -> None:
@@ -453,6 +477,7 @@ def main() -> None:
     grp = parser.add_mutually_exclusive_group()
     grp.add_argument("--dry-run", action="store_true", help="Valida ubicaciones y genera paris_plaques_map.png.")
     grp.add_argument("--live", action="store_true", help="Coloca todas las placas en directo en Minecraft 26.3.")
+    parser.add_argument("--only-west-of", type=int, default=None, help="Coloca solo placas con X <= valor (ej. -243 para Fase 5).")
     args = parser.parse_args()
 
     res = validate_offline_and_map()
@@ -464,7 +489,7 @@ def main() -> None:
         print("[Dry-Run OK] CERO cambios en Minecraft.")
         return
 
-    inject_live()
+    inject_live(only_west_of=args.only_west_of)
 
 
 if __name__ == "__main__":
