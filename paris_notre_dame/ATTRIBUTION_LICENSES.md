@@ -1,0 +1,21 @@
+# Atribución y Licencias Abiertas — París Monumental (Parvis de Notre-Dame)
+
+Cumpliendo la **Open Modding Policy** del proyecto, todos los conjuntos de datos reales, referencias y scripts generados en `paris_notre_dame/` proceden de fuentes abiertas verificadas o modelado propio bajo licencia **MIT**.
+
+| Fuente / Recurso | Licencia Oficial | Cobertura Descargada (2026-12-09 20:54 UTC) | Crédito Obligatorio |
+| :--- | :--- | :--- | :--- |
+| **OpenStreetMap API v0.6** (`api.openstreetmap.org`) | **ODbL 1.0** | `11058` elementos (`193` edificios, `116` `building:part`) | © OpenStreetMap contributors (`ODbL`) |
+| **IGN France — BD TOPO® v3 (`BDTOPO_V3:batiment`)** | **Licence Ouverte / Etalab 2.0** | `268` polígonos edificados con cotas métricas reales | Source : IGN France — BD TOPO® v3 (Licence Ouverte 2.0) |
+| **Ville de Paris — Open Data (`les-arbres`)** | **ODbL 1.0** | `378` árboles geolocalizados (especie y altura en m) | Ville de Paris — Open Data (`opendata.paris.fr`, ODbL) |
+| **Ville de Paris — Open Data (`eclairage-public`)** | **ODbL 1.0** | `383` farolas públicas geolocalizadas | Ville de Paris — Open Data (`opendata.paris.fr`, ODbL) |
+| **Ville de Paris — Open Data (`fontaines-a-boire`)** | **ODbL 1.0** | `5` fuentes públicas geolocalizadas | Ville de Paris — Open Data (`opendata.paris.fr`, ODbL) |
+| **Geometría Blender 5.3 + Voxelización + Scripts Python** | **MIT** | Código y mallas propias en `Mods_Minecraft` | 0utKast — Minecraft AI Lab (`videotutoriales.com`) |
+
+## Referencias Visuales Analizadas (Solo Consulta / Referencia Arquitectónica)
+- **Exterior del Parvis (2025):** YouTube `rhdqdWVaiyg` (*Hayashi & Co.* — Walking around Parvis Notre-Dame – place Jean-Paul-II, 2025/01/29)
+- **Interior Post-Restauración (2025):** YouTube `RFGl-R1LEHc` (y respaldos `Fi4I0qXFRsg` / `InrnlYoHZK4`)
+
+## Extensión Norte (Fase 4 — Pont d'Arcole y Hôtel de Ville)
+- **OpenStreetMap API v0.6 (`ODbL 1.0`):** `20313` elementos (`2109` ways) en el corredor Rue d'Arcole -> Place & Palais de l'Hôtel de Ville.
+- **IGN France BD TOPO® v3 (`Licence Ouverte Etalab 2.0`):** `318` polígonos edificados con cotas métricas reales.
+- **Ville de Paris Open Data (`ODbL 1.0`):** `562` árboles (`les-arbres`) y `658` farolas (`eclairage-public`) en un radio de `280 m` sobre la Place de l'Hôtel de Ville.

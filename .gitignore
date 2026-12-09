@@ -17,6 +17,15 @@ video_minecraft_ia_villa_costera/*.wav
 *.blend1
 screenshots/
 
+# Referencias temporales de vídeo/fotogramas de París Monumental
+paris_notre_dame/refs/*.mp4
+paris_notre_dame/refs/*.webm
+paris_notre_dame/refs/*.mkv
+paris_notre_dame/refs/frames/
+paris_notre_dame/data/osm_*.json
+paris_notre_dame/data/ign_*.geojson
+paris_notre_dame/data/paris_*.json
+
 # Build y caché Gradle / Fabric
 sparky-mc/.gradle/
 sparky-mc/build/

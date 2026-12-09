@@ -1,0 +1,12 @@
+{
+  "parvis_exterior": {
+    "video_id": "rhdqdWVaiyg",
+    "contact_sheet": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\refs\\contact_sheet_parvis_exterior.png",
+    "frames": 12
+  },
+  "notre_dame_interior": {
+    "video_id": "RFGl-R1LEHc",
+    "contact_sheet": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\refs\\contact_sheet_notre_dame_interior.png",
+    "frames": 12
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "scale": 1.5,
+  "origin_point_zero": {
+    "lat": 48.8534015,
+    "lon": 2.3487885,
+    "mc": [
+      0,
+      0
+    ]
+  },
+  "rotation_deg": 24.5,
+  "vertical_levels_y": {
+    "parvis": 64,
+    "quai_bas": 56,
+    "seine_water": 52,
+    "seine_bed": 46,
+    "notre_dame_spire_y": 208
+  },
+  "cathedral_bbox_blocks": {
+    "xmin": 38.1,
+    "xmax": 241.9,
+    "zmin": -30.2,
+    "zmax": 89.7,
+    "w_blocks": 203.8,
+    "d_blocks": 119.9
+  },
+  "parvis_approx_zone_blocks": {
+    "xmin": -155,
+    "xmax": 40,
+    "zmin": -70,
+    "zmax": 95
+  },
+  "counts": {
+    "ign_buildings": 268,
+    "notre_dame_osm_parts": 83,
+    "trees": 378,
+    "lights": 383,
+    "fountains": 5
+  },
+  "key_buildings": {
+    "Cathédrale Notre-Dame de Paris": {
+      "xmin": 38.1,
+      "xmax": 241.9,
+      "zmin": -30.2,
+      "zmax": 89.7,
+      "w_blocks": 203.8,
+      "d_blocks": 119.9
+    }
+  }
+}

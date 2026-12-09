@@ -62,7 +62,8 @@ import java.util.concurrent.TimeUnit;
 public final class SparkyMcpBridge {
 	public static final int DEFAULT_PORT = 8766;
 	private static final int MAX_BLOCKS_PER_BATCH = 32768;
-	private static final int MAX_UNDO_BATCHES = 20;
+	private static final int MAX_UNDO_BATCHES = 6;
+	private static final int MAX_UNDO_RECORD_BLOCKS = 4096;
 	private static final DateTimeFormatter TS_FORMAT = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss");
 	private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().create();
 
@@ -214,7 +215,7 @@ public final class SparkyMcpBridge {
 		return runOnServer(server, () -> {
 			JsonObject out = new JsonObject();
 			out.addProperty("ok", true);
-			out.addProperty("version", "0.11.0");
+			out.addProperty("version", "0.11.1");
 			out.addProperty("mc_version", "26.3");
 			out.addProperty("port", this.port);
 			JsonArray players = new JsonArray();
@@ -445,6 +446,7 @@ public final class SparkyMcpBridge {
 		String label = getString(body, "label", "Obra MCP");
 		String mode = getString(body, "mode", "instant");
 		String requestedPlayer = getString(body, "player", "");
+		boolean recordUndo = getBool(body, "record_undo", rawBlocks.size() <= MAX_UNDO_RECORD_BLOCKS);
 
 		return runOnServer(server, () -> {
 			ServerPlayer player = resolvePlayer(server, requestedPlayer);
@@ -503,13 +505,20 @@ public final class SparkyMcpBridge {
 				return out;
 			}
 
-			List<SavedBlock> originals = new ArrayList<>(positions.size());
+			int updateFlags = positions.size() > 2048
+				? (Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE)
+				: Block.UPDATE_ALL;
+			List<SavedBlock> originals = recordUndo ? new ArrayList<>(positions.size()) : null;
 			for (int i = 0; i < positions.size(); i++) {
 				BlockPos pos = positions.get(i);
-				originals.add(new SavedBlock(pos, level.getBlockState(pos)));
-				level.setBlock(pos, states.get(i), Block.UPDATE_ALL);
+				if (originals != null) {
+					originals.add(new SavedBlock(pos, level.getBlockState(pos)));
+				}
+				level.setBlock(pos, states.get(i), updateFlags);
 			}
-			pushUndoBatch(new McpUndoBatch(level, label, originals));
+			if (originals != null) {
+				pushUndoBatch(new McpUndoBatch(level, label, originals));
+			}
 
 			double cx = (double) sumX / positions.size() + 0.5;
 			double cy = (double) sumY / positions.size() + 0.5;
