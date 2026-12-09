@@ -1,0 +1,17 @@
+{
+  "subtitles.sparky.welcome": "S.P.A.R.K.Y.: Systems online",
+  "subtitles.sparky.wood": "S.P.A.R.K.Y.: Wood gathered",
+  "subtitles.sparky.crafting_table": "S.P.A.R.K.Y.: Crafting table ready",
+  "subtitles.sparky.pickaxe": "S.P.A.R.K.Y.: Pickaxe ready",
+  "subtitles.sparky.stone_coal": "S.P.A.R.K.Y.: Basic materials gathered",
+  "subtitles.sparky.shelter_prep": "S.P.A.R.K.Y.: Early settlement stage complete",
+  "subtitles.sparky.dusk": "S.P.A.R.K.Y.: Dusk warning",
+  "subtitles.sparky.low_health": "S.P.A.R.K.Y.: Low health warning",
+  "subtitles.sparky.low_food": "S.P.A.R.K.Y.: Low hunger warning",
+  "subtitles.sparky.build_need_resources": "S.P.A.R.K.Y.: Need more wood for shelter",
+  "subtitles.sparky.build_start": "S.P.A.R.K.Y.: Deploying starter shelter",
+  "subtitles.sparky.build_done": "S.P.A.R.K.Y.: Starter shelter complete",
+  "subtitles.sparky.tower_start": "S.P.A.R.K.Y.: Deploying watchtower",
+  "subtitles.sparky.tower_done": "S.P.A.R.K.Y.: Watchtower complete",
+  "key.sparky.panel": "Open S.P.A.R.K.Y. Panel"
+}

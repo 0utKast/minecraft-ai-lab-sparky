@@ -1,0 +1,58 @@
+{
+  "welcome": {
+    "subtitle": "subtitles.sparky.welcome",
+    "sounds": ["sparky:welcome"]
+  },
+  "wood": {
+    "subtitle": "subtitles.sparky.wood",
+    "sounds": ["sparky:wood"]
+  },
+  "crafting_table": {
+    "subtitle": "subtitles.sparky.crafting_table",
+    "sounds": ["sparky:crafting_table"]
+  },
+  "pickaxe": {
+    "subtitle": "subtitles.sparky.pickaxe",
+    "sounds": ["sparky:pickaxe"]
+  },
+  "stone_coal": {
+    "subtitle": "subtitles.sparky.stone_coal",
+    "sounds": ["sparky:stone_coal"]
+  },
+  "shelter_prep": {
+    "subtitle": "subtitles.sparky.shelter_prep",
+    "sounds": ["sparky:shelter_prep"]
+  },
+  "dusk": {
+    "subtitle": "subtitles.sparky.dusk",
+    "sounds": ["sparky:dusk"]
+  },
+  "low_health": {
+    "subtitle": "subtitles.sparky.low_health",
+    "sounds": ["sparky:low_health"]
+  },
+  "low_food": {
+    "subtitle": "subtitles.sparky.low_food",
+    "sounds": ["sparky:low_food"]
+  },
+  "build_need_resources": {
+    "subtitle": "subtitles.sparky.build_need_resources",
+    "sounds": ["sparky:build_need_resources"]
+  },
+  "build_start": {
+    "subtitle": "subtitles.sparky.build_start",
+    "sounds": ["sparky:build_start"]
+  },
+  "build_done": {
+    "subtitle": "subtitles.sparky.build_done",
+    "sounds": ["sparky:build_done"]
+  },
+  "tower_start": {
+    "subtitle": "subtitles.sparky.tower_start",
+    "sounds": ["sparky:tower_start"]
+  },
+  "tower_done": {
+    "subtitle": "subtitles.sparky.tower_done",
+    "sounds": ["sparky:tower_done"]
+  }
+}

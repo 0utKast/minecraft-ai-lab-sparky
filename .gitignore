@@ -1,0 +1,37 @@
+# Media pesada de producción de vídeo 4K y presentaciones PDF
+video_minecraft_ia_villa_costera/clips_4k/
+video_minecraft_ia_villa_costera/audio_es/
+video_minecraft_ia_villa_costera/selected_slides_4k/
+video_minecraft_ia_villa_costera/*.mp4
+video_minecraft_ia_villa_costera/*.mp3
+video_minecraft_ia_villa_costera/*.pdf
+video_minecraft_ia_villa_costera/*.wav
+*.mp4
+*.mp3
+*.wav
+*.pdf
+*.tscproj
+
+# Escenas Blender binarias pesadas (se versionan scripts y .obj/.mtl/.png pequeños)
+*.blend
+*.blend1
+screenshots/
+
+# Build y caché Gradle / Fabric
+sparky-mc/.gradle/
+sparky-mc/build/
+sparky-mc/run/
+sparky-mc/.idea/
+
+# Cachés Python, memoria efímera y secretos OAuth
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+memoria/.cache/
+.env
+*.env
+*client_secret*.json
+*youtube_token*.json
+token.json

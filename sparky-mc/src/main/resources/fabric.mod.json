@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "sparky",
+  "version": "${version}",
+  "name": "S.P.A.R.K.Y. Assistant",
+  "description": "Asistente contextual para tus primeras fases de supervivencia y asentamiento en Minecraft.",
+  "authors": [
+    "Outkast"
+  ],
+  "contact": {
+    "homepage": "https://0utkast.github.io/"
+  },
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "io.github.outkast.sparky.SparkyMod"
+    ],
+    "client": [
+      "io.github.outkast.sparky.SparkyClientMod"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

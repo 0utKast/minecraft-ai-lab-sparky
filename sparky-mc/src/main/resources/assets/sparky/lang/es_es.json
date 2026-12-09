@@ -1,0 +1,17 @@
+{
+  "subtitles.sparky.welcome": "S.P.A.R.K.Y.: Sistemas en línea",
+  "subtitles.sparky.wood": "S.P.A.R.K.Y.: Madera obtenida",
+  "subtitles.sparky.crafting_table": "S.P.A.R.K.Y.: Mesa de crafteo lista",
+  "subtitles.sparky.pickaxe": "S.P.A.R.K.Y.: Pico listo",
+  "subtitles.sparky.stone_coal": "S.P.A.R.K.Y.: Materiales básicos obtenidos",
+  "subtitles.sparky.shelter_prep": "S.P.A.R.K.Y.: Etapa inicial completada",
+  "subtitles.sparky.dusk": "S.P.A.R.K.Y.: Alerta de anochecer",
+  "subtitles.sparky.low_health": "S.P.A.R.K.Y.: Alerta de salud baja",
+  "subtitles.sparky.low_food": "S.P.A.R.K.Y.: Nivel de hambre bajo",
+  "subtitles.sparky.build_need_resources": "S.P.A.R.K.Y.: Faltan materiales para el refugio",
+  "subtitles.sparky.build_start": "S.P.A.R.K.Y.: Desplegando refugio inicial",
+  "subtitles.sparky.build_done": "S.P.A.R.K.Y.: Refugio inicial terminado",
+  "subtitles.sparky.tower_start": "S.P.A.R.K.Y.: Desplegando torre de vigilancia",
+  "subtitles.sparky.tower_done": "S.P.A.R.K.Y.: Torre de vigilancia lista",
+  "key.sparky.panel": "Abrir Panel S.P.A.R.K.Y."
+}
