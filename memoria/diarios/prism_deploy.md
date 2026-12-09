@@ -46,3 +46,18 @@ Descubrimientos técnicos verificados y trampas semánticas del ámbito `prism_d
 - **Causa Raíz:** Prism Launcher (Qt QSettings) no exporta Env={"KEY":"VAL"} sin comillas de objeto serializado Qt a la JVM hija, dejando gdk/GameInput activo pese a aplicar correctamente -Xmx8192m y -XX:+UseZGC; en geometria rotada (+4.56 deg), decidir el eje de vanos solo por u vs v rompia el ritmo en caras N/S de los pabellones de esquina.
 - **Solución Determinista:** 1) Fijar SDL_JOYSTICK_GAMEINPUT=0 en variable de entorno de Usuario Windows ([Environment]::SetEnvironmentVariable) para herencia garantizada por Prism/SDL3 desde el siguiente arranque. 2) En build_phase4b_hotel_de_ville.py, usar un marco local UV rotado +4.56 deg sobre IGN[20], clasificar orientacion NS vs EW por cara exacta en cada pabellon/esquina (is_ns_face) para ritmo homogeneo de pilastras/hornacinas, validar 8/8 destinos con BFS 3D e inyectar en franjas X<=80 + save-all flush.
 - **Evidencia de Verificación (Provenance):** Verificado en vivo: javaw.exe PID 468 con -XX:+UseZGC -Xms2048m -Xmx8192m; build_phase4b_hotel_de_ville.py --live envio 210,211 bloques + save-all flush OK; /mcp/read_blocks confirmo 5 hitos reales y screenshots/mcp_20261209_231442.png confirmo fachada, Beffroi y Horloge sin congelamientos.
+
+---
+
+## [MC-EP-022] Stall OpenGL RenderPearl (GlBuffer$Direct.map) y Ghost Window en MC 26.3 tras cargas masivas
+- **Estado:** `PROVISIONAL`
+- **Fecha:** `2026-12-10`
+- **Ámbito:** `prism_deploy`
+- **Entorno / Herramientas:** `Windows 11, NVIDIA RTX 5070 Ti, Minecraft 26.3 (RenderPearl OpenGL), Prism Launcher, mundo Paris_Monumental (~5M+ bloques inyectados)`
+- **Ocurrencias:** `1`
+- **Regla Promovida:** `Ninguna`
+- **Síntoma / Log Exacto:** La ventana de Minecraft 26.3 aparece en blanco con reloj de arena y "No responde" en Windows tras inyectar Fases 5-6 y moverse por París, mientras HTTP /mcp/state y Server thread siguen vivos.
+- **Trampa Semántica (Hipótesis Descartadas):** Confundir el Ghost Window blanco de Windows tras reconstruccion de chunks con el deadlock Controlify gdk/GameInput (ya eliminado en 23:56) o con caida del IntegratedServer (que respondia en HTTP y /mcp/state con normalidad).
+- **Causa Raíz:** El motor grafico OpenGL de Minecraft 26.3 (com.mojang.renderpearl) combinando enableVsync:true, renderDistance:16 y reconstruccion masiva de chunks tras inyecciones MCP (>1.3M bloques) satura Render thread en mapeos sincronos GlBuffer$Direct.map + GL11C.glGetError; al tardar >5s por ciclo, Windows sustituye el HWND por Ghost Window blanca (No responde).
+- **Solución Determinista:** Con Minecraft y Prism Launcher cerrados, ajustar en options.txt: enableVsync:false, maxFps:60, renderDistance:12 y simulationDistance:8 para eliminar stalls sincronos de OpenGL/VSync y reducir ~44% el volumen de reconstruccion de chunks tras inyecciones MCP masivas.
+- **Evidencia de Verificación (Provenance):** Dos jstack en vivo sobre PID 17120 (00:41 y 00:45) mostraron Render thread consumiendo ~96% CPU atascado en GlBuffer$Direct.map -> clearGlErrors -> GL11C.glGetError con Server thread sano y options.txt en enableVsync:true, maxFps:120, renderDistance:16, simulationDistance:12. Fix aplicado con procesos cerrados; pendiente confirmar estabilidad en sesion de juego continua.

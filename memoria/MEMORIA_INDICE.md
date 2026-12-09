@@ -7,7 +7,7 @@
 | `fabric_mod` | 3 (3 VERIFIED / 0 PROVISIONAL) | [`fabric_mod.md`](diarios/fabric_mod.md) |
 | `gradle_26_3` | 1 (1 VERIFIED / 0 PROVISIONAL) | [`gradle_26_3.md`](diarios/gradle_26_3.md) |
 | `minecraft_mcp` | 11 (11 VERIFIED / 0 PROVISIONAL) | [`minecraft_mcp.md`](diarios/minecraft_mcp.md) |
-| `prism_deploy` | 3 (2 VERIFIED / 1 PROVISIONAL) | [`prism_deploy.md`](diarios/prism_deploy.md) |
+| `prism_deploy` | 4 (2 VERIFIED / 2 PROVISIONAL) | [`prism_deploy.md`](diarios/prism_deploy.md) |
 | `publicacion_youtube` | 1 (1 VERIFIED / 0 PROVISIONAL) | [`publicacion_youtube.md`](diarios/publicacion_youtube.md) |
 | `sparky_ia` | 2 (2 VERIFIED / 0 PROVISIONAL) | [`sparky_ia.md`](diarios/sparky_ia.md) |
 
@@ -33,3 +33,4 @@
 - `MC-EP-019` [V x1] Deadlock Controlify SDL3 GameInput (AppHangB1) + tuning JVM ZGC 8...
 - `MC-EP-020` [V x1] Palais Hôtel de Ville 1.5:1 Fase 4B + ZGC 8GB verificado en vivo ...
 - `MC-EP-021` [V x1] save-all no existe en IntegratedServer y /mcp/command silenciaba ...
+- `MC-EP-022` [P x1] Stall OpenGL RenderPearl (GlBuffer$Direct.map) y Ghost Window en ...
