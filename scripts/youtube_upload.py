@@ -8,10 +8,10 @@ Características:
   - Lee título y descripción desde YOUTUBE_TITULO_Y_DESCRIPCION.md si no se indican explícitamente.
   - Valida cumplimiento estricto de YouTube Studio: 0 caracteres '<' y '>', longitud < 4800
     y presencia obligatoria del enlace https://videotutoriales.com/.
-  - Almacena credenciales OAuth2 fuera del repositorio Git en:
-      C:\\Users\\educa\\.gemini\\youtube_oauth\\client_secret.json
-      C:\\Users\\educa\\.gemini\\youtube_oauth\\token.json
-  - Soporta `--dry-run`, `--check-auth` y privacidad por defecto `unlisted`.
+  - Almacena y reutiliza credenciales OAuth2 fuera del repositorio Git en:
+      ~/.gemini/secrets/youtube_client_secret.json
+      ~/.gemini/secrets/youtube_token.json
+  - Soporta `--dry-run`, `--check-auth`, `--thumbnail` y privacidad por defecto `unlisted`.
 """
 
 from __future__ import annotations
@@ -28,10 +28,10 @@ if hasattr(sys.stdout, "reconfigure"):
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_META_MD = REPO_ROOT / "video_minecraft_ia_villa_costera" / "YOUTUBE_TITULO_Y_DESCRIPCION.md"
-OAUTH_DIR = Path.home() / ".gemini" / "youtube_oauth"
-DEFAULT_CLIENT_SECRET = OAUTH_DIR / "client_secret.json"
-DEFAULT_TOKEN_PATH = OAUTH_DIR / "token.json"
-SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
+OAUTH_DIR = Path.home() / ".gemini" / "secrets"
+DEFAULT_CLIENT_SECRET = OAUTH_DIR / "youtube_client_secret.json"
+DEFAULT_TOKEN_PATH = OAUTH_DIR / "youtube_token.json"
+SCOPES = ["https://www.googleapis.com/auth/youtube.force-ssl"]
 DEFAULT_TAGS = [
     "Minecraft IA",
     "MCP",
@@ -78,7 +78,7 @@ def get_authenticated_service(client_secret: Path, token_path: Path):
     from google_auth_oauthlib.flow import InstalledAppFlow
     from googleapiclient.discovery import build
 
-    OAUTH_DIR.mkdir(parents=True, exist_ok=True)
+    token_path.parent.mkdir(parents=True, exist_ok=True)
     creds = None
     if token_path.exists():
         creds = Credentials.from_authorized_user_file(str(token_path), SCOPES)
@@ -159,6 +159,7 @@ def main() -> None:
     parser.add_argument("--title", default="", help="Título explícito opcional (anula --meta-md).")
     parser.add_argument("--description-file", type=Path, help="Archivo de texto opcional para descripción.")
     parser.add_argument("--privacy", choices=["private", "unlisted", "public"], default="unlisted", help="Privacidad inicial.")
+    parser.add_argument("--thumbnail", type=Path, help="Ruta opcional a miniatura JPEG/PNG (<= 2 MB).")
     parser.add_argument("--client-secret", type=Path, default=DEFAULT_CLIENT_SECRET)
     parser.add_argument("--token", type=Path, default=DEFAULT_TOKEN_PATH)
     parser.add_argument("--check-auth", action="store_true", help="Verifica/inicia OAuth sin subir vídeo.")
@@ -188,7 +189,12 @@ def main() -> None:
 
     youtube = get_authenticated_service(args.client_secret, args.token)
     if args.check_auth:
-        print("[AUTH OK] Credenciales OAuth2 de YouTube válidas y cacheadas en:", args.token)
+        ch_resp = youtube.channels().list(part="snippet", mine=True).execute()
+        items = ch_resp.get("items") or []
+        if not items:
+            raise RuntimeError("No se encontró ningún canal de YouTube para la cuenta autenticada.")
+        ch = items[0]
+        print(f"[AUTH OK] Canal: {ch['snippet']['title']} (id={ch['id']})")
         return
 
     if not args.video or not args.video.exists():
@@ -198,6 +204,23 @@ def main() -> None:
     print(f"Iniciando subida resumible de {args.video.name} ({size_mb:.1f} MB)...")
     resp = upload_video(youtube, args.video, title, description, args.privacy, DEFAULT_TAGS)
     vid_id = resp.get("id", "")
+
+    if args.thumbnail:
+        if not args.thumbnail.exists():
+            raise FileNotFoundError(f"No se encontró la miniatura indicada: {args.thumbnail}")
+        thumb_bytes = args.thumbnail.stat().st_size
+        if thumb_bytes > 2 * 1024 * 1024:
+            raise ValueError(f"La miniatura supera el límite de 2 MB de YouTube ({thumb_bytes} bytes).")
+        from googleapiclient.http import MediaFileUpload
+
+        suffix = args.thumbnail.suffix.lower()
+        thumb_mime = "image/png" if suffix == ".png" else "image/jpeg"
+        youtube.thumbnails().set(
+            videoId=vid_id,
+            media_body=MediaFileUpload(str(args.thumbnail), mimetype=thumb_mime),
+        ).execute()
+        print(f"[THUMB OK] Miniatura aplicada: {args.thumbnail.name}")
+
     print("=" * 80)
     print(f"[UPLOAD OK] Video ID : {vid_id}")
     print(f"URL YouTube          : https://www.youtube.com/watch?v={vid_id}")
