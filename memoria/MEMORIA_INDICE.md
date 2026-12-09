@@ -7,7 +7,7 @@
 | `fabric_mod` | 3 (3 VERIFIED / 0 PROVISIONAL) | [`fabric_mod.md`](diarios/fabric_mod.md) |
 | `gradle_26_3` | 1 (1 VERIFIED / 0 PROVISIONAL) | [`gradle_26_3.md`](diarios/gradle_26_3.md) |
 | `minecraft_mcp` | 10 (10 VERIFIED / 0 PROVISIONAL) | [`minecraft_mcp.md`](diarios/minecraft_mcp.md) |
-| `prism_deploy` | 2 (0 VERIFIED / 2 PROVISIONAL) | [`prism_deploy.md`](diarios/prism_deploy.md) |
+| `prism_deploy` | 3 (1 VERIFIED / 2 PROVISIONAL) | [`prism_deploy.md`](diarios/prism_deploy.md) |
 | `publicacion_youtube` | 1 (1 VERIFIED / 0 PROVISIONAL) | [`publicacion_youtube.md`](diarios/publicacion_youtube.md) |
 | `sparky_ia` | 2 (2 VERIFIED / 0 PROVISIONAL) | [`sparky_ia.md`](diarios/sparky_ia.md) |
 
@@ -31,3 +31,4 @@
 - `MC-EP-017` [V x1] Sociedad Viva de Villa Costera v0.11.0 (7 ciudadanos autonomos, T...
 - `MC-EP-018` [V x1] YouTube Data API v3: cuello de botella httplib2 -> libcurl/Schann...
 - `MC-EP-019` [P x1] Deadlock Controlify SDL3 GameInput (AppHangB1) + tuning JVM ZGC 8...
+- `MC-EP-020` [V x1] Palais Hôtel de Ville 1.5:1 Fase 4B + ZGC 8GB verificado en vivo ...

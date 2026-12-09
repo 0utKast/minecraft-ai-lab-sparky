@@ -31,3 +31,18 @@ Descubrimientos técnicos verificados y trampas semánticas del ámbito `prism_d
 - **Causa Raíz:** 1) Deadlock nativo AppHangB1 (HangType 134217728) entre Controlify SDL3 (3.4.12 vs 3.4.14) y backend Windows gdk/GameInput en modo ventana al perder foco, incluso sin actividad MCP. 2) Heap limitado a 4096 MiB sin GC ZGC sobre mundo masivo de París. 3) Retención hasta 20x32768 SavedBlock en SparkyMcpBridge.undoStack + Block.UPDATE_ALL en lotes masivos.
 - **Solución Determinista:** 1) En Prism instance.cfg activar OverrideEnv=true con Env={"SDL_JOYSTICK_GAMEINPUT":"0"} para forzar solo windows/XInput y eliminar el deadlock AppHangB1 + en controlify.json poner use_enhanced_steam_deck_driver=false. 2) Subir heap JVM a MinMemAlloc=2048 / MaxMemAlloc=8192 con JvmArgs=-XX:+UseZGC en Java 25. 3) En SparkyMcpBridge.java v0.11.1 limitar MAX_UNDO_BATCHES=6, omitir undo en lotes >4096 bloques (record_undo=false por defecto) y usar UPDATE_CLIENTS | UPDATE_KNOWN_SHAPE en lotes >2048 bloques para evitar tormenta de neighbor updates.
 - **Evidencia de Verificación (Provenance):** Windows Event Log AppHangB1 (22:28:15, 22:47:02, 22:50:04 sig 99f0/7340), latest.log (SDL3 version mismatch + gdk/GameInput + XInput duplicado + Server thread standing on air), y compilación limpia gradlew.bat build (8s) + despliegue sparky-mc-0.11.1.jar.
+
+---
+
+## [MC-EP-020] Palais Hôtel de Ville 1.5:1 Fase 4B + ZGC 8GB verificado en vivo y trampa Qt QSettings Env en Prism
+- **Estado:** `VERIFIED`
+- **Fecha:** `2026-12-09`
+- **Ámbito:** `prism_deploy`
+- **Entorno / Herramientas:** `Windows 11, Prism Launcher, Minecraft 26.3 Fabric, sparky-mc v0.11.1, Java 25 ZGC 8192m, Python 3.13`
+- **Ocurrencias:** `1`
+- **Regla Promovida:** `Ninguna`
+- **Síntoma / Log Exacto:** Tras reiniciar Prism con instance.cfg editado cerrado, Java 25 aplico -Xmx8192m y -XX:+UseZGC correctamente pero latest.log mantuvo SDL-1 gdk/GameInput; ademas en Fase 4B las caras Sur de pabellones de esquina mostraban bandas anchas al usar modulo sobre v en lugar de u.
+- **Trampa Semántica (Hipótesis Descartadas):** Suponer que escribir Env={"SDL_JOYSTICK_GAMEINPUT":"0"} en instance.cfg equivale a variable de entorno activa en la JVM sin revisar latest.log, o que la coordenada de repeticion de fachada es constante por pabellon sin distinguir caras N/S vs E/W.
+- **Causa Raíz:** Prism Launcher (Qt QSettings) no exporta Env={"KEY":"VAL"} sin comillas de objeto serializado Qt a la JVM hija, dejando gdk/GameInput activo pese a aplicar correctamente -Xmx8192m y -XX:+UseZGC; en geometria rotada (+4.56 deg), decidir el eje de vanos solo por u vs v rompia el ritmo en caras N/S de los pabellones de esquina.
+- **Solución Determinista:** 1) Fijar SDL_JOYSTICK_GAMEINPUT=0 en variable de entorno de Usuario Windows ([Environment]::SetEnvironmentVariable) para herencia garantizada por Prism/SDL3 desde el siguiente arranque. 2) En build_phase4b_hotel_de_ville.py, usar un marco local UV rotado +4.56 deg sobre IGN[20], clasificar orientacion NS vs EW por cara exacta en cada pabellon/esquina (is_ns_face) para ritmo homogeneo de pilastras/hornacinas, validar 8/8 destinos con BFS 3D e inyectar en franjas X<=80 + save-all flush.
+- **Evidencia de Verificación (Provenance):** Verificado en vivo: javaw.exe PID 468 con -XX:+UseZGC -Xms2048m -Xmx8192m; build_phase4b_hotel_de_ville.py --live envio 210,211 bloques + save-all flush OK; /mcp/read_blocks confirmo 5 hitos reales y screenshots/mcp_20261209_231442.png confirmo fachada, Beffroi y Horloge sin congelamientos.
