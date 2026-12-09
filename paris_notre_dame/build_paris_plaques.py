@@ -1,0 +1,462 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+París Monumental (Escala 1.5:1) — Placas Parisinas de Calles, Puentes, Muelles y Plazas.
+
+Coloca placas esmaltadas auténticas de París (azul marino `#0E2D6E`, cabecera verde
+parisiense `#5CE6A0`, tipografía blanca en negrita con acentos franceses y distrito
+`4e ARR.` / `5e ARR.`) mediante entidades `minecraft:text_display` nativas de 26.3:
+  - Modo Fachada (`wall`): busca el muro sólido real más cercano en un radio de 6 bloques
+    con aire despejado delante y adosa la placa a +0.06 bloques de la piedra caliza,
+    sin alterar las fachadas históricas.
+  - Modo Poste (`post`): en puentes, plazas y muelles abiertos levanta un elegante poste
+    de hierro fundido parisiense (`deepslate_brick_wall` + `iron_bars` + remate
+    `dark_prismarine`) con placas legibles a doble cara.
+
+Validación offline (`--dry-run`):
+  - Genera `paris_plaques_map.png` con todo el plano de París construido y marcadores de
+    puentes, plazas, muelles y calles.
+"""
+
+from __future__ import annotations
+
+import argparse
+import math
+import sys
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from PIL import Image, ImageDraw, ImageFont
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+PARIS_DIR = Path(__file__).resolve().parent
+sys.path.insert(0, str(REPO_ROOT / "minecraft_mcp"))
+sys.path.insert(0, str(PARIS_DIR))
+
+import mc_bridge  # noqa: E402
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
+MAP_PATH = PARIS_DIR / "paris_plaques_map.png"
+
+# Dominio continuo completo construido (Fases 1–4B)
+WORLD_XMIN, WORLD_XMAX = -242, 285
+WORLD_ZMIN, WORLD_ZMAX = -760, 212
+
+# ARGB firmado 32 bits para #FF0E2D6E (azul esmalte Paris) = 0xFF0E2D6E - 2^32
+PARIS_NAVY_BG = -15848082
+
+NON_SOLID_FOR_WALL = {
+    "minecraft:air",
+    "minecraft:cave_air",
+    "minecraft:void_air",
+    "minecraft:water",
+    "minecraft:lava",
+    "minecraft:glass",
+    "minecraft:cyan_stained_glass",
+    "minecraft:light_blue_stained_glass",
+    "minecraft:white_stained_glass",
+    "minecraft:gray_stained_glass",
+    "minecraft:iron_bars",
+    "minecraft:oak_leaves",
+    "minecraft:birch_leaves",
+    "minecraft:lantern",
+    "minecraft:sea_lantern",
+    "minecraft:oak_sign",
+    "minecraft:oak_wall_sign",
+    "minecraft:sandstone_wall",
+    "minecraft:deepslate_brick_wall",
+}
+
+NON_SOLID_GROUND = {
+    "minecraft:air",
+    "minecraft:cave_air",
+    "minecraft:void_air",
+    "minecraft:water",
+    "minecraft:lava",
+}
+
+DIR_TO_YAW: dict[str, int] = {
+    "south": 0,    # +Z
+    "west": 90,    # -X
+    "north": 180,  # -Z
+    "east": 270,   # +X
+}
+
+DIR_VEC: dict[str, tuple[int, int]] = {
+    "south": (0, 1),
+    "west": (-1, 0),
+    "north": (0, -1),
+    "east": (1, 0),
+}
+
+OPPOSITE_DIR: dict[str, str] = {
+    "south": "north",
+    "north": "south",
+    "east": "west",
+    "west": "east",
+}
+
+
+@dataclass(frozen=True)
+class PlaqueSpec:
+    kind: str         # "bridge" | "square" | "quai" | "street"
+    title: str        # Línea principal en mayúsculas
+    arr: str          # Ej. "4e ARR." o "5e ARR."
+    subtitle: str     # Opcional (vacío si no aplica)
+    x: int
+    z: int
+    mode: str         # "post" | "wall_or_post"
+    axis: str         # "ns" (placas miran N/S) | "ew" (placas miran E/W)
+    y_hint: int = 64  # Altura estimada de pies en ese punto (64 suelo, 67 puentes)
+    scale: float = 1.20
+
+
+PLAQUES: list[PlaqueSpec] = [
+    # === 1. PUENTES DEL SENA (4 puentes × 2 cabeceras = 8 postes monumentales a doble cara) ===
+    PlaqueSpec("bridge", "PONT D'ARCOLE", "4e ARR.", "Grand Bras de la Seine", 33, -330, "post", "ns", 64, 1.45),
+    PlaqueSpec("bridge", "PONT D'ARCOLE", "4e ARR.", "Grand Bras de la Seine", 33, -460, "post", "ns", 64, 1.45),
+    PlaqueSpec("bridge", "PONT NOTRE-DAME", "4e ARR.", "Grand Bras de la Seine", -209, -336, "post", "ns", 64, 1.45),
+    PlaqueSpec("bridge", "PONT NOTRE-DAME", "4e ARR.", "Grand Bras de la Seine", -209, -472, "post", "ns", 64, 1.45),
+    PlaqueSpec("bridge", "PONT AU DOUBLE", "4e / 5e ARR.", "Petit Bras de la Seine", 23, 114, "post", "ns", 64, 1.45),
+    PlaqueSpec("bridge", "PONT AU DOUBLE", "4e / 5e ARR.", "Petit Bras de la Seine", 20, 174, "post", "ns", 64, 1.45),
+    PlaqueSpec("bridge", "PETIT-PONT", "4e / 5e ARR.", "Cardinal Lustiger", -177, 74, "post", "ns", 64, 1.45),
+    PlaqueSpec("bridge", "PETIT-PONT", "4e / 5e ARR.", "Cardinal Lustiger", -176, 134, "post", "ns", 64, 1.45),
+
+    # === 2. PLAZAS Y MONUMENTOS PRINCIPALES ===
+    PlaqueSpec("square", "PARVIS NOTRE-DAME", "4e ARR.", "Place Jean-Paul II", -2, -10, "post", "ew", 64, 1.40),
+    PlaqueSpec("square", "CATHÉDRALE NOTRE-DAME", "4e ARR.", "Façade Occidentale", 33, 8, "post", "ew", 64, 1.40),
+    PlaqueSpec("square", "HÔTEL-DIEU DE PARIS", "4e ARR.", "Entrée Parvis", -45, -56, "wall_or_post", "ns", 64, 1.30),
+    PlaqueSpec("square", "PLACE DE L'HÔTEL DE VILLE", "4e ARR.", "Esplanade Centrale", 40, -628, "post", "ew", 64, 1.45),
+    PlaqueSpec("square", "HÔTEL DE VILLE DE PARIS", "4e ARR.", "Façade Occidentale • 1882", 90, -632, "post", "ew", 64, 1.40),
+    PlaqueSpec("square", "PLACE DU PETIT PONT", "5e ARR.", "Rive Gauche", -174, 152, "post", "ns", 64, 1.30),
+    PlaqueSpec("square", "PLACE LOUIS LÉPINE", "4e ARR.", "Marché aux Fleurs", -214, -165, "post", "ew", 64, 1.30),
+
+    # === 3. MUELLES DEL SENA (QUAIS) ===
+    PlaqueSpec("quai", "QUAI AUX FLEURS", "4e ARR.", "", 44, -322, "post", "ns", 64, 1.20),
+    PlaqueSpec("quai", "QUAI AUX FLEURS", "4e ARR.", "", 150, -280, "post", "ns", 64, 1.20),
+    PlaqueSpec("quai", "QUAI DE LA CORSE", "4e ARR.", "Pasquale Paoli", -100, -326, "post", "ns", 64, 1.20),
+    PlaqueSpec("quai", "QUAI DU MARCHÉ NEUF", "4e ARR.", "Maurice Grimaud", -195, 48, "wall_or_post", "ns", 64, 1.20),
+    PlaqueSpec("quai", "QUAI DE GESVRES", "4e ARR.", "", -105, -482, "post", "ns", 64, 1.20),
+    PlaqueSpec("quai", "QUAI DE L'HÔTEL DE VILLE", "4e ARR.", "", 130, -482, "post", "ns", 64, 1.20),
+    PlaqueSpec("quai", "QUAI DE L'HÔTEL DE VILLE", "4e ARR.", "", 220, -468, "post", "ns", 64, 1.20),
+    PlaqueSpec("quai", "QUAI DE MONTEBELLO", "5e ARR.", "", -70, 166, "post", "ns", 64, 1.20),
+    PlaqueSpec("quai", "QUAI DE MONTEBELLO", "5e ARR.", "", 85, 178, "post", "ns", 64, 1.20),
+    PlaqueSpec("quai", "QUAI SAINT-MICHEL", "5e ARR.", "", -195, 138, "wall_or_post", "ns", 64, 1.20),
+
+    # === 4. CALLES DE ÎLE DE LA CITÉ (4e ARR.) ===
+    PlaqueSpec("street", "RUE D'ARCOLE", "4e ARR.", "", 26, -60, "wall_or_post", "ew", 64, 1.20),
+    PlaqueSpec("street", "RUE D'ARCOLE", "4e ARR.", "", 28, -180, "wall_or_post", "ew", 64, 1.20),
+    PlaqueSpec("street", "RUE D'ARCOLE", "4e ARR.", "", 30, -305, "wall_or_post", "ew", 64, 1.20),
+    PlaqueSpec("street", "RUE DU CLOÎTRE NOTRE-DAME", "4e ARR.", "", 44, -52, "wall_or_post", "ns", 64, 1.20),
+    PlaqueSpec("street", "RUE DU CLOÎTRE NOTRE-DAME", "4e ARR.", "", 135, -48, "wall_or_post", "ns", 64, 1.20),
+    PlaqueSpec("street", "RUE CHANOINESSE", "4e ARR.", "", 56, -140, "wall_or_post", "ns", 64, 1.15),
+    PlaqueSpec("street", "RUE CHANOINESSE", "4e ARR.", "", 185, -125, "wall_or_post", "ns", 64, 1.15),
+    PlaqueSpec("street", "RUE DE LA CITÉ", "4e ARR.", "", -186, 30, "wall_or_post", "ew", 64, 1.20),
+    PlaqueSpec("street", "RUE DE LA CITÉ", "4e ARR.", "", -192, -120, "wall_or_post", "ew", 64, 1.20),
+    PlaqueSpec("street", "RUE DE LA CITÉ", "4e ARR.", "", -202, -285, "wall_or_post", "ew", 64, 1.20),
+    PlaqueSpec("street", "RUE DE LUTÈCE", "4e ARR.", "", -198, -150, "wall_or_post", "ns", 64, 1.15),
+    PlaqueSpec("street", "RUE DE LA COLOMBE", "4e ARR.", "", 79, -252, "wall_or_post", "ew", 64, 1.15),
+    PlaqueSpec("street", "RUE DES URSINS", "4e ARR.", "", 160, -225, "wall_or_post", "ns", 64, 1.15),
+    PlaqueSpec("street", "RUE MASSILLON", "4e ARR.", "", 195, -90, "wall_or_post", "ew", 64, 1.15),
+    PlaqueSpec("street", "RUE DES CHANTRES", "4e ARR.", "", 245, -168, "wall_or_post", "ew", 64, 1.15),
+
+    # === 5. CALLES DE LA RIVE DROITE (4e ARR.) ===
+    PlaqueSpec("street", "AVENUE VICTORIA", "4e ARR.", "", -30, -618, "wall_or_post", "ns", 64, 1.25),
+    PlaqueSpec("street", "AVENUE VICTORIA", "4e ARR.", "", -150, -618, "wall_or_post", "ns", 64, 1.25),
+    PlaqueSpec("street", "RUE DE RIVOLI", "4e ARR.", "", 30, -740, "wall_or_post", "ns", 64, 1.25),
+    PlaqueSpec("street", "RUE DE RIVOLI", "4e ARR.", "", -95, -742, "wall_or_post", "ns", 64, 1.25),
+    PlaqueSpec("street", "RUE DE RIVOLI", "4e ARR.", "", 156, -742, "wall_or_post", "ns", 64, 1.25),
+    PlaqueSpec("street", "RUE DE LOBAU", "4e ARR.", "", 252, -630, "wall_or_post", "ew", 64, 1.25),
+    PlaqueSpec("street", "RUE DE LOBAU", "4e ARR.", "", 252, -515, "wall_or_post", "ew", 64, 1.25),
+    PlaqueSpec("street", "RUE SAINT-MARTIN", "4e ARR.", "", -224, -625, "wall_or_post", "ew", 64, 1.15),
+    PlaqueSpec("street", "RUE DE LA TACHERIE", "4e ARR.", "", -154, -600, "wall_or_post", "ew", 64, 1.15),
+    PlaqueSpec("street", "RUE DE LA COUTELLERIE", "4e ARR.", "", -105, -688, "wall_or_post", "ew", 64, 1.15),
+    PlaqueSpec("street", "RUE DU RENARD", "4e ARR.", "", -22, -744, "wall_or_post", "ew", 64, 1.15),
+
+    # === 6. CALLES DE LA RIVE GAUCHE (5e ARR.) ===
+    PlaqueSpec("street", "RUE DE LA HUCHETTE", "5e ARR.", "", -182, 196, "wall_or_post", "ns", 64, 1.20),
+    PlaqueSpec("street", "RUE DU PETIT PONT", "5e ARR.", "", -168, 168, "wall_or_post", "ew", 64, 1.20),
+    PlaqueSpec("street", "RUE DE LA BÛCHERIE", "5e ARR.", "", -135, 185, "wall_or_post", "ns", 64, 1.15),
+    PlaqueSpec("street", "RUE SAINT-JULIEN LE PAUVRE", "5e ARR.", "", -70, 182, "wall_or_post", "ew", 64, 1.15),
+    PlaqueSpec("street", "RUE LAGRANGE", "5e ARR.", "", 18, 192, "wall_or_post", "ew", 64, 1.15),
+    PlaqueSpec("street", "RUE DE L'HÔTEL COLBERT", "5e ARR.", "", 143, 200, "wall_or_post", "ew", 64, 1.15),
+]
+
+
+def _snbt_str(text: str) -> str:
+    """Escapa texto UTF-8 en comillas dobles SNBT sin alterar apóstrofos."""
+    escaped = text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
+    return f'"{escaped}"'
+
+
+def build_text_display_nbt(spec: PlaqueSpec, yaw_deg: int) -> str:
+    """Genera el SNBT nativo MC 26.3 de una placa parisina con cabecera verde y azul marino."""
+    parts = [
+        f'{{text:{_snbt_str(spec.arr + chr(10))},color:"#6EEB9C",bold:1b}}',
+        f'{{text:{_snbt_str(spec.title)},color:"white",bold:1b}}',
+    ]
+    if spec.subtitle:
+        parts.append(f'{{text:{_snbt_str(chr(10) + spec.subtitle)},color:"#D8E8FF",bold:0b}}')
+
+    s = f"{spec.scale:.2f}f"
+    extra_snbt = ",".join(parts)
+    return (
+        f'{{Tags:["paris_plaque"],billboard:"fixed",alignment:"center",'
+        f'background:{PARIS_NAVY_BG},brightness:{{block:15,sky:15}},'
+        f'line_width:280,shadow:0b,see_through:0b,'
+        f'Rotation:[{yaw_deg}f,0f],'
+        f'transformation:{{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[{s},{s},{s}]}},'
+        f'text:{{text:"",extra:[{extra_snbt}]}}}}'
+    )
+
+
+def _read_box(x1: int, y1: int, z1: int, x2: int, y2: int, z2: int) -> dict[tuple[int, int, int], str]:
+    res = mc_bridge.request_json("/mcp/read_blocks", {"x1": x1, "y1": y1, "z1": z1, "x2": x2, "y2": y2, "z2": z2})
+    pal = res.get("palette", [])
+    grid: dict[tuple[int, int, int], str] = {}
+    for dx, dy, dz, idx in res.get("blocks", []):
+        name = pal[idx].split("[", 1)[0]
+        grid[(x1 + dx, y1 + dy, z1 + dz)] = name
+    return grid
+
+
+def _find_wall_mount(
+    grid: dict[tuple[int, int, int], str],
+    cx: int,
+    cz: int,
+    y_ground: int,
+) -> tuple[int, int, int, str] | None:
+    """Busca un muro sólido real cercano (<= 5 bl) con aire despejado delante para adosar placa."""
+    candidates: list[tuple[float, int, int, int, str]] = []
+    wy = y_ground + 3
+    for r in range(1, 6):
+        for dx in range(-r, r + 1):
+            for dz in range(-r, r + 1):
+                wx, wz = cx + dx, cz + dz
+                blk = grid.get((wx, wy, wz), "minecraft:air")
+                blk_lo = grid.get((wx, wy - 1, wz), "minecraft:air")
+                if blk in NON_SOLID_FOR_WALL or blk_lo in NON_SOLID_FOR_WALL:
+                    continue
+                for dname, (vx, vz) in DIR_VEC.items():
+                    fx, fz = wx + vx, wz + vz
+                    # Asegurar 2 bloques de aire enfrente para visibilidad y sin entierro
+                    front_clear = all(
+                        grid.get((fx, yy, fz), "minecraft:air") == "minecraft:air"
+                        and grid.get((fx + vx, yy, fz + vz), "minecraft:air") == "minecraft:air"
+                        for yy in (y_ground + 1, y_ground + 2, y_ground + 3)
+                    )
+                    if front_clear:
+                        dist = math.hypot(dx, dz)
+                        candidates.append((dist, fx, wy, fz, dname))
+    if not candidates:
+        return None
+    candidates.sort(key=lambda t: t[0])
+    _, fx, wy, fz, dname = candidates[0]
+    return fx, wy, fz, dname
+
+
+def _find_post_spot(
+    grid: dict[tuple[int, int, int], str],
+    cx: int,
+    cz: int,
+    y_hint: int,
+) -> tuple[int, int, int] | None:
+    """Busca la columna libre más cercana con suelo firme (Y=62..68) y aire hasta +5 bloques."""
+    best: tuple[float, int, int, int] | None = None
+    for dx in range(-5, 6):
+        for dz in range(-5, 6):
+            px, pz = cx + dx, cz + dz
+            for y_feet in (y_hint, y_hint + 1, y_hint - 1, 64, 66, 67):
+                g = grid.get((px, y_feet - 1, pz), "minecraft:air")
+                if g in NON_SOLID_GROUND:
+                    continue
+                clear = all(grid.get((px, y_feet + k, pz), "minecraft:air") == "minecraft:air" for k in range(0, 6))
+                if not clear:
+                    continue
+                dist = math.hypot(dx, dz) + abs(y_feet - y_hint) * 0.2
+                if best is None or dist < best[0]:
+                    best = (dist, px, y_feet, pz)
+                break
+    return (best[1], best[2], best[3]) if best else None
+
+
+def place_one_plaque_live(spec: PlaqueSpec) -> tuple[str, tuple[int, int, int]]:
+    """Inyecta una placa en el mundo real adaptándose al muro o levantando un poste parisino."""
+    mc_bridge.request_json("/mcp/command", {"command": "forceload remove all"})
+    mc_bridge.request_json("/mcp/command", {"command": f"forceload add {spec.x - 10} {spec.z - 10} {spec.x + 10} {spec.z + 10}"})
+    time.sleep(0.18)
+
+    # Limpiar placas previas cercanas para garantizar idempotencia total
+    mc_bridge.request_json(
+        "/mcp/command",
+        {"command": f"execute positioned {spec.x} {spec.y_hint} {spec.z} run kill @e[tag=paris_plaque,distance=..10]"},
+    )
+
+    grid = _read_box(spec.x - 6, 61, spec.z - 6, spec.x + 6, 74, spec.z + 6)
+
+    wall = None
+    if spec.mode == "wall_or_post":
+        wall = _find_wall_mount(grid, spec.x, spec.z, spec.y_hint)
+
+    if wall is not None:
+        fx, wy, fz, facing = wall
+        vx, vz = DIR_VEC[facing]
+        # Pegada a la pared sólida trasera (fx - vx, fz - vz), sobresaliendo 0.08 bloques hacia el aire
+        wx = (fx - vx) + 0.5 + vx * 0.58
+        wz = (fz - vz) + 0.5 + vz * 0.58
+        yaw = DIR_TO_YAW[facing]
+        nbt = build_text_display_nbt(spec, yaw)
+        mc_bridge.request_json("/mcp/command", {"command": f"summon minecraft:text_display {wx:.2f} {wy + 0.35:.2f} {wz:.2f} {nbt}"})
+        return f"WALL({facing})", (fx, wy, fz)
+
+    spot = _find_post_spot(grid, spec.x, spec.z, spec.y_hint)
+    if spot is None:
+        spot = (spec.x, spec.y_hint, spec.z)
+    px, py, pz = spot
+
+    # Poste parisiense fino de hierro fundido + placa esmaltada dark_prismarine a altura Y+4
+    post_blocks = [
+        {"x": px, "y": py, "z": pz, "block": "minecraft:deepslate_brick_wall"},
+        {"x": px, "y": py + 1, "z": pz, "block": "minecraft:iron_bars"},
+        {"x": px, "y": py + 2, "z": pz, "block": "minecraft:iron_bars"},
+        {"x": px, "y": py + 3, "z": pz, "block": "minecraft:dark_prismarine"},
+        {"x": px, "y": py + 4, "z": pz, "block": "minecraft:deepslate_brick_wall"},
+    ]
+    mc_bridge.request_json("/mcp/set_blocks", {"blocks": post_blocks})
+
+    faces = ("north", "south") if spec.axis == "ns" else ("east", "west")
+    for facing in faces:
+        vx, vz = DIR_VEC[facing]
+        sx = px + 0.5 + vx * 0.55
+        sz = pz + 0.5 + vz * 0.55
+        yaw = DIR_TO_YAW[facing]
+        nbt = build_text_display_nbt(spec, yaw)
+        mc_bridge.request_json("/mcp/command", {"command": f"summon minecraft:text_display {sx:.2f} {py + 3.5:.2f} {sz:.2f} {nbt}"})
+    return f"POST({spec.axis})", (px, py, pz)
+
+
+def validate_offline_and_map() -> dict[str, Any]:
+    """Valida coordenadas, ausencia de colisiones y genera el mapa visual paris_plaques_map.png."""
+    for i, p in enumerate(PLAQUES):
+        if not (WORLD_XMIN <= p.x <= WORLD_XMAX and WORLD_ZMIN <= p.z <= WORLD_ZMAX):
+            raise ValueError(f"Placa #{i} fuera de rango: {p}")
+        for j in range(i + 1, len(PLAQUES)):
+            q = PLAQUES[j]
+            if abs(p.x - q.x) <= 2 and abs(p.z - q.z) <= 2:
+                raise ValueError(f"Placas solapadas: {p.title} vs {q.title} en ({p.x},{p.z})")
+
+    scale_px = 1.6
+    pad = 40
+    w = int((WORLD_XMAX - WORLD_XMIN) * scale_px) + pad * 2
+    h = int((WORLD_ZMAX - WORLD_ZMIN) * scale_px) + pad * 2 + 64
+    img = Image.new("RGB", (w, h), (16, 22, 32))
+    draw = ImageDraw.Draw(img)
+    try:
+        f_hdr = ImageFont.truetype(r"C:\Windows\Fonts\segoeuib.ttf", 22)
+        f_sm = ImageFont.truetype(r"C:\Windows\Fonts\segoeui.ttf", 12)
+    except Exception:
+        f_hdr = f_sm = ImageFont.load_default()
+
+    def to_px(mx: int, mz: int) -> tuple[int, int]:
+        return int(pad + (mx - WORLD_XMIN) * scale_px), int(64 + pad + (mz - WORLD_ZMIN) * scale_px)
+
+    # Franjas de referencia del Sena y ejes principales
+    for x0, z0, x1, z1, col, lbl in [
+        (-15, -744, 93, -490, (54, 48, 36), "Place HDV"),
+        (94, -742, 237, -517, (76, 66, 44), "Palais HDV"),
+        (-186, -54, 38, 108, (54, 48, 36), "Parvis ND"),
+        (39, -29, 240, 45, (76, 66, 44), "Notre-Dame"),
+        (-242, -460, 285, -330, (24, 62, 108), "Grand Bras Seine"),
+        (-242, 105, 285, 165, (24, 62, 108), "Petit Bras Seine"),
+    ]:
+        px0, pz0 = to_px(x0, z0)
+        px1, pz1 = to_px(x1, z1)
+        draw.rectangle([px0, pz0, px1, pz1], fill=col, outline=(95, 110, 130))
+
+    kind_color = {
+        "bridge": (255, 188, 66),
+        "square": (94, 240, 160),
+        "quai": (102, 210, 255),
+        "street": (225, 235, 255),
+    }
+    counts = {"bridge": 0, "square": 0, "quai": 0, "street": 0}
+    for spec in PLAQUES:
+        counts[spec.kind] += 1
+        cx, cy = to_px(spec.x, spec.z)
+        col = kind_color[spec.kind]
+        draw.ellipse([cx - 5, cy - 5, cx + 5, cy + 5], fill=col, outline=(0, 0, 0), width=1)
+        draw.text((cx + 7, cy - 6), spec.title[:24], fill=col, font=f_sm)
+
+    draw.text(
+        (pad, 16),
+        f"PARIS MONUMENTAL (1.5:1) — RED DE PLACAS PARISINAS ({len(PLAQUES)} ubicaciones)",
+        fill=(248, 232, 182),
+        font=f_hdr,
+    )
+    draw.text(
+        (pad, 44),
+        f"Puentes: {counts['bridge']} | Plazas: {counts['square']} | Muelles: {counts['quai']} | Calles: {counts['street']}",
+        fill=(135, 220, 250),
+        font=f_sm,
+    )
+    img.save(MAP_PATH, format="PNG")
+    return {"total": len(PLAQUES), "counts": counts, "map": str(MAP_PATH)}
+
+
+def inject_live() -> None:
+    health = mc_bridge.request_json("/mcp/health")
+    print(f"[Live OK] Conectado a Minecraft {health.get('mc_version')} | Jugadores: {health.get('players')}")
+
+    # Limpiar los dos carteles viejos de madera que ya sustituyen las placas parisinas
+    mc_bridge.request_json("/mcp/command", {"command": "forceload remove all"})
+    mc_bridge.request_json("/mcp/command", {"command": "forceload add 20 -645 100 -320"})
+    time.sleep(0.35)
+    mc_bridge.request_json(
+        "/mcp/set_blocks",
+        {
+            "blocks": [
+                {"x": 33, "y": 64, "z": -330, "block": "minecraft:air"},
+                {"x": 92, "y": 64, "z": -632, "block": "minecraft:air"},
+            ]
+        },
+    )
+
+    stats = {"wall": 0, "post": 0}
+    for idx, spec in enumerate(PLAQUES, start=1):
+        how, pos = place_one_plaque_live(spec)
+        if how.startswith("WALL"):
+            stats["wall"] += 1
+        else:
+            stats["post"] += 1
+        print(f"  [{idx:02d}/{len(PLAQUES)}] {spec.title:28s} | {spec.arr:12s} | {how:10s} @ {pos}", flush=True)
+
+    mc_bridge.request_json("/mcp/command", {"command": "forceload remove all"})
+    mc_bridge.request_json("/mcp/command", {"command": "save-all flush"})
+    print(f"=== PLACAS PARISINAS COMPLETADAS: {len(PLAQUES)} ubicaciones (Wall={stats['wall']}, Post={stats['post']}) + save-all flush OK ===")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="París Monumental (1.5:1) — Placas Parisinas de Calles, Puentes y Plazas.")
+    grp = parser.add_mutually_exclusive_group()
+    grp.add_argument("--dry-run", action="store_true", help="Valida ubicaciones y genera paris_plaques_map.png.")
+    grp.add_argument("--live", action="store_true", help="Coloca todas las placas en directo en Minecraft 26.3.")
+    args = parser.parse_args()
+
+    res = validate_offline_and_map()
+    print("=" * 80)
+    print(f"PLACAS VALIDADAS OFFLINE: {res['total']} ubicaciones | {res['counts']} | Mapa: {res['map']}")
+    print("=" * 80)
+
+    if not args.live:
+        print("[Dry-Run OK] CERO cambios en Minecraft.")
+        return
+
+    inject_live()
+
+
+if __name__ == "__main__":
+    main()
