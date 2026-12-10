@@ -281,22 +281,23 @@ def _scanline_fill_poly(
     return cells
 
 
-def _pelle_sign_nbt(arr: str, title: str, subtitle: str, yaw_deg: float, scale: float = 0.65) -> str:
-    txt = {
-        "text": "",
-        "extra": [
-            {"text": f"{arr}\n", "color": "#6EEB9C", "bold": True},
-            {"text": title, "color": "white", "bold": True},
-            {"text": f"\n{subtitle}", "color": "#D8E8FF", "bold": False},
-        ],
-    }
-    raw_json = json.dumps(txt, ensure_ascii=False)
+PARIS_NAVY_BG = -15848082
+
+
+def _pelle_sign_nbt(arr: str, title: str, subtitle: str, yaw_deg: float, scale: float = 1.00) -> str:
+    parts = [
+        f'{{text:{_snbt_str(arr + chr(10))},color:"#5CE6A0",bold:1b}}',
+        f'{{text:{_snbt_str(title)},color:"white",bold:1b}}',
+    ]
+    if subtitle:
+        parts.append(f'{{text:{_snbt_str(chr(10) + subtitle)},color:"#D8E8FF",bold:0b}}')
+    extra_snbt = ",".join(parts)
     return (
-        f"{{text:{_snbt_str(raw_json)},billboard:\"fixed\",alignment:\"center\","
-        f"line_width:185,background:{STARCK_BG},shadow:0b,see_through:0b,"
-        f"view_range:0.80f,Rotation:[{yaw_deg:.1f}f,0.0f],Tags:[\"paris_plaque\"],"
-        f"transformation:{{left_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],"
-        f"right_rotation:[0f,0f,0f,1f],scale:[{scale:.2f}f,{scale:.2f}f,{scale:.2f}f]}}}}"
+        f'{{text:{{text:"",extra:[{extra_snbt}]}},billboard:"fixed",alignment:"center",'
+        f'line_width:185,background:{PARIS_NAVY_BG},brightness:{{block:15,sky:15}},'
+        f'shadow:1b,see_through:0b,view_range:0.85f,Rotation:[{yaw_deg:.1f}f,0.0f],'
+        f'Tags:["paris_plaque"],transformation:{{left_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],'
+        f'right_rotation:[0f,0f,0f,1f],scale:[{scale:.2f}f,{scale:.2f}f,{scale:.2f}f]}}}}'
     )
 
 

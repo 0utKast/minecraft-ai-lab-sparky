@@ -644,7 +644,9 @@ def audit_single_text_display_3d(world: AnvilWorld, ent: dict[str, Any]) -> dict
     """Audita en 3D la superficie, oclusión frontal, soporte trasero y voladizo de un text_display."""
     pos = ent.get("Pos", [0.0, 0.0, 0.0])
     ex, ey, ez = float(pos[0]), float(pos[1]), float(pos[2])
-    txt_raw = extract_plain_text(ent.get("text", ent.get("Text", "")))
+    raw_field = ent.get("text", ent.get("Text", ""))
+    raw_json_flag = isinstance(raw_field, str) and raw_field.lstrip().startswith("{")
+    txt_raw = extract_plain_text(raw_field)
     lines = [ln for ln in txt_raw.splitlines() if ln.strip()] or ["X"]
     txt_clean = txt_raw.replace("\n", " | ").strip()
 
@@ -751,6 +753,8 @@ def audit_single_text_display_3d(world: AnvilWorld, ent: dict[str, Any]) -> dict
         flags.append("NO_BACKING")
     if overhang_side:
         flags.append(f"CORNER_OVERHANG:{overhang_side}")
+    if raw_json_flag:
+        flags.append("RAW_JSON_TEXT")
 
     return {
         "pos": [round(ex, 2), round(ey, 2), round(ez, 2)],
@@ -784,8 +788,17 @@ def audit_entities_and_signs(
         if eid == "minecraft:text_display":
             text_entities.append(ent)
         elif eid == "minecraft:villager":
-            cname = extract_plain_text(ent.get("CustomName", "")).strip()
-            villagers.append({"x": ex, "y": ey, "z": ez, "name": cname})
+            raw_cn = ent.get("CustomName", "")
+            cname = extract_plain_text(raw_cn).strip()
+            villagers.append(
+                {
+                    "x": ex,
+                    "y": ey,
+                    "z": ez,
+                    "name": cname,
+                    "raw_json_name": isinstance(raw_cn, str) and raw_cn.lstrip().startswith("{"),
+                }
+            )
 
     issues_3d: list[dict[str, Any]] = []
     embedded: list[dict[str, Any]] = []
@@ -962,7 +975,13 @@ def audit_plaques_and_media(
                         "ground_block": feet_ground,
                         "ground_solid": is_support_block(feet_ground),
                         "space_clear": not is_solid_blocking_sign(body_b) and not is_solid_blocking_sign(head_b),
-                        "ok": is_support_block(feet_ground) and not is_solid_blocking_sign(body_b) and not is_solid_blocking_sign(head_b),
+                        "raw_json_name": bool(matched_v.get("raw_json_name")),
+                        "ok": (
+                            is_support_block(feet_ground)
+                            and not is_solid_blocking_sign(body_b)
+                            and not is_solid_blocking_sign(head_b)
+                            and not matched_v.get("raw_json_name")
+                        ),
                     }
                 )
             else:
@@ -1339,7 +1358,7 @@ def run_audit(quartier_code: int, overworld_dir: Path, save_dossier: bool, rende
 
 def run_all_paris_signs_audit(overworld_dir: Path) -> list[dict[str, Any]]:
     world = AnvilWorld(overworld_dir)
-    ents = world.iter_entities_in_bbox(-3850, 600, -1000, 300)
+    ents = world.iter_entities_in_bbox(-3850, 600, -2500, 400)
     tds = [e for e in ents if e.get("id") == "minecraft:text_display"]
     issues: list[dict[str, Any]] = []
     for e in tds:

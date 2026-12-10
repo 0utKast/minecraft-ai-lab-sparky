@@ -166,3 +166,18 @@ Descubrimientos técnicos verificados y trampas semánticas del ámbito `minecra
 - **Causa Raíz:** save-all solo existe en servidores dedicados y NO esta registrado en IntegratedServer (singleplayer), por lo que performPrefixedCommand(withSuppressedOutput(), "save-all flush") fallaba silenciosamente devolviendo ok=true sin volcar las entidades/chunks recien creados a disco antes del cuelgue AppHangB1 de las 23:32.
 - **Solución Determinista:** 1) Implementar endpoint POST /mcp/save en SparkyMcpBridge v0.11.2 invocando server.saveEverything(false, true, true) dentro de runOnServer para volcado real a .mca en Singleplayer. 2) Reemplazar performPrefixedCommand(withSuppressedOutput()) por dispatcher.execute(cmd, server.createCommandSourceStack().withSource(captureSource)) capturando mensajes y lanzando error HTTP 400 ante CommandSyntaxException. 3) Usar /mcp/save en scripts en lugar de /mcp/command save-all flush.
 - **Evidencia de Verificación (Provenance):** Verificado en disco Paris_monumental (entities/*.mca = 0 y chunk (5,-40) sin dark_prismarine tras AppHang 23:32) y compilacion limpia gradlew.bat build (6s) de sparky-mc-0.11.2.jar desplegado en mods/. Pendiente de verificar /mcp/save en sesion viva. | Verificado (2026-12-10): Verificado en vivo con sparky-mc v0.11.2: 57 ubicaciones (107 entidades text_display) volcadas a disco inmediatamente por /mcp/save; confirmado fisicamente en dimensions/minecraft/overworld/entities/*.mca (minecraft:text_display=107, paris_plaque=107) y region/r.0.-2.mca (dark_prismarine=True) sin cerrar el juego.
+
+---
+
+## [MC-EP-023] Componentes SNBT nativos en MC 26.3 (`text` de `text_display` y `CustomName` como Compound NBT, nunca JSON string)
+- **Estado:** `PROVISIONAL`
+- **Fecha:** `2026-12-11`
+- **Ámbito:** `minecraft_mcp`
+- **Entorno / Herramientas:** `Minecraft 26.3 (Java Edition, IntegratedServer, Paris_monumental) + Python SNBT generators`
+- **Ocurrencias:** `1`
+- **Regla Promovida:** `Ninguna`
+- **Síntoma / Log Exacto:** Los carteles `minecraft:text_display` muestran literalmente el JSON crudo (`{"text": "", "extra": [{"text": "1er ARR.\n", ...}]}`) dentro del juego en lugar de texto formateado y coloreado; los `CustomName` de aldeanos afectados almacenan JSON crudo como `str`.
+- **Trampa Semántica (Hipótesis Descartadas):** Se podría pensar en un fallo de escape en `_snbt_str` o de codificación UTF-8, pero `_snbt_str` escapaba correctamente un string válido; el error real era enviar un tipo STRING (`"{...}"`) en lugar de un COMPOUND SNBT (`{...}`).
+- **Causa Raíz:** Desde Minecraft 1.21.5+ / 26.3 los componentes de texto en entidades (`text` de `text_display` y `CustomName` de aldeanos/entidades) se almacenan y parsean como compuestos NBT/SNBT directos (`{text:"",extra:[...]}`), no como cadenas JSON serializadas (`"{...}"`), por lo que pasar `json.dumps()` envuelto entre comillas hace que el juego lo imprima literalmente como texto plano.
+- **Solución Determinista:** Emitir siempre compuestos SNBT nativos sin json.dumps ni comillas envolventes (`text:{text:"",extra:[{text:...,color:...,bold:1b}]}`, `CustomName:{text:...,color:"gold",bold:1b}`) e incluir `brightness:{block:15,sky:15}`. Blindar `audit_quartier.py` con flag `RAW_JSON_TEXT`, flag `raw_json_name` en aldeanos y ampliar `WORLD_BBOX` de `--all-paris-signs` a `z=-2500..400`.
+- **Evidencia de Verificación (Provenance):** audit_quartier.py --all-paris-signs detectó 52/535 [RAW_JSON_TEXT] en AnvilWorld; fix_snbt_and_q2_plaques.py --dry-run validado con exit=0, Q1=4 (+2 NPCs) 0 defectos y Q2=100 placas azul París SNBT (48 postes + 52 fachadas) con 0 defectos 3D/SNBT simulados.

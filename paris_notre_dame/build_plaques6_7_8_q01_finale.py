@@ -134,21 +134,19 @@ def _flush_wall_plaque_nbt(
     line_width: int = 190,
     accent: str = "#F5C85C",
 ) -> str:
-    txt = {
-        "text": "",
-        "extra": [
-            {"text": f"{header}\n", "color": accent, "bold": True},
-            {"text": title, "color": "white", "bold": True},
-            {"text": f"\n{subtitle}", "color": "#D4DCE4", "bold": False},
-        ],
-    }
-    raw_json = json.dumps(txt, ensure_ascii=False)
+    parts = [
+        f'{{text:{_snbt_str(header + chr(10))},color:"{accent}",bold:1b}}',
+        f'{{text:{_snbt_str(title)},color:"white",bold:1b}}',
+    ]
+    if subtitle:
+        parts.append(f'{{text:{_snbt_str(chr(10) + subtitle)},color:"#D4DCE4",bold:0b}}')
+    extra_snbt = ",".join(parts)
     return (
-        f"{{text:{_snbt_str(raw_json)},billboard:\"fixed\",alignment:\"center\","
-        f"line_width:{line_width},background:{STARCK_BG},shadow:0b,see_through:0b,"
-        f"view_range:0.75f,Rotation:[{yaw_deg:.1f}f,0.0f],"
-        f"transformation:{{left_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],"
-        f"right_rotation:[0f,0f,0f,1f],scale:[{scale:.2f}f,{scale:.2f}f,{scale:.2f}f]}}}}"
+        f'{{text:{{text:"",extra:[{extra_snbt}]}},billboard:"fixed",alignment:"center",'
+        f'line_width:{line_width},background:{STARCK_BG},brightness:{{block:15,sky:15}},'
+        f'shadow:0b,see_through:0b,view_range:0.75f,Rotation:[{yaw_deg:.1f}f,0.0f],'
+        f'transformation:{{left_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],'
+        f'right_rotation:[0f,0f,0f,1f],scale:[{scale:.2f}f,{scale:.2f}f,{scale:.2f}f]}}}}'
     )
 
 
@@ -733,13 +731,13 @@ def _npc_summon_commands() -> list[tuple[str, str]]:
     ]
     cmds = []
     for pid, x, y, z, yaw, name, prof, vtype in specs:
-        custom_name = json.dumps({"text": name, "color": "gold", "bold": True}, ensure_ascii=False)
+        custom_name_snbt = f'{{text:{_snbt_str(name)},color:"gold",bold:1b}}'
         nbt = (
-            f"{{CustomName:{_snbt_str(custom_name)},CustomNameVisible:1b,"
-            f"Silent:1b,Invulnerable:1b,NoAI:1b,PersistenceRequired:1b,"
-            f"Rotation:[{yaw:.1f}f,0.0f],"
-            f"VillagerData:{{level:5,profession:\"minecraft:{prof}\",type:\"minecraft:{vtype}\"}},"
-            f"Tags:[\"paris_npc_id_{pid}\",\"paris_chronicle_npc\"]}}"
+            f'{{CustomName:{custom_name_snbt},CustomNameVisible:1b,'
+            f'Silent:1b,Invulnerable:1b,NoAI:1b,PersistenceRequired:1b,'
+            f'Rotation:[{yaw:.1f}f,0.0f],'
+            f'VillagerData:{{level:5,profession:"minecraft:{prof}",type:"minecraft:{vtype}"}},'
+            f'Tags:["paris_npc_id_{pid}","paris_chronicle_npc"]}}'
         )
         cmds.append((pid, f"execute unless entity @e[tag=paris_npc_id_{pid}] run summon minecraft:villager {x:.2f} {y:.2f} {z:.2f} {nbt}"))
     return cmds
