@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.math.Transformation;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -12,7 +13,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -37,6 +37,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -54,8 +55,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Motor narrativo dirigido por datos para «Crónicas de París» sobre Paris_Monumental.
- * Gestiona NPCs históricos persistentes con bocadillos 3D, diálogo libre con memoria
- * persistente y voz Kokoro por personaje, pistas físicas y efectos dramáticos (tocsin).
+ * Gestiona NPCs históricos persistentes con bocadillos 3D compactos, brújula ActionBar,
+ * /paris ir, diálogo libre con memoria persistente y voz Kokoro por personaje.
  */
 public final class ParisChroniclesManager {
 	public static final String PARIS_NPC_TAG = "paris_chronicle_npc";
@@ -65,8 +66,9 @@ public final class ParisChroniclesManager {
 	private static final String CLUE_TAG = "paris_chronicle_clue";
 	private static final String DEFAULT_CHRONICLE_PATH = "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\chronicles\\san_bartolome.json";
 
-	private static final int BUBBLE_COLOR_IDLE = 0xB8181410;
-	private static final int BUBBLE_COLOR_SPEAK = 0xE6221810;
+	private static final int BUBBLE_COLOR_IDLE = 0xAA16120E;
+	private static final int BUBBLE_COLOR_SPEAK = 0xD8201812;
+	private static final float BUBBLE_SCALE = 0.52f;
 
 	private record NpcDef(
 		String id,
@@ -86,9 +88,18 @@ public final class ParisChroniclesManager {
 		String greeting,
 		List<String> aliases
 	) {
-		Vec3 posVec() {
-			return new Vec3(this.x, this.y, this.z);
-		}
+	}
+
+	private record StageTarget(
+		String npcId,
+		String label,
+		double x,
+		double y,
+		double z,
+		double tpX,
+		double tpZ,
+		float tpYaw
+	) {
 	}
 
 	private record ChronicleDef(
@@ -107,6 +118,7 @@ public final class ParisChroniclesManager {
 		String introSubtitle,
 		String initialStage,
 		Map<String, String> stages,
+		Map<String, StageTarget> stageTargets,
 		List<NpcDef> npcs
 	) {
 	}
@@ -172,7 +184,7 @@ public final class ParisChroniclesManager {
 		}
 		if (requester != null) {
 			sendChronicleBanner(requester, ok
-				? "Crónica recargada desde JSON: " + this.chronicle.title() + " (" + this.chronicle.npcs().size() + " NPCs)."
+				? "Crónica recargada desde JSON: " + this.chronicle.title() + " (" + this.chronicle.npcs().size() + " testigos)."
 				: "No se pudo leer san_bartolome.json; revisa el formato.", ok ? ChatFormatting.GREEN : ChatFormatting.RED);
 		}
 		return ok;
@@ -214,6 +226,29 @@ public final class ParisChroniclesManager {
 				}
 			}
 
+			Map<String, StageTarget> stageTargets = new LinkedHashMap<>();
+			if (root.has("stage_targets") && root.get("stage_targets").isJsonObject()) {
+				for (Map.Entry<String, JsonElement> e : root.getAsJsonObject("stage_targets").entrySet()) {
+					if (!e.getValue().isJsonObject()) {
+						continue;
+					}
+					JsonObject t = e.getValue().getAsJsonObject();
+					double tx = t.has("x") ? t.get("x").getAsDouble() : -1235.5;
+					double ty = t.has("y") ? t.get("y").getAsDouble() : 64.0;
+					double tz = t.has("z") ? t.get("z").getAsDouble() : -582.5;
+					stageTargets.put(e.getKey(), new StageTarget(
+						getStr(t, "npc_id", "maitre_jacques"),
+						getStr(t, "label", "París"),
+						tx,
+						ty,
+						tz,
+						t.has("tp_x") ? t.get("tp_x").getAsDouble() : tx - 6.0,
+						t.has("tp_z") ? t.get("tp_z").getAsDouble() : tz,
+						t.has("tp_yaw") ? t.get("tp_yaw").getAsFloat() : -90.0f
+					));
+				}
+			}
+
 			List<NpcDef> npcDefs = new ArrayList<>();
 			if (root.has("npcs") && root.get("npcs").isJsonArray()) {
 				for (JsonElement el : root.getAsJsonArray("npcs")) {
@@ -242,7 +277,7 @@ public final class ParisChroniclesManager {
 						posObj != null ? posObj.get("yaw").getAsFloat() : 90.0f,
 						getStr(o, "voice", "em_santa"),
 						o.has("voice_speed") ? o.get("voice_speed").getAsDouble() : 0.95,
-						getStr(o, "idle_bubble", "🔔 Observando el campanario..."),
+						getStr(o, "idle_bubble", "🔔 Mirando el campanario..."),
 						getStr(o, "greeting", "Acercaros, forastero."),
 						aliases
 					));
@@ -251,7 +286,7 @@ public final class ParisChroniclesManager {
 
 			this.chronicle = new ChronicleDef(
 				id, title, sx, sy, sz, syaw, spitch,
-				px, py, pz, prad, introTitle, introSub, initialStage, stages, npcDefs
+				px, py, pz, prad, introTitle, introSub, initialStage, stages, stageTargets, npcDefs
 			);
 			return true;
 		} catch (Exception ex) {
@@ -327,8 +362,46 @@ public final class ParisChroniclesManager {
 	}
 
 	// =========================================================================
-	// CICLO DE VIDA Y COMANDOS (/paris ...)
+	// CICLO DE VIDA, SINCRONIZACIÓN Y COMANDOS (/paris ...)
 	// =========================================================================
+
+	public synchronized void onPlayerJoin(ServerPlayer player) {
+		if (this.chronicle == null) {
+			return;
+		}
+		syncSessionFromBrain(player, false);
+	}
+
+	private void syncSessionFromBrain(ServerPlayer player, boolean showBannerAfter) {
+		UUID playerUuid = player.getUUID();
+		String playerName = player.getName().getString();
+		String chronicleId = this.chronicle.id();
+		MinecraftServer server = player.level().getServer();
+
+		this.brainClient.sendParisStateAsync(playerName, chronicleId).thenAccept(st -> server.execute(() -> {
+			synchronized (ParisChroniclesManager.this) {
+				ServerPlayer livePlayer = server.getPlayerList().getPlayer(playerUuid);
+				if (livePlayer == null || this.chronicle == null) {
+					return;
+				}
+				PlayerSession session = getOrCreateSession(playerUuid);
+				if (st.connected()) {
+					if (!st.stage().isBlank()) {
+						session.stage = canonicalStage(st.stage());
+					}
+					if (!st.stageObjective().isBlank()) {
+						session.stageObjective = st.stageObjective();
+					}
+					for (String cid : st.unlockedClues()) {
+						session.unlockedClues.add(cid);
+					}
+				}
+				if (showBannerAfter) {
+					printStartBanner(livePlayer, session);
+				}
+			}
+		}));
+	}
 
 	public synchronized void startQuest(ServerPlayer player, boolean teleportToStart) {
 		if (this.chronicle == null && !loadChronicleDefinition()) {
@@ -336,32 +409,57 @@ public final class ParisChroniclesManager {
 			return;
 		}
 		ServerLevel level = player.level();
-		if (teleportToStart) {
-			player.connection.teleport(
-				this.chronicle.startX(), this.chronicle.startY(), this.chronicle.startZ(),
-				this.chronicle.startYaw(), this.chronicle.startPitch()
-			);
-		}
-
-		spawnOrRebindNpcs(level, false);
 		this.active = true;
 		ensureJournalInInventory(player);
-
 		PlayerSession session = getOrCreateSession(player.getUUID());
 		session.proximityTriggered = true;
 
-		level.playSound(null, BlockPos.containing(this.chronicle.proximityX(), this.chronicle.proximityY(), this.chronicle.proximityZ()),
-			SoundEvents.BELL_BLOCK, SoundSource.NEUTRAL, 0.9f, 0.72f);
+		if (teleportToStart) {
+			StageTarget t = targetForStage(session.stage);
+			if (t != null && !session.stage.equals(this.chronicle.initialStage())) {
+				player.connection.teleport(t.tpX(), t.y(), t.tpZ(), t.tpYaw(), 0.0f);
+			} else {
+				player.connection.teleport(
+					this.chronicle.startX(), this.chronicle.startY(), this.chronicle.startZ(),
+					this.chronicle.startYaw(), this.chronicle.startPitch()
+				);
+			}
+		}
 
+		spawnOrRebindNpcs(level, false);
+		level.playSound(null, player.blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.NEUTRAL, 0.9f, 0.72f);
+		syncSessionFromBrain(player, true);
+	}
+
+	public synchronized void teleportToCurrentObjective(ServerPlayer player) {
+		if (this.chronicle == null && !loadChronicleDefinition()) {
+			return;
+		}
+		this.active = true;
+		ensureJournalInInventory(player);
+		PlayerSession session = getOrCreateSession(player.getUUID());
+		StageTarget t = targetForStage(session.stage);
+		if (t == null) {
+			sendChronicleBanner(player, "No hay un destino activo todavía; usa /paris iniciar.", ChatFormatting.YELLOW);
+			return;
+		}
+		player.connection.teleport(t.tpX(), t.y(), t.tpZ(), t.tpYaw(), 0.0f);
+		spawnOrRebindNpcs(player.level(), false);
+		player.level().playSound(null, player.blockPosition(), SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.NEUTRAL, 0.8f, 1.15f);
+		sendChronicleBanner(player, "Destino: " + t.label() + ". " + currentObjectiveText(session), ChatFormatting.AQUA);
+		sendActionBarCompass(player, session);
+	}
+
+	private void printStartBanner(ServerPlayer player, PlayerSession session) {
 		player.sendSystemMessage(Component.literal("==========================================").withStyle(ChatFormatting.GOLD));
 		player.sendSystemMessage(Component.literal("📜 " + this.chronicle.title()).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
 		player.sendSystemMessage(Component.literal("   " + this.chronicle.introTitle() + " · " + this.chronicle.introSubtitle()).withStyle(ChatFormatting.YELLOW));
-		player.sendSystemMessage(Component.literal("   Objetivo: ").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD)
+		player.sendSystemMessage(Component.literal("   SIGUIENTE PASO: ").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD)
 			.append(Component.literal(currentObjectiveText(session)).withStyle(ChatFormatting.WHITE)));
-		player.sendSystemMessage(Component.literal("   Pulsa LT / clic derecho sobre Maître Jacques frente a la iglesia para hablarle con voz Kokoro.")
+		player.sendSystemMessage(Component.literal("   Pulsa LT sobre el testigo cuando lo tengas delante o usa /paris ir para desplazarte al objetivo.")
 			.withStyle(ChatFormatting.GRAY));
 		player.sendSystemMessage(Component.literal("==========================================").withStyle(ChatFormatting.GOLD));
-		sendActionBarObjective(player, session);
+		sendActionBarCompass(player, session);
 	}
 
 	public synchronized void resetQuest(ServerPlayer player) {
@@ -395,10 +493,16 @@ public final class ParisChroniclesManager {
 			return;
 		}
 		PlayerSession session = getOrCreateSession(player.getUUID());
+		StageTarget t = targetForStage(session.stage);
 		player.sendSystemMessage(Component.literal("=== 📖 Cuaderno del Cronista: " + this.chronicle.title() + " ===")
 			.withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
-		player.sendSystemMessage(Component.literal("• Objetivo actual: ").withStyle(ChatFormatting.AQUA)
+		player.sendSystemMessage(Component.literal("➜ SIGUIENTE PASO: ").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD)
 			.append(Component.literal(currentObjectiveText(session)).withStyle(ChatFormatting.WHITE)));
+		if (t != null) {
+			double dist = Math.hypot(t.x() - player.getX(), t.z() - player.getZ());
+			player.sendSystemMessage(Component.literal("  🧭 Destino: " + t.label() + String.format(Locale.ROOT, " (%.0f m %s)", dist, cardinalDir(t.x() - player.getX(), t.z() - player.getZ())) + " — escribe /paris ir para ir allí.")
+				.withStyle(ChatFormatting.YELLOW));
+		}
 		if (session.unlockedClues.isEmpty()) {
 			player.sendSystemMessage(Component.literal("• Pistas registradas (0): Habla con Maître Jacques e indaga sobre la campana «Marie».")
 				.withStyle(ChatFormatting.GRAY));
@@ -410,6 +514,7 @@ public final class ParisChroniclesManager {
 				player.sendSystemMessage(Component.literal("  ✔ " + summary).withStyle(ChatFormatting.GREEN));
 			}
 		}
+		sendActionBarCompass(player, session);
 	}
 
 	public synchronized void onServerStopping(MinecraftServer server) {
@@ -424,7 +529,7 @@ public final class ParisChroniclesManager {
 	}
 
 	// =========================================================================
-	// INTERACCIÓN, PROXIMIDAD Y CHAT EN PROFUNDIDAD
+	// INTERACCIÓN, PROXIMIDAD, BRÚJULA Y CHAT EN PROFUNDIDAD
 	// =========================================================================
 
 	public synchronized void tick(MinecraftServer server, long serverTick) {
@@ -441,14 +546,14 @@ public final class ParisChroniclesManager {
 				PlayerSession session = getOrCreateSession(player.getUUID());
 				if (!session.proximityTriggered && player.position().distanceToSqr(prox) <= rSq) {
 					session.proximityTriggered = true;
-					spawnOrRebindNpcs(player.level(), false);
 					this.active = true;
+					spawnOrRebindNpcs(player.level(), false);
 					ensureJournalInInventory(player);
 					player.level().playSound(null, BlockPos.containing(prox), SoundEvents.BELL_BLOCK, SoundSource.NEUTRAL, 0.9f, 0.72f);
 					sendChronicleBanner(player,
-						"Al acercarte a Saint-Germain-l'Auxerrois oyes un tañido lejano. Un anciano sacristán observa inquieto el campanario... (LT / clic derecho para hablar)",
+						"Al acercarte a Saint-Germain-l'Auxerrois oyes un tañido lejano. Un anciano sacristán observa el campanario... (LT / clic derecho para hablar)",
 						ChatFormatting.GOLD);
-					sendActionBarObjective(player, session);
+					sendActionBarCompass(player, session);
 					break;
 				}
 			}
@@ -477,9 +582,19 @@ public final class ParisChroniclesManager {
 			this.bellSequences.removeAll(doneBells);
 		}
 
-		// Re-vincular y actualizar burbujas y mirada cada 5 ticks
+		// Brújula ActionBar cada 20 ticks (1s) para saber siempre adónde ir
+		if (serverTick % 20L == 0L) {
+			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+				PlayerSession session = getOrCreateSession(player.getUUID());
+				if (session.proximityTriggered) {
+					sendActionBarCompass(player, session);
+				}
+			}
+		}
+
+		// Re-vincular en chunks cargados y actualizar burbujas compactas cada 5 ticks
 		if (serverTick % 5L == 0L) {
-			if (serverTick % 40L == 0L) {
+			if (serverTick % 20L == 0L) {
 				spawnOrRebindNpcs(level, false);
 			}
 			for (NpcRuntime rt : this.npcs.values()) {
@@ -502,7 +617,6 @@ public final class ParisChroniclesManager {
 		if (rt == null || this.chronicle == null) {
 			return false;
 		}
-		ServerLevel level = player.level();
 		ensureJournalInInventory(player);
 
 		PlayerSession session = getOrCreateSession(player.getUUID());
@@ -514,7 +628,6 @@ public final class ParisChroniclesManager {
 		rt.entity.getLookControl().setLookAt(player, 30.0f, 30.0f);
 		rt.entity.getNavigation().stop();
 
-		// Llamar a /paris/npc/chat con __GREET__ para que la memoria persistente salude acorde al historial
 		dispatchHistoricalDialogue(player, rt, "__GREET__");
 		return true;
 	}
@@ -529,7 +642,6 @@ public final class ParisChroniclesManager {
 		}
 		String norm = normalize(trimmed);
 
-		// Dejar paso si habla explícitamente a S.P.A.R.K.Y. o drones
 		if (norm.contains("sparky") || norm.contains("sparsky") || norm.contains("chispa") || norm.contains("dron")) {
 			return false;
 		}
@@ -543,7 +655,7 @@ public final class ParisChroniclesManager {
 			}
 		}
 		if (target == null) {
-			target = findNearestNpc(player.position(), 10.0);
+			target = findNearestNpc(player.position(), 12.0);
 		}
 		if (target == null) {
 			return false;
@@ -560,15 +672,15 @@ public final class ParisChroniclesManager {
 			startQuest(player, false);
 		}
 		PlayerSession session = getOrCreateSession(player.getUUID());
-		NpcRuntime target = (session.focusedNpcId != null) ? this.npcs.get(session.focusedNpcId) : null;
-		if (target == null) {
-			target = findNearestNpc(player.position(), 120.0);
+		NpcRuntime target = findNearestNpc(player.position(), 40.0);
+		if (target == null && session.focusedNpcId != null) {
+			target = this.npcs.get(session.focusedNpcId);
 		}
 		if (target == null && !this.npcs.isEmpty()) {
 			target = this.npcs.values().iterator().next();
 		}
 		if (target == null) {
-			sendChronicleBanner(player, "No hay testigos históricos activos todavía.", ChatFormatting.RED);
+			sendChronicleBanner(player, "No hay testigos históricos cargados cerca todavía; prueba /paris ir.", ChatFormatting.RED);
 			return;
 		}
 		session.focusedNpcId = target.def.id();
@@ -583,12 +695,15 @@ public final class ParisChroniclesManager {
 				.append(Component.literal(message).withStyle(ChatFormatting.GRAY)));
 		}
 
+		StageTarget stTarget = targetForStage(getOrCreateSession(player.getUUID()).stage);
+		String locLabel = stTarget != null ? stTarget.label() : rt.def.roleTitle();
+
 		JsonObject payload = new JsonObject();
 		payload.addProperty("player", player.getName().getString());
 		payload.addProperty("chronicle_id", this.chronicle.id());
 		payload.addProperty("npc_id", rt.def.id());
 		payload.addProperty("message", message);
-		payload.addProperty("location", "Frente a Saint-Germain-l'Auxerrois, Place du Louvre");
+		payload.addProperty("location", locLabel);
 		payload.addProperty("speak", true);
 
 		String npcId = rt.def.id();
@@ -609,7 +724,7 @@ public final class ParisChroniclesManager {
 				if (resp.connected() && !resp.reply().isBlank()) {
 					replyText = resp.reply();
 				} else {
-					replyText = "Por los muros de Saint-Germain-l'Auxerrois, apenas alcanzo a oír mis pensamientos sin el servidor de memoria conectado.";
+					replyText = "Apenas puedo ordenar mis recuerdos sin la conexión con la crónica.";
 					this.brainClient.speakAsync(replyText, liveRt.def.voice(), liveRt.def.voiceSpeed());
 				}
 
@@ -619,9 +734,8 @@ public final class ParisChroniclesManager {
 					liveRt.entity.getLookControl().setLookAt(livePlayer, 30.0f, 30.0f);
 				}
 
-				// Mostrar respuesta en chat y bocadillo 3D
 				liveRt.speechText = replyText;
-				liveRt.bubbleUntilTick = this.tickNow + 180L; // ~9s
+				liveRt.bubbleUntilTick = this.tickNow + 140L;
 				updateNpcBubble(level, liveRt);
 
 				livePlayer.sendSystemMessage(Component.literal("[" + liveRt.def.displayName() + "] ")
@@ -629,19 +743,17 @@ public final class ParisChroniclesManager {
 					.append(Component.literal(replyText).withStyle(ChatFormatting.WHITE)));
 
 				if ("__GREET__".equals(message)) {
-					livePlayer.sendSystemMessage(Component.literal("  💬 Escribe libremente en el chat para interrogar a " + liveRt.def.displayName()
-							+ " (ej.: «¿Qué ocurrió con la campana Marie aquella madrugada?»).")
+					livePlayer.sendSystemMessage(Component.literal("  💬 Escribe libremente en el chat para preguntarle a " + liveRt.def.displayName() + ".")
 						.withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.ITALIC));
 				}
 
 				if (!resp.stage().isBlank()) {
-					session.stage = resp.stage();
+					session.stage = canonicalStage(resp.stage());
 				}
 				if (!resp.stageObjective().isBlank()) {
 					session.stageObjective = resp.stageObjective();
 				}
 
-				// Desbloqueo dramático de pista + efecto campana tocsin
 				if (resp.connected() && !resp.unlockClue().isBlank() && session.unlockedClues.add(resp.unlockClue())) {
 					session.clueSummaries.put(resp.unlockClue(), resp.clueSummary().isBlank() ? resp.clueTitle() : resp.clueSummary());
 					if (!resp.clueItemName().isBlank()) {
@@ -653,18 +765,28 @@ public final class ParisChroniclesManager {
 					if (!resp.clueSummary().isBlank()) {
 						livePlayer.sendSystemMessage(Component.literal("  " + resp.clueSummary()).withStyle(ChatFormatting.GRAY));
 					}
+					String hint = !resp.nextHint().isBlank() ? resp.nextHint() : currentObjectiveText(session);
+					livePlayer.sendSystemMessage(Component.literal("➜ SIGUIENTE PASO: ")
+						.withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD)
+						.append(Component.literal(hint).withStyle(ChatFormatting.YELLOW)));
+					livePlayer.sendSystemMessage(Component.literal("  (Sigue la brújula inferior o escribe /paris ir para viajar al siguiente escenario)")
+						.withStyle(ChatFormatting.DARK_AQUA));
+
 					if ("tocsin_bell".equals(resp.triggerEffect())) {
 						BlockPos bellPos = BlockPos.containing(liveRt.def.x() + 5.0, liveRt.def.y() + 18.0, liveRt.def.z());
 						this.bellSequences.add(new BellSequence(bellPos, 10, this.tickNow));
+					} else if ("discovery_chime".equals(resp.triggerEffect()) && liveRt.entity != null) {
+						level.playSound(null, liveRt.entity.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 1.2f, 1.0f);
+						level.sendParticles(ParticleTypes.END_ROD, liveRt.entity.getX(), liveRt.entity.getY() + 1.8, liveRt.entity.getZ(), 12, 0.5, 0.6, 0.5, 0.03);
 					}
 				}
-				sendActionBarObjective(livePlayer, session);
+				sendActionBarCompass(livePlayer, session);
 			}
 		}));
 	}
 
 	// =========================================================================
-	// GESTIÓN DE ENTIDADES Y BOCADILLOS 3D (MC 26.3 VERIFICADO)
+	// GESTIÓN DE ENTIDADES Y BOCADILLOS 3D COMPACTOS (MC 26.3 VERIFICADO)
 	// =========================================================================
 
 	private void spawnOrRebindNpcs(ServerLevel level, boolean forceFresh) {
@@ -672,10 +794,14 @@ public final class ParisChroniclesManager {
 			return;
 		}
 		for (NpcDef def : this.chronicle.npcs()) {
+			BlockPos bp = BlockPos.containing(def.x(), def.y(), def.z());
+			if (!level.isLoaded(bp)) {
+				continue;
+			}
 			NpcRuntime rt = this.npcs.computeIfAbsent(def.id(), k -> new NpcRuntime(def));
 			String idTag = NPC_ID_TAG_PREFIX + def.id();
 			Villager found = null;
-			AABB searchBox = new AABB(def.x() - 48.0, 50.0, def.z() - 48.0, def.x() + 48.0, 120.0, def.z() + 48.0);
+			AABB searchBox = new AABB(def.x() - 32.0, 50.0, def.z() - 32.0, def.x() + 32.0, 120.0, def.z() + 32.0);
 			if (!forceFresh) {
 				List<Villager> matches = level.getEntitiesOfClass(
 					Villager.class,
@@ -753,11 +879,12 @@ public final class ParisChroniclesManager {
 		display.setNoGravity(true);
 		display.setPermanentlyInvulnerable(true);
 		display.setBillboardConstraints(Display.BillboardConstraints.CENTER);
-		display.setLineWidth(230);
+		display.setLineWidth(145);
 		display.setFlags(Display.TextDisplay.FLAG_SHADOW);
 		display.setBackgroundColor(BUBBLE_COLOR_IDLE);
+		display.setTransformation(new Transformation(null, null, new Vector3f(BUBBLE_SCALE, BUBBLE_SCALE, BUBBLE_SCALE), null));
 		display.setText(formatBubbleComponent(rt));
-		display.snapTo(rt.entity.getX(), rt.entity.getY() + 2.42, rt.entity.getZ(), 0.0f, 0.0f);
+		display.snapTo(rt.entity.getX(), rt.entity.getY() + 2.28, rt.entity.getZ(), 0.0f, 0.0f);
 		level.addFreshEntity(display);
 		return display;
 	}
@@ -770,7 +897,7 @@ public final class ParisChroniclesManager {
 			rt.bubble = spawnOrReplaceBubble(level, rt);
 			return;
 		}
-		rt.bubble.setPos(rt.entity.getX(), rt.entity.getY() + 2.42, rt.entity.getZ());
+		rt.bubble.setPos(rt.entity.getX(), rt.entity.getY() + 2.28, rt.entity.getZ());
 		boolean speaking = !rt.speechText.isEmpty() && this.tickNow < rt.bubbleUntilTick;
 		if (!speaking && !rt.speechText.isEmpty()) {
 			rt.speechText = "";
@@ -782,7 +909,8 @@ public final class ParisChroniclesManager {
 	private Component formatBubbleComponent(NpcRuntime rt) {
 		boolean speaking = !rt.speechText.isEmpty() && this.tickNow < rt.bubbleUntilTick;
 		if (speaking) {
-			return Component.literal("📜 " + wrapText(rt.speechText, 36)).withStyle(ChatFormatting.WHITE);
+			String snippet = truncateWords(rt.speechText, 58);
+			return Component.literal("💬 " + wrapText(snippet, 24)).withStyle(ChatFormatting.WHITE);
 		}
 		return Component.literal(rt.def.idleBubble()).withStyle(ChatFormatting.GOLD);
 	}
@@ -792,7 +920,10 @@ public final class ParisChroniclesManager {
 			return;
 		}
 		for (NpcDef def : this.chronicle.npcs()) {
-			AABB box = new AABB(def.x() - 64.0, 45.0, def.z() - 64.0, def.x() + 64.0, 125.0, def.z() + 64.0);
+			if (!level.isLoaded(BlockPos.containing(def.x(), def.y(), def.z()))) {
+				continue;
+			}
+			AABB box = new AABB(def.x() - 48.0, 45.0, def.z() - 48.0, def.x() + 48.0, 125.0, def.z() + 48.0);
 			for (Villager v : level.getEntitiesOfClass(Villager.class, box, e -> e.entityTags().contains(PARIS_NPC_TAG))) {
 				v.discard();
 			}
@@ -807,7 +938,10 @@ public final class ParisChroniclesManager {
 			return;
 		}
 		for (NpcDef def : this.chronicle.npcs()) {
-			AABB box = new AABB(def.x() - 64.0, 45.0, def.z() - 64.0, def.x() + 64.0, 125.0, def.z() + 64.0);
+			if (!level.isLoaded(BlockPos.containing(def.x(), def.y(), def.z()))) {
+				continue;
+			}
+			AABB box = new AABB(def.x() - 48.0, 45.0, def.z() - 48.0, def.x() + 48.0, 125.0, def.z() + 48.0);
 			for (Display.TextDisplay d : level.getEntitiesOfClass(Display.TextDisplay.class, box, e -> e.entityTags().contains(PARIS_BUBBLE_TAG))) {
 				d.discard();
 			}
@@ -815,37 +949,87 @@ public final class ParisChroniclesManager {
 	}
 
 	// =========================================================================
-	// UTILIDADES
+	// UTILIDADES DE SESIÓN, BRÚJULA Y TEXTO
 	// =========================================================================
+
+	private static String canonicalStage(String stage) {
+		return "stage_2_marie_revealed".equals(stage) ? "stage_2_notre_dame" : stage;
+	}
 
 	private PlayerSession getOrCreateSession(UUID playerId) {
 		return this.sessions.computeIfAbsent(playerId, id -> {
 			PlayerSession s = new PlayerSession();
 			if (this.chronicle != null) {
-				s.stage = this.chronicle.initialStage();
+				s.stage = canonicalStage(this.chronicle.initialStage());
 				s.stageObjective = this.chronicle.stages().getOrDefault(s.stage, "");
 			}
 			return s;
 		});
 	}
 
+	private StageTarget targetForStage(String stage) {
+		if (this.chronicle == null) {
+			return null;
+		}
+		String key = canonicalStage(stage);
+		StageTarget t = this.chronicle.stageTargets().get(key);
+		if (t == null) {
+			t = this.chronicle.stageTargets().get(stage);
+		}
+		return t;
+	}
+
 	private String currentObjectiveText(PlayerSession session) {
+		String key = canonicalStage(session.stage);
+		if (this.chronicle != null && this.chronicle.stages().containsKey(key)) {
+			return this.chronicle.stages().get(key);
+		}
 		if (session.stageObjective != null && !session.stageObjective.isBlank()) {
 			return session.stageObjective;
-		}
-		if (this.chronicle != null) {
-			return this.chronicle.stages().getOrDefault(session.stage, "Explora Saint-Germain-l'Auxerrois.");
 		}
 		return "Explora Saint-Germain-l'Auxerrois.";
 	}
 
-	private void sendActionBarObjective(ServerPlayer player, PlayerSession session) {
-		String obj = currentObjectiveText(session);
-		player.sendSystemMessage(
-			Component.literal("📜 ").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
-				.append(Component.literal(obj).withStyle(ChatFormatting.YELLOW)),
-			true
-		);
+	private void sendActionBarCompass(ServerPlayer player, PlayerSession session) {
+		StageTarget t = targetForStage(session.stage);
+		if (t == null) {
+			player.sendSystemMessage(
+				Component.literal("📜 ").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
+					.append(Component.literal(currentObjectiveText(session)).withStyle(ChatFormatting.YELLOW)),
+				true
+			);
+			return;
+		}
+		double dx = t.x() - player.getX();
+		double dz = t.z() - player.getZ();
+		double dist = Math.hypot(dx, dz);
+		if (dist > 14.0) {
+			String txt = String.format(Locale.ROOT, "🧭 %s (%.0f m %s) · /paris ir", t.label(), dist, cardinalDir(dx, dz));
+			player.sendSystemMessage(
+				Component.literal(txt).withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD),
+				true
+			);
+		} else {
+			NpcRuntime targetNpc = this.npcs.get(t.npcId());
+			String npcName = targetNpc != null ? targetNpc.def.displayName() : "el testigo";
+			player.sendSystemMessage(
+				Component.literal("💬 Habla con " + npcName + " (pulsa LT o escribe en el chat)")
+					.withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
+				true
+			);
+		}
+	}
+
+	private static String cardinalDir(double dx, double dz) {
+		double deg = Math.toDegrees(Math.atan2(dz, dx)); // 0=+X(E), 90=+Z(S), -90=-Z(N), +-180=-X(O)
+		if (deg < -157.5 || deg >= 157.5) return "O";
+		if (deg < -112.5) return "NO";
+		if (deg < -67.5) return "N";
+		if (deg < -22.5) return "NE";
+		if (deg < 22.5) return "E";
+		if (deg < 67.5) return "SE";
+		if (deg < 112.5) return "S";
+		return "SO";
 	}
 
 	private static void sendChronicleBanner(ServerPlayer player, String msg, ChatFormatting color) {
@@ -899,6 +1083,18 @@ public final class ParisChroniclesManager {
 		}
 		String nfd = Normalizer.normalize(s, Normalizer.Form.NFD);
 		return nfd.replaceAll("\\p{M}+", "").toLowerCase(Locale.ROOT).trim();
+	}
+
+	private static String truncateWords(String text, int maxLen) {
+		String trimmed = (text == null ? "" : text).trim();
+		if (trimmed.length() <= maxLen) {
+			return trimmed;
+		}
+		int cut = trimmed.lastIndexOf(' ', maxLen - 3);
+		if (cut < maxLen / 2) {
+			cut = maxLen - 3;
+		}
+		return trimmed.substring(0, cut).trim() + "...";
 	}
 
 	private static String wrapText(String text, int maxCols) {

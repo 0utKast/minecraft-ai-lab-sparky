@@ -56,12 +56,24 @@ public final class SparkyBrainClient {
 		String triggerEffect,
 		String stage,
 		String stageObjective,
+		String nextHint,
 		List<String> unlockedClues,
 		boolean spoke,
 		int memoryTurns
 	) {
 		public static ParisBrainResponse offline() {
-			return new ParisBrainResponse(false, "", "", "", "", "", "", "", "", List.of(), false, 0);
+			return new ParisBrainResponse(false, "", "", "", "", "", "", "", "", "", List.of(), false, 0);
+		}
+	}
+
+	public record ParisStateResponse(
+		boolean connected,
+		String stage,
+		String stageObjective,
+		List<String> unlockedClues
+	) {
+		public static ParisStateResponse offline() {
+			return new ParisStateResponse(false, "", "", List.of());
 		}
 	}
 
@@ -192,12 +204,44 @@ public final class SparkyBrainClient {
 					getStr(json, "trigger_effect", ""),
 					getStr(json, "stage", ""),
 					getStr(json, "stage_objective", ""),
+					getStr(json, "next_hint", ""),
 					clues,
 					spoke,
 					getInt(json, "memory_turns", 0)
 				);
 			})
 			.exceptionally(ex -> ParisBrainResponse.offline());
+	}
+
+	public CompletableFuture<ParisStateResponse> sendParisStateAsync(String playerName, String chronicleId) {
+		String encPlayer = java.net.URLEncoder.encode(playerName, StandardCharsets.UTF_8);
+		URI uri = URI.create(PARIS_BASE_URL + "/state/" + encPlayer + "?chronicle_id=" + java.net.URLEncoder.encode(chronicleId, StandardCharsets.UTF_8));
+		HttpRequest request = HttpRequest.newBuilder(uri)
+			.timeout(Duration.ofSeconds(4))
+			.GET()
+			.build();
+		return this.httpClient.sendAsync(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8))
+			.thenApply(resp -> {
+				if (resp.statusCode() < 200 || resp.statusCode() >= 300) {
+					return ParisStateResponse.offline();
+				}
+				JsonObject json = JsonParser.parseString(resp.body()).getAsJsonObject();
+				List<String> clues = new ArrayList<>();
+				if (json.has("unlocked_clues") && json.get("unlocked_clues").isJsonArray()) {
+					for (JsonElement el : json.getAsJsonArray("unlocked_clues")) {
+						if (el.isJsonPrimitive()) {
+							clues.add(el.getAsString());
+						}
+					}
+				}
+				return new ParisStateResponse(
+					true,
+					getStr(json, "stage", ""),
+					getStr(json, "stage_objective", ""),
+					clues
+				);
+			})
+			.exceptionally(ex -> ParisStateResponse.offline());
 	}
 
 	public CompletableFuture<Boolean> sendParisResetAsync(String playerName, String chronicleId) {

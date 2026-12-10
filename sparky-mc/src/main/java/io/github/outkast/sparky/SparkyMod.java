@@ -77,6 +77,7 @@ public final class SparkyMod implements ModInitializer {
 			this.companion.ensureCompanion(player);
 			this.mobility.onPlayerJoin(player);
 			this.villageSociety.onPlayerJoin(player);
+			this.parisChronicles.onPlayerJoin(player);
 		});
 
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
@@ -359,6 +360,8 @@ public final class SparkyMod implements ModInitializer {
 				.executes(ctx -> withPlayer(ctx, this.parisChronicles::showJournal))
 				.then(Commands.literal("iniciar")
 					.executes(ctx -> withPlayer(ctx, player -> this.parisChronicles.startQuest(player, true))))
+				.then(Commands.literal("ir")
+					.executes(ctx -> withPlayer(ctx, this.parisChronicles::teleportToCurrentObjective)))
 				.then(Commands.literal("diario")
 					.executes(ctx -> withPlayer(ctx, this.parisChronicles::showJournal)))
 				.then(Commands.literal("pistas")

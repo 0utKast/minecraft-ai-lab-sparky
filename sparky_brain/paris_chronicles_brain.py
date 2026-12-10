@@ -79,6 +79,10 @@ def _save_memory_unlocked(data: dict[str, Any]) -> None:
     tmp_path.replace(PARIS_MEMORY_PATH)
 
 
+def _canonical_stage(stage: str) -> str:
+    return "stage_2_notre_dame" if stage == "stage_2_marie_revealed" else stage
+
+
 def _ensure_player_state(data: dict[str, Any], player: str, chronicle: dict[str, Any]) -> dict[str, Any]:
     players = data.setdefault("players", {})
     st = players.get(player)
@@ -93,6 +97,7 @@ def _ensure_player_state(data: dict[str, Any], player: str, chronicle: dict[str,
         players[player] = st
     st.setdefault("chronicle_id", chronicle.get("id", "san_bartolome"))
     st.setdefault("stage", chronicle.get("initial_stage", "stage_0_start"))
+    st["stage"] = _canonical_stage(str(st["stage"]))
     st.setdefault("unlocked_clues", [])
     st.setdefault("npc_history", {})
     st.setdefault("npc_notes", {})
@@ -115,7 +120,7 @@ def get_player_state(player: str, chronicle_id: str = "san_bartolome") -> dict[s
                 "unlocked_clues": [],
                 "history_counts": {},
             }
-        stage = str(st.get("stage", chronicle.get("initial_stage", "stage_0_start")))
+        stage = _canonical_stage(str(st.get("stage", chronicle.get("initial_stage", "stage_0_start"))))
         hist = st.get("npc_history") or {}
         return {
             "player": player,
@@ -168,12 +173,11 @@ def _match_unlockable_clue(
         cid = str(c.get("id", ""))
         if not cid or cid in unlocked_clues:
             continue
-        kws = c.get("fallback_keywords") or []
-        hits = sum(1 for kw in kws if _norm(str(kw)) in norm_msg)
-        if hits >= 1:
-            # Evitar desbloqueo accidental con saludos genéricos sin palabra clave específica
-            if any(k in norm_msg for k in ("marie", "campana", "tocsin", "rebato", "madrugada", "amanecer", "matanza", "bartolom", "dos", "tres", "alba")) or hits >= 2:
-                return c
+        kws = [_norm(str(kw)) for kw in (c.get("fallback_keywords") or []) if str(kw).strip()]
+        distinctive_hits = sum(1 for kw in kws if len(kw) >= 4 and kw in norm_msg)
+        any_hits = sum(1 for kw in kws if kw in norm_msg)
+        if distinctive_hits >= 1 or any_hits >= 2:
+            return c
     return None
 
 
@@ -306,6 +310,7 @@ def handle_paris_npc_chat(
             "trigger_effect": "",
             "stage": new_stage,
             "stage_objective": str(stages.get(new_stage, "")),
+            "next_hint": str(stages.get(new_stage, "")),
             "unlocked_clues": unlocked,
             "memory_turns": turns,
         }
@@ -315,7 +320,8 @@ def handle_paris_npc_chat(
         {
             "id": c.get("id"),
             "title": c.get("title"),
-            "condition": "Desbloquear solo si el jugador pregunta por la campana Marie, el toque de rebato (tocsin), las 2-3 de la madrugada o quien dio la orden desde el Louvre.",
+            "keywords": (c.get("fallback_keywords") or [])[:8],
+            "next_hint": c.get("next_hint", ""),
         }
         for c in (npc.get("clues_unlockable") or [])
         if str(c.get("id", "")) not in unlocked
@@ -339,9 +345,9 @@ def handle_paris_npc_chat(
         f"- Notas de memoria persistente de charlas pasadas: {notes_txt}\n"
         f"- Pistas aún desbloqueables contigo: {json.dumps(unlockable_list, ensure_ascii=False)}\n\n"
         "REGLAS OBLIGATORIAS:\n"
-        "1. Responde en español de España natural, culto e inmersivo (2 a 4 frases sólidas, entre 35 y 78 palabras).\n"
+        "1. Responde en español de España natural, claro y expresivo (2 a 3 frases concretas, entre 28 y 58 palabras).\n"
         "2. Tu texto se lee con voz neuronal Kokoro: pon TODAS las tildes y ñ correctamente. Prohibido markdown, asteriscos, corchetes o emojis.\n"
-        "3. Si las preguntas del jugador encajan con una pista aún bloqueada, pon su id exacto en \"unlock_clue\" y haz una confesión dramática fiel al dossier.\n"
+        "3. Si las preguntas del jugador encajan con una pista aún bloqueada, pon su id exacto en \"unlock_clue\", haz la revelación dramática y dile claramente al jugador adónde ir después según next_hint/dossier.\n"
         "Devuelve EXCLUSIVAMENTE JSON válido:\n"
         '{"reply": "<respuesta en personaje>", "unlock_clue": "<id_pista o vacío>", "mood": "<tense|confessing|solemn>", "memory_note": "<resumen en 1 línea de lo hablado>"}'
     )
@@ -375,11 +381,8 @@ def handle_paris_npc_chat(
             _fallback_historical_reply(npc, player, message, matched_clue, unlocked, notes)
         )
     elif matched_clue is not None and requested_clue != matched_clue.get("id"):
-        # El jugador hizo la pregunta clave pero el LLM olvidó marcar unlock_clue o suavizó la confesión:
-        # aseguramos el desbloqueo y mantenemos la respuesta del LLM si ya confesó, o añadimos la frase clave.
-        norm_rep = _norm(raw_reply)
-        if "marie" not in norm_rep and "tocsin" not in norm_rep and "madrugada" not in norm_rep:
-            raw_reply = clean_speech_fn(str(matched_clue.get("fallback_reply") or raw_reply))
+        # Si el LLM olvidó marcar unlock_clue o su respuesta no incluye el dato clave ni el siguiente paso, reforzamos
+        raw_reply = clean_speech_fn(str(matched_clue.get("fallback_reply") or raw_reply))
 
     new_stage = "stage_1_investigate" if stage_now == "stage_0_start" else stage_now
     unlock_id = ""
@@ -387,12 +390,14 @@ def handle_paris_npc_chat(
     clue_summary = ""
     clue_item_name = ""
     trigger_effect = ""
+    next_hint = ""
     if matched_clue is not None:
         unlock_id = str(matched_clue["id"])
         clue_title = str(matched_clue.get("title") or unlock_id)
         clue_summary = str(matched_clue.get("summary") or "")
         clue_item_name = str(matched_clue.get("item_name") or clue_title)
         trigger_effect = str(matched_clue.get("trigger_effect") or "")
+        next_hint = str(matched_clue.get("next_hint") or "")
         if matched_clue.get("next_stage"):
             new_stage = str(matched_clue["next_stage"])
         if unlock_id not in unlocked:
@@ -432,6 +437,7 @@ def handle_paris_npc_chat(
         "trigger_effect": trigger_effect,
         "stage": new_stage,
         "stage_objective": str(stages.get(new_stage, "")),
+        "next_hint": next_hint or str(stages.get(new_stage, "")),
         "unlocked_clues": unlocked,
         "memory_turns": turns,
     }

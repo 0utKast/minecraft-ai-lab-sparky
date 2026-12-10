@@ -333,6 +333,7 @@ class ParisNpcChatResponse(BaseModel):
     trigger_effect: str = ""
     stage: str = "stage_0_start"
     stage_objective: str = ""
+    next_hint: str = ""
     unlocked_clues: list[str] = Field(default_factory=list)
     memory_turns: int = 0
 
