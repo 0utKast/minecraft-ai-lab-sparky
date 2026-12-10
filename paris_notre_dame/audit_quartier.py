@@ -1215,11 +1215,14 @@ def run_audit(quartier_code: int, overworld_dir: Path, save_dossier: bool, rende
 
     for pa in plaques_audit:
         prev = prev_manual.get(str(pa["title"]), {})
-        pa["hero_3d_status"] = prev.get("hero_3d_status") or (
-            "complete" if pa["catalog_id"] in {"chatelet", "eclairage_public"} else (
-                "street_furniture_only" if pa["catalog_id"] in {"bouquinistes", "vert_galant"} else "pending"
+        auto_status = (
+            "complete" if pa["catalog_id"] in {"chatelet", "eclairage_public", "bouquinistes", "pont_neuf"} else (
+                "street_furniture_only" if pa["catalog_id"] in {"vert_galant"} else "pending"
             )
         )
+        rank = {"pending": 0, "street_furniture_only": 1, "complete": 2}
+        prev_status = prev.get("hero_3d_status") or "pending"
+        pa["hero_3d_status"] = auto_status if rank.get(auto_status, 0) >= rank.get(prev_status, 0) else prev_status
         pa["aprobada_usuario"] = bool(prev.get("aprobada_usuario", False))
         if prev.get("notas"):
             pa["notas"] = prev["notas"]

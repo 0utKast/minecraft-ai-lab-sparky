@@ -2,7 +2,7 @@
   "quartier_code": 1,
   "quartier_name": "Saint-Germain-l'Auxerrois",
   "arrondissement": "1er ARR.",
-  "audited_at": "2026-12-10T22:02:04",
+  "audited_at": "2026-12-10T23:05:26",
   "overworld_dir": "C:\\Users\\educa\\AppData\\Roaming\\PrismLauncher\\instances\\Minecraft 26.3\\minecraft\\saves\\Paris_monumental\\dimensions\\minecraft\\overworld",
   "bounds_mc": {
     "min_x": -3457.8,
@@ -19,18 +19,18 @@
     "built_chunks": 7810,
     "built_chunks_pct": 100.0,
     "breakdown": {
-      "water": 26289,
-      "street_plaza": 75780,
-      "building": 14516,
-      "park_lawn": 3102,
-      "park": 2330,
+      "water": 26282,
+      "street_plaza": 75724,
+      "building": 14521,
+      "park_lawn": 3163,
+      "park": 2327,
       "unbuilt": 20
     }
   },
   "unbuilt_clusters": [],
   "signs_and_entities_audit": {
-    "total_text_displays": 188,
-    "ok_text_displays": 188,
+    "total_text_displays": 190,
+    "ok_text_displays": 190,
     "issues_3d_count": 0,
     "clipped_count": 0,
     "front_occluded_count": 0,
@@ -41,7 +41,7 @@
     "sign_issues_3d": [],
     "embedded_signs": [],
     "floating_signs": [],
-    "villager_count": 6
+    "villager_count": 7
   },
   "proximity_warnings": [
     {
@@ -91,24 +91,50 @@
         -468.4
       ],
       "wiki_fr": "Pont Neuf",
-      "catalog_id": null,
+      "catalog_id": "pont_neuf",
       "pelle_starck": {
-        "present": false
+        "present": true,
+        "pos": [
+          -1005,
+          64,
+          -463
+        ],
+        "ground_block": "minecraft:end_stone_bricks",
+        "ground_solid": true,
+        "post_blocks": [
+          "minecraft:deepslate_brick_wall",
+          "minecraft:iron_bars",
+          "minecraft:deepslate_brick_wall"
+        ],
+        "structure_built": true,
+        "clear_sides": 4,
+        "ok": true
       },
       "npc": {
-        "configured": false,
-        "spawned": false
+        "configured": true,
+        "spawned": true,
+        "name": "Maître Guillaume Marchant",
+        "pos": [
+          -1002.5,
+          64.0,
+          -466.5
+        ],
+        "distance_from_target": 0.0,
+        "ground_block": "minecraft:end_stone_bricks",
+        "ground_solid": true,
+        "space_clear": true,
+        "ok": true
       },
       "media": {
-        "in_catalog": false,
-        "photos": 0,
-        "videos": 0,
-        "valid_videos": 0,
+        "in_catalog": true,
+        "photos": 6,
+        "videos": 2,
+        "valid_videos": 2,
         "issues": [],
-        "ok": false
+        "ok": true
       },
-      "hero_3d_status": "pending",
-      "aprobada_usuario": false
+      "hero_3d_status": "complete",
+      "aprobada_usuario": true
     },
     {
       "index": 3,
@@ -199,12 +225,12 @@
         "spawned": true,
         "name": "Claire Delacroix",
         "pos": [
-          -478.85,
+          -479.29,
           64.0,
-          -538.83
+          -539.27
         ],
-        "distance_from_target": 1.39,
-        "ground_block": "minecraft:smooth_sandstone",
+        "distance_from_target": 1.95,
+        "ground_block": "minecraft:polished_andesite",
         "ground_solid": true,
         "space_clear": true,
         "ok": true
@@ -218,7 +244,7 @@
         "ok": true
       },
       "hero_3d_status": "complete",
-      "aprobada_usuario": false
+      "aprobada_usuario": true
     },
     {
       "index": 5,
@@ -296,7 +322,7 @@
           64,
           -462
         ],
-        "ground_block": "minecraft:smooth_sandstone",
+        "ground_block": "minecraft:end_stone_bricks",
         "ground_solid": true,
         "post_blocks": [
           "minecraft:deepslate_brick_wall",
@@ -317,21 +343,21 @@
           -463.5
         ],
         "distance_from_target": 0.0,
-        "ground_block": "minecraft:cobblestone",
+        "ground_block": "minecraft:smooth_sandstone",
         "ground_solid": true,
         "space_clear": true,
         "ok": true
       },
       "media": {
         "in_catalog": true,
-        "photos": 2,
-        "videos": 1,
-        "valid_videos": 1,
+        "photos": 6,
+        "videos": 2,
+        "valid_videos": 2,
         "issues": [],
         "ok": true
       },
-      "hero_3d_status": "street_furniture_only",
-      "aprobada_usuario": false
+      "hero_3d_status": "complete",
+      "aprobada_usuario": true
     },
     {
       "index": 8,
@@ -386,7 +412,7 @@
         "ok": true
       },
       "hero_3d_status": "complete",
-      "aprobada_usuario": false
+      "aprobada_usuario": true
     }
   ]
 }
