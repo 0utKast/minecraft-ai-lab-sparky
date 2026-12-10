@@ -73,16 +73,31 @@ public final class ParisChroniclesManager {
 	private static final String COMPASS_TAG = "paris_chronicle_compass";
 	private static final String CLUE_TAG = "paris_chronicle_clue";
 	private static final String DEFAULT_CHRONICLES_DIR = "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\chronicles";
+	private static final String DEFAULT_QUARTIERS_PATH = "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\data\\paris_quartiers_mc.json";
 
 	private static final int BUBBLE_COLOR_IDLE = 0xAA16120E;
 	private static final int BUBBLE_COLOR_SPEAK = 0xD8201812;
 	private static final float BUBBLE_SCALE = 0.34f;
+
+	private record QuartierPoly(
+		int code,
+		String name,
+		String arrLabel,
+		double minX,
+		double maxX,
+		double minZ,
+		double maxZ,
+		double[] xs,
+		double[] zs
+	) {
+	}
 
 	private record NpcDef(
 		String id,
 		String displayName,
 		String roleTitle,
 		String arrondissement,
+		String quartier,
 		String plaqueTitle,
 		ChatFormatting color,
 		ResourceKey<VillagerProfession> profession,
@@ -233,6 +248,7 @@ public final class ParisChroniclesManager {
 	private final Map<UUID, PlayerSession> sessions = new ConcurrentHashMap<>();
 	private final List<BellSequence> bellSequences = new ArrayList<>();
 	private final List<PendingClueReveal> pendingReveals = new ArrayList<>();
+	private final List<QuartierPoly> quartiers = new ArrayList<>();
 	private ChronicleDef chronicle;
 	private String activeChronicleId = "placas_historia";
 	private boolean active = false;
@@ -240,6 +256,7 @@ public final class ParisChroniclesManager {
 
 	public ParisChroniclesManager(SparkyBrainClient brainClient) {
 		this.brainClient = brainClient;
+		loadQuartiersFromDisk();
 		loadChronicleDefinition();
 	}
 
@@ -248,6 +265,7 @@ public final class ParisChroniclesManager {
 	// =========================================================================
 
 	public synchronized boolean reloadFromDisk(ServerPlayer requester) {
+		loadQuartiersFromDisk();
 		boolean ok = loadChronicleDefinition();
 		this.brainClient.sendParisReloadAsync();
 		if (ok && requester != null && this.active) {
@@ -361,20 +379,28 @@ public final class ParisChroniclesManager {
 							aliases.add(ae.getAsString());
 						}
 					}
+					double nx = posObj != null ? posObj.get("x").getAsDouble() : -1235.5;
+					double ny = posObj != null ? posObj.get("y").getAsDouble() : 64.0;
+					double nz = posObj != null ? posObj.get("z").getAsDouble() : -582.5;
+					float nyaw = posObj != null ? posObj.get("yaw").getAsFloat() : 90.0f;
+					QuartierPoly detectedQ = detectQuartierAt(nx, nz);
+					String fallbackQ = detectedQ != null ? detectedQ.name() : "París";
+					String fallbackArr = detectedQ != null ? detectedQ.arrLabel() : "París";
 					npcDefs.add(new NpcDef(
 						getStr(o, "id", "npc"),
 						getStr(o, "display_name", "Testigo"),
 						getStr(o, "role_title", "París 1572"),
-						getStr(o, "arrondissement", "París"),
+						getStr(o, "arrondissement", fallbackArr),
+						getStr(o, "quartier", fallbackQ),
 						getStr(o, "plaque_title", getStr(o, "role_title", "Placa histórica")),
 						parseColor(getStr(o, "color", "GOLD")),
 						parseProfession(getStr(o, "profession", "CLERIC")),
 						parseBiome(getStr(o, "biome_type", "PLAINS")),
 						parseItem(getStr(o, "held_item", "BELL")),
-						posObj != null ? posObj.get("x").getAsDouble() : -1235.5,
-						posObj != null ? posObj.get("y").getAsDouble() : 64.0,
-						posObj != null ? posObj.get("z").getAsDouble() : -582.5,
-						posObj != null ? posObj.get("yaw").getAsFloat() : 90.0f,
+						nx,
+						ny,
+						nz,
+						nyaw,
 						getStr(o, "voice", "em_santa"),
 						o.has("voice_speed") ? o.get("voice_speed").getAsDouble() : 0.95,
 						getStr(o, "idle_bubble", "🔔 Mirando el campanario..."),
@@ -409,6 +435,99 @@ public final class ParisChroniclesManager {
 			return rel.toAbsolutePath().normalize();
 		}
 		return Path.of(DEFAULT_CHRONICLES_DIR, fileName);
+	}
+
+	private Path resolveQuartiersFile() {
+		String envDir = System.getenv("PARIS_CHRONICLES_DIR");
+		if (envDir != null && !envDir.isBlank()) {
+			Path cand = Path.of(envDir).getParent();
+			if (cand != null) {
+				Path q = cand.resolve("data").resolve("paris_quartiers_mc.json");
+				if (Files.isRegularFile(q)) {
+					return q;
+				}
+			}
+		}
+		Path rel = Path.of("..", "paris_notre_dame", "data", "paris_quartiers_mc.json");
+		if (Files.isRegularFile(rel)) {
+			return rel.toAbsolutePath().normalize();
+		}
+		return Path.of(DEFAULT_QUARTIERS_PATH);
+	}
+
+	private void loadQuartiersFromDisk() {
+		Path path = resolveQuartiersFile();
+		try {
+			if (!Files.isRegularFile(path)) {
+				SparkyMod.LOGGER.warn("Archivo de quartiers de París no encontrado: {}", path);
+				return;
+			}
+			String raw = Files.readString(path, StandardCharsets.UTF_8);
+			JsonObject root = JsonParser.parseString(raw).getAsJsonObject();
+			JsonArray arr = root.getAsJsonArray("quartiers");
+			if (arr == null) {
+				return;
+			}
+			this.quartiers.clear();
+			for (JsonElement el : arr) {
+				if (!el.isJsonObject()) {
+					continue;
+				}
+				JsonObject o = el.getAsJsonObject();
+				JsonArray poly = o.getAsJsonArray("poly");
+				if (poly == null || poly.size() < 3) {
+					continue;
+				}
+				double[] xs = new double[poly.size()];
+				double[] zs = new double[poly.size()];
+				for (int i = 0; i < poly.size(); i++) {
+					JsonArray pt = poly.get(i).getAsJsonArray();
+					xs[i] = pt.get(0).getAsDouble();
+					zs[i] = pt.get(1).getAsDouble();
+				}
+				this.quartiers.add(new QuartierPoly(
+					o.has("code") ? o.get("code").getAsInt() : 0,
+					getStr(o, "name", "París"),
+					getStr(o, "arr_label", "París"),
+					o.has("min_x") ? o.get("min_x").getAsDouble() : -1e9,
+					o.has("max_x") ? o.get("max_x").getAsDouble() : 1e9,
+					o.has("min_z") ? o.get("min_z").getAsDouble() : -1e9,
+					o.has("max_z") ? o.get("max_z").getAsDouble() : 1e9,
+					xs,
+					zs
+				));
+			}
+			SparkyMod.LOGGER.info("Cargados {} quartiers oficiales de París desde {}", this.quartiers.size(), path);
+		} catch (Exception ex) {
+			SparkyMod.LOGGER.warn("Error cargando quartiers de París {}: {}", path, ex.getMessage());
+		}
+	}
+
+	private static boolean pointInQuartier(double x, double z, QuartierPoly q) {
+		if (x < q.minX() || x > q.maxX() || z < q.minZ() || z > q.maxZ()) {
+			return false;
+		}
+		double[] xs = q.xs();
+		double[] zs = q.zs();
+		int n = xs.length;
+		boolean inside = false;
+		for (int i = 0, j = n - 1; i < n; j = i++) {
+			double xi = xs[i], zi = zs[i];
+			double xj = xs[j], zj = zs[j];
+			if (((zi > z) != (zj > z)) && (x < (xj - xi) * (z - zi) / ((zj - zi) == 0.0 ? 1e-12 : (zj - zi)) + xi)) {
+				inside = !inside;
+			}
+		}
+		return inside;
+	}
+
+	private QuartierPoly detectQuartierAt(double x, double z) {
+		for (QuartierPoly q : this.quartiers) {
+			if (pointInQuartier(x, z, q)) {
+				return q;
+			}
+		}
+		return null;
 	}
 
 	// =========================================================================
@@ -722,46 +841,49 @@ public final class ParisChroniclesManager {
 			return;
 		}
 
-		NpcDef nearest = sorted.get(0);
-		double nearestDist = Math.hypot(nearest.x() - player.getX(), nearest.z() - player.getZ());
-		String currentArr = nearest.arrondissement();
-		boolean effectiveAll = showAll || nearestDist > 450.0;
+		QuartierPoly qNow = detectQuartierAt(player.getX(), player.getZ());
+		boolean effectiveAll = showAll || (qNow == null);
 
 		if (!effectiveAll) {
-			List<NpcDef> nearby = new ArrayList<>();
+			String targetNorm = normalize(qNow.name());
+			List<NpcDef> inQuartier = new ArrayList<>();
 			for (NpcDef def : sorted) {
-				double dist = Math.hypot(def.x() - player.getX(), def.z() - player.getZ());
-				if (def.arrondissement().equalsIgnoreCase(currentArr) || dist <= 300.0) {
-					nearby.add(def);
+				if (normalize(def.quartier()).equals(targetNorm)) {
+					inQuartier.add(def);
 				}
 			}
-			if (nearby.isEmpty()) {
-				effectiveAll = true;
-			} else {
-				player.sendSystemMessage(Component.literal("=== 📍 Placas en tu barrio (" + currentArr + ") ===")
-					.withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
-				for (NpcDef def : nearby) {
+			player.sendSystemMessage(Component.literal("=== 📍 Placas en tu quartier: " + qNow.name() + " (" + qNow.arrLabel() + ") ===")
+				.withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+			if (!inQuartier.isEmpty()) {
+				for (NpcDef def : inQuartier) {
 					player.sendSystemMessage(buildClickablePlaqueLine(player, def));
 				}
-				if (nearby.size() < sorted.size()) {
-					MutableComponent allBtn = Component.literal("[🌍 Ver todas las placas de París (" + sorted.size() + ")]")
-						.withStyle(style -> style
-							.withColor(ChatFormatting.GOLD)
-							.withBold(true)
-							.withClickEvent(new ClickEvent.RunCommand("/paris placas todas"))
-							.withHoverEvent(new HoverEvent.ShowText(Component.literal("Mostrar las placas de todos los barrios").withStyle(ChatFormatting.YELLOW))));
-					player.sendSystemMessage(allBtn);
+			} else {
+				player.sendSystemMessage(Component.literal("Todavía no hay placas activas en el quartier " + qNow.name() + " (" + qNow.arrLabel() + ").")
+					.withStyle(ChatFormatting.GRAY));
+				player.sendSystemMessage(Component.literal("Placas más cercanas:").withStyle(ChatFormatting.YELLOW));
+				int limit = Math.min(3, sorted.size());
+				for (int i = 0; i < limit; i++) {
+					player.sendSystemMessage(buildClickablePlaqueLine(player, sorted.get(i)));
 				}
-				sendActionBarCompass(player, session);
-				return;
 			}
+			MutableComponent allBtn = Component.literal("[🌍 Ver todas las placas de París (" + sorted.size() + ")]")
+				.withStyle(style -> style
+					.withColor(ChatFormatting.GOLD)
+					.withBold(true)
+					.withClickEvent(new ClickEvent.RunCommand("/paris placas todas"))
+					.withHoverEvent(new HoverEvent.ShowText(Component.literal("Mostrar las placas de todos los quartiers").withStyle(ChatFormatting.YELLOW))));
+			player.sendSystemMessage(allBtn);
+			sendActionBarCompass(player, session);
+			return;
 		}
 
 		player.sendSystemMessage(Component.literal("=== 📍 Todas las Placas de Historia de París (" + sorted.size() + ") ===")
 			.withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
 		Map<String, List<NpcDef>> grouped = new LinkedHashMap<>();
 		for (NpcDef def : sorted) {
-			grouped.computeIfAbsent(def.arrondissement(), k -> new ArrayList<>()).add(def);
+			String key = def.quartier() + " (" + def.arrondissement() + ")";
+			grouped.computeIfAbsent(key, k -> new ArrayList<>()).add(def);
 		}
 		for (Map.Entry<String, List<NpcDef>> entry : grouped.entrySet()) {
 			player.sendSystemMessage(Component.literal("— " + entry.getKey() + " —").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
@@ -769,12 +891,12 @@ public final class ParisChroniclesManager {
 				player.sendSystemMessage(buildClickablePlaqueLine(player, def));
 			}
 		}
-		MutableComponent localBtn = Component.literal("[📍 Ver solo las de mi barrio]")
+		MutableComponent localBtn = Component.literal("[📍 Ver solo las de mi quartier]")
 			.withStyle(style -> style
 				.withColor(ChatFormatting.AQUA)
 				.withBold(true)
 				.withClickEvent(new ClickEvent.RunCommand("/paris placas"))
-				.withHoverEvent(new HoverEvent.ShowText(Component.literal("Filtrar por el barrio más cercano a tu posición").withStyle(ChatFormatting.GRAY))));
+				.withHoverEvent(new HoverEvent.ShowText(Component.literal("Filtrar por tu quartier administrativo actual").withStyle(ChatFormatting.GRAY))));
 		player.sendSystemMessage(localBtn);
 		sendActionBarCompass(player, session);
 	}
@@ -782,7 +904,7 @@ public final class ParisChroniclesManager {
 	private Component buildClickablePlaqueLine(ServerPlayer player, NpcDef def) {
 		double dist = Math.hypot(def.x() - player.getX(), def.z() - player.getZ());
 		String dir = cardinalDir(def.x() - player.getX(), def.z() - player.getZ());
-		Component hover = Component.literal("Clic para ir a " + def.plaqueTitle() + " (" + def.arrondissement() + ") y hablar con " + def.displayName())
+		Component hover = Component.literal("Clic para ir a " + def.plaqueTitle() + " (" + def.quartier() + ", " + def.arrondissement() + ") y hablar con " + def.displayName())
 			.withStyle(ChatFormatting.YELLOW);
 		MutableComponent btn = Component.literal("[▶ " + def.plaqueTitle() + "]")
 			.withStyle(style -> style

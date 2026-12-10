@@ -46,6 +46,90 @@ def clean_wikitext(raw: str) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
+def _ring_area(pts: list[list[float]]) -> float:
+    if len(pts) < 3:
+        return 0.0
+    area = 0.0
+    for i in range(len(pts)):
+        x1, y1 = pts[i][0], pts[i][1]
+        x2, y2 = pts[(i + 1) % len(pts)][0], pts[(i + 1) % len(pts)][1]
+        area += x1 * y2 - x2 * y1
+    return abs(area) * 0.5
+
+
+def fetch_paris_quartiers() -> list[dict[str, Any]]:
+    url = "https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/quartier_paris/records?limit=100"
+    data = fetch_json(url, timeout=20.0)
+    recs = data.get("results") or []
+    quartiers: list[dict[str, Any]] = []
+    for rec in recs:
+        geom = (rec.get("geom") or {}).get("geometry") or {}
+        gtype = geom.get("type", "")
+        coords = geom.get("coordinates") or []
+        outer_lonlat: list[list[float]] = []
+        if gtype == "Polygon" and coords:
+            outer_lonlat = coords[0]
+        elif gtype == "MultiPolygon" and coords:
+            candidates = [poly[0] for poly in coords if poly and poly[0]]
+            if candidates:
+                outer_lonlat = max(candidates, key=_ring_area)
+        if len(outer_lonlat) < 3:
+            continue
+
+        poly_mc: list[list[float]] = []
+        for pt in outer_lonlat:
+            lon, lat = float(pt[0]), float(pt[1])
+            mx, mz = paris_coords.latlon_to_mc(lat, lon)
+            poly_mc.append([round(mx, 1), round(mz, 1)])
+
+        xs = [p[0] for p in poly_mc]
+        zs = [p[1] for p in poly_mc]
+        c_ar = int(rec.get("c_ar") or 1)
+        c_qu = int(rec.get("c_qu") or 0)
+        name = str(rec.get("l_qu") or f"Quartier {c_qu}").strip()
+        arr_label = "1er ARR." if c_ar == 1 else f"{c_ar}e ARR."
+        quartiers.append(
+            {
+                "code": c_qu,
+                "name": name,
+                "arr": c_ar,
+                "arr_label": arr_label,
+                "min_x": min(xs),
+                "max_x": max(xs),
+                "min_z": min(zs),
+                "max_z": max(zs),
+                "centroid_x": round(sum(xs) / len(xs), 1),
+                "centroid_z": round(sum(zs) / len(zs), 1),
+                "poly": poly_mc,
+            }
+        )
+    quartiers.sort(key=lambda q: q["code"])
+    return quartiers
+
+
+def point_in_ring(px: float, pz: float, ring: list[list[float]]) -> bool:
+    inside = False
+    n = len(ring)
+    j = n - 1
+    for i in range(n):
+        xi, zi = ring[i][0], ring[i][1]
+        xj, zj = ring[j][0], ring[j][1]
+        if ((zi > pz) != (zj > pz)) and (px < (xj - xi) * (pz - zi) / ((zj - zi) or 1e-12) + xi):
+            inside = not inside
+        j = i
+    return inside
+
+
+def find_quartier(mc_x: float, mc_z: float, quartiers: list[dict[str, Any]]) -> dict[str, Any] | None:
+    for q in quartiers:
+        if q["min_x"] <= mc_x <= q["max_x"] and q["min_z"] <= mc_z <= q["max_z"]:
+            if point_in_ring(mc_x, mc_z, q["poly"]):
+                return q
+    if not quartiers:
+        return None
+    return min(quartiers, key=lambda q: (q["centroid_x"] - mc_x) ** 2 + (q["centroid_z"] - mc_z) ** 2)
+
+
 def fetch_all_plaques_catalog() -> list[dict[str, Any]]:
     url = (
         "https://fr.wikipedia.org/w/api.php?action=query&titles="
@@ -332,8 +416,33 @@ def main() -> None:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     CHRONICLES_DIR.mkdir(parents=True, exist_ok=True)
 
-    print("[1/3] Descargando catálogo geolocalizado de Wikipedia (Panneau Histoire de Paris)...", flush=True)
+    print("[1/4] Descargando polígonos de los 80 quartiers administrativos (Open Data Paris)...", flush=True)
+    quartiers = fetch_paris_quartiers()
+    quartiers_path = DATA_DIR / "paris_quartiers_mc.json"
+    quartiers_path.write_text(
+        json.dumps(
+            {
+                "source": "https://opendata.paris.fr/explore/dataset/quartier_paris/",
+                "coord_system": "Paris_Monumental (Scale 1.5:1, Origin Point Zero, Rot +24.5 deg)",
+                "total": len(quartiers),
+                "quartiers": quartiers,
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+    print(f"      -> Guardados {len(quartiers)} quartiers en {quartiers_path}", flush=True)
+
+    print("[2/4] Descargando catálogo geolocalizado de Wikipedia (Panneau Histoire de Paris)...", flush=True)
     all_plaques = fetch_all_plaques_catalog()
+    q_counts: dict[str, int] = {}
+    for pl in all_plaques:
+        q = find_quartier(pl["mc_x"], pl["mc_z"], quartiers)
+        if q is not None:
+            pl["quartier"] = q["name"]
+            pl["quartier_code"] = q["code"]
+            q_counts[q["name"]] = q_counts.get(q["name"], 0) + 1
     catalog_path = DATA_DIR / "panneaux_histoire_paris_all.json"
     catalog_path.write_text(
         json.dumps(
@@ -341,6 +450,7 @@ def main() -> None:
                 "source": "https://fr.wikipedia.org/wiki/Panneau_Histoire_de_Paris",
                 "coord_system": "Paris_Monumental (Scale 1.5:1, Origin Point Zero, Rot +24.5 deg)",
                 "total": len(all_plaques),
+                "quartiers_with_plaques": len(q_counts),
                 "plaques": all_plaques,
             },
             ensure_ascii=False,
@@ -348,9 +458,10 @@ def main() -> None:
         ),
         encoding="utf-8",
     )
-    print(f"      -> Guardadas {len(all_plaques)} placas en {catalog_path}", flush=True)
+    avg_q = (len(all_plaques) / len(q_counts)) if q_counts else 0.0
+    print(f"      -> Guardadas {len(all_plaques)} placas en {len(q_counts)} quartiers (media {avg_q:.1f} placas/quartier)", flush=True)
 
-    print("[2/3] Enriqueciendo las 5 placas piloto con extractos de Wikipedia (FR + ES)...", flush=True)
+    print("[3/4] Enriqueciendo las 5 placas piloto con extractos de Wikipedia (FR + ES)...", flush=True)
     stages: dict[str, str] = {
         "stage_0_explore": "Explora las Placas de Historia de París. Pulsa LT sobre el cronista o usa /paris ir <lugar>.",
     }
@@ -366,8 +477,11 @@ def main() -> None:
             dossier.append(f"RESUMEN WIKIPEDIA (ES — {p['wiki_es']}): {ext_es}")
         if ext_fr:
             dossier.append(f"FUENTE WIKIPEDIA (FR — {p['wiki_fr']}): {ext_fr}")
+        q_info = find_quartier(p["pos"]["x"], p["pos"]["z"], quartiers)
+        q_name = q_info["name"] if q_info else "París"
+        arr_label = q_info["arr_label"] if q_info else p["arr"]
         print(
-            f"      -> [{idx + 1}/5] {pid:14s} | ES={len(ext_es):4d} chars | FR={len(ext_fr):4d} chars",
+            f"      -> [{idx + 1}/5] {pid:14s} | quartier={q_name:24s} ({arr_label}) | ES={len(ext_es):4d} | FR={len(ext_fr):4d}",
             flush=True,
         )
 
@@ -391,7 +505,8 @@ def main() -> None:
                 "id": pid,
                 "display_name": p["display_name"],
                 "role_title": p["role_title"],
-                "arrondissement": p["arr"],
+                "arrondissement": arr_label,
+                "quartier": q_name,
                 "plaque_title": p["plaque_title"],
                 "location": p["location"],
                 "color": p["color"],
@@ -441,7 +556,7 @@ def main() -> None:
     }
     chronicle_path = CHRONICLES_DIR / "placas_historia.json"
     chronicle_path.write_text(json.dumps(out_doc, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"[3/3] Crónica libre generada: {chronicle_path} ({len(npcs)} NPCs expertos)")
+    print(f"[4/4] Crónica libre generada: {chronicle_path} ({len(npcs)} NPCs expertos)")
 
 
 if __name__ == "__main__":
