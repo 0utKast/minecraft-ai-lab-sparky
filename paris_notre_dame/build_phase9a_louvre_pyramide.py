@@ -826,7 +826,7 @@ class Phase9ALouvreBuilder:
 def inject_live(builder: Phase9ALouvreBuilder, batch_size: int = 16384, wave_delay: float = 0.15) -> int:
     mc_bridge.request_json("/mcp/health")
     total_sent = 0
-    strip_w = 80
+    strip_w = 40
     for sx0 in range(F9A_XMIN, F9A_XMAX + 1, strip_w):
         sx1 = min(F9A_XMAX, sx0 + strip_w - 1)
         mc_bridge.request_json("/mcp/command", {"command": "forceload remove all"})
