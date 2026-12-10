@@ -42,9 +42,9 @@ if hasattr(sys.stdout, "reconfigure"):
 
 MAP_PATH = PARIS_DIR / "paris_plaques_map.png"
 
-# Dominio continuo completo construido (Fases 1–8: Île de la Cité completa + Châtelet + Samaritaine + Rue de Rivoli + Place du Louvre)
-WORLD_XMIN, WORLD_XMAX = -1365, 565
-WORLD_ZMIN, WORLD_ZMAX = -915, 240
+# Dominio continuo completo construido (Fases 1–9: Île de la Cité completa + Rivoli + Louvre + Tuileries + Concorde)
+WORLD_XMIN, WORLD_XMAX = -3850, 565
+WORLD_ZMIN, WORLD_ZMAX = -985, 240
 
 # ARGB firmado 32 bits para #FF0E2D6E (azul esmalte Paris) = 0xFF0E2D6E - 2^32
 PARIS_NAVY_BG = -15848082
@@ -297,6 +297,50 @@ PLAQUES: list[PlaqueSpec] = [
     PlaqueSpec("square", "ÉGLISE ST-GERMAIN", "1er ARR.", "l'Auxerrois · Porche", -1230, -573, "post", "ew", 64, 1.35),
     PlaqueSpec("square", "LE BEFFROI DU 1er ARR.", "1er ARR.", "Tour Campanile (1860)", -1238, -617, "post", "ew", 64, 1.35),
     PlaqueSpec("square", "MAIRIE DU 1er ARR.", "1er ARR.", "Place du Louvre", -1232, -667, "post", "ew", 64, 1.35),
+
+    # --- Fase 9A: Palais du Louvre, Pyramide, Carrousel y Rivoli (índice 158+) ---
+    PlaqueSpec("square", "COLONNADE DU LOUVRE", "1er ARR.", "Claude Perrault · 1670", -1366, -589, "post", "ew", 64, 1.35),
+    PlaqueSpec("square", "COUR CARRÉE DU LOUVRE", "1er ARR.", "Fontaine Centrale", -1486, -589, "post", "ew", 64, 1.35),
+    PlaqueSpec("square", "PAVILLON DE L'HORLOGE", "1er ARR.", "Cour Napoléon", -1654, -589, "post", "ew", 64, 1.35),
+    PlaqueSpec("square", "PYRAMIDE DU LOUVRE", "1er ARR.", "I. M. Pei · 1989", -1786, -564, "post", "ew", 64, 1.40),
+    PlaqueSpec("square", "PYRAMIDE DU LOUVRE", "1er ARR.", "Hall Souterrain", -1820, -564, "post", "ns", 64, 1.30),
+    PlaqueSpec("square", "ARC DU CARROUSEL", "1er ARR.", "Arc de Triomphe · 1808", -2152, -539, "post", "ew", 64, 1.35),
+    PlaqueSpec("square", "JARDIN DU CARROUSEL", "1er ARR.", "Axe Historique", -2280, -539, "post", "ew", 64, 1.30),
+    PlaqueSpec("quai", "QUAI FRANÇOIS MITTERRAND", "1er ARR.", "Pont des Arts", -1490, -352, "post", "ns", 64, 1.25),
+    PlaqueSpec("quai", "QUAI FRANÇOIS MITTERRAND", "1er ARR.", "Pont du Carrousel", -1968, -296, "post", "ns", 64, 1.25),
+    PlaqueSpec("bridge", "PONT DES ARTS", "1er / 6e ARR.", "Passerelle Piétonne", -1478, -320, "post", "ns", 64, 1.30),
+    PlaqueSpec("bridge", "PONT DU CARROUSEL", "1er / 7e ARR.", "Entrée Louvre", -1989, -268, "post", "ew", 64, 1.30),
+    PlaqueSpec("street", "RUE DE RIVOLI", "1er ARR.", "Passage Richelieu", -1820, -805, "post", "ns", 64, 1.30),
+    PlaqueSpec("street", "RUE DE RIVOLI", "1er ARR.", "Place du Carrousel", -2160, -812, "post", "ns", 64, 1.30),
+    PlaqueSpec("street", "RUE DE RICHELIEU", "1er ARR.", "Palais-Royal", -2016, -860, "post", "ew", 64, 1.25),
+
+    # --- Fase 9B: Jardin des Tuileries y Rue de Rivoli ---
+    PlaqueSpec("square", "JARDIN DES TUILERIES", "1er ARR.", "Entrée Est", -2412, -552, "post", "ew", 64, 1.35),
+    PlaqueSpec("square", "GRAND BASSIN ROND", "1er ARR.", "Tuileries", -2572, -548, "post", "ew", 64, 1.30),
+    PlaqueSpec("square", "GRANDE ALLÉE", "1er ARR.", "Sous Couvert", -2830, -555, "post", "ns", 64, 1.30),
+    PlaqueSpec("square", "TERRASSE DES FEUILLANTS", "1er ARR.", "Promenade Haute", -2944, -750, "post", "ns", 67, 1.25),
+    PlaqueSpec("square", "GRAND BASSIN OCTOGONAL", "1er ARR.", "Tuileries Ouest", -3184, -563, "post", "ew", 64, 1.35),
+    PlaqueSpec("square", "MUSÉE DE L'ORANGERIE", "1er ARR.", "Nymphéas de Monet", -3245, -380, "post", "ew", 67, 1.35),
+    PlaqueSpec("square", "GALERIE DU JEU DE PAUME", "1er ARR.", "Terrasse Nord", -3260, -756, "post", "ew", 67, 1.35),
+    PlaqueSpec("square", "PLACE DES PYRAMIDES", "1er ARR.", "Statue Jeanne d'Arc", -2386, -822, "post", "ns", 64, 1.30),
+    PlaqueSpec("street", "RUE DE RIVOLI", "1er ARR.", "Rue de Castiglione", -2955, -822, "post", "ns", 64, 1.30),
+    PlaqueSpec("street", "RUE DE CASTIGLIONE", "1er ARR.", "Vers Place Vendôme", -2955, -885, "post", "ew", 64, 1.25),
+    PlaqueSpec("quai", "QUAI DES TUILERIES", "1er ARR.", "Pont Royal", -2420, -276, "post", "ns", 64, 1.25),
+    PlaqueSpec("quai", "QUAI DES TUILERIES", "1er ARR.", "Passerelle Senghor", -3005, -296, "post", "ns", 64, 1.25),
+    PlaqueSpec("bridge", "PONT ROYAL", "1er / 7e ARR.", "Entrée Rive Droite", -2355, -242, "post", "ew", 64, 1.30),
+    PlaqueSpec("bridge", "PASSERELLE SENGHOR", "1er / 7e ARR.", "Piétonne", -2991, -242, "post", "ew", 65, 1.25),
+
+    # --- Fase 9C: Place de la Concorde ---
+    PlaqueSpec("square", "PLACE DE LA CONCORDE", "8e ARR.", "Entrée Est Tuileries", -3435, -570, "post", "ew", 64, 1.35),
+    PlaqueSpec("square", "OBÉLISQUE DE LOUXOR", "8e ARR.", "Louxor · XIIIe s. av. J.-C.", -3592, -570, "post", "ew", 64, 1.40),
+    PlaqueSpec("square", "FONTAINE DES FLEUVES", "8e ARR.", "Hittorff · 1840 (Nord)", -3584, -666, "post", "ew", 64, 1.35),
+    PlaqueSpec("square", "FONTAINE DES MERS", "8e ARR.", "Hittorff · 1840 (Sud)", -3588, -475, "post", "ew", 64, 1.35),
+    PlaqueSpec("square", "HÔTEL DE LA MARINE", "8e ARR.", "Palais Gabriel · 1774", -3510, -826, "post", "ns", 64, 1.35),
+    PlaqueSpec("square", "HÔTEL DE CRILLON", "8e ARR.", "Place de la Concorde", -3685, -830, "post", "ns", 64, 1.35),
+    PlaqueSpec("street", "RUE ROYALE", "8e ARR.", "Vers La Madeleine", -3593, -910, "post", "ew", 64, 1.30),
+    PlaqueSpec("street", "AV. DES CHAMPS-ÉLYSÉES", "8e ARR.", "Chevaux de Marly", -3775, -575, "post", "ew", 64, 1.35),
+    PlaqueSpec("quai", "COURS LA REINE", "8e ARR.", "Place de la Concorde", -3720, -312, "post", "ns", 64, 1.25),
+    PlaqueSpec("bridge", "PONT DE LA CONCORDE", "8e / 7e ARR.", "Vers Palais Bourbon", -3608, -252, "post", "ew", 64, 1.35),
 ]
 
 
@@ -469,7 +513,7 @@ def validate_offline_and_map() -> dict[str, Any]:
             if abs(p.x - q.x) <= 2 and abs(p.z - q.z) <= 2:
                 raise ValueError(f"Placas solapadas: {p.title} vs {q.title} en ({p.x},{p.z})")
 
-    scale_px = 1.6
+    scale_px = 0.85 if (WORLD_XMAX - WORLD_XMIN) > 3000 else 1.6
     pad = 40
     w = int((WORLD_XMAX - WORLD_XMIN) * scale_px) + pad * 2
     h = int((WORLD_ZMAX - WORLD_ZMIN) * scale_px) + pad * 2 + 64
@@ -520,6 +564,18 @@ def validate_offline_and_map() -> dict[str, Any]:
         (-1232, -709, -1118, -633, (82, 74, 54), "Mairie du 1er"),
         (-1358, -778, -641, -748, (54, 48, 36), "Rue de Rivoli O."),
         (-1358, -445, -1260, -395, (24, 62, 108), "Seine Louvre"),
+        (-1645, -732, -1368, -447, (76, 68, 52), "Louvre Cour Carrée"),
+        (-2360, -788, -1645, -650, (70, 62, 48), "Louvre Richelieu"),
+        (-2369, -487, -1620, -298, (70, 62, 48), "Louvre Denon"),
+        (-1850, -594, -1791, -535, (64, 128, 178), "La Pyramide"),
+        (-2172, -552, -2157, -525, (110, 94, 62), "Arc Carrousel"),
+        (-3415, -795, -2400, -310, (42, 76, 48), "Jardin Tuileries"),
+        (-2635, -577, -2576, -518, (24, 82, 138), "Bassin Rond"),
+        (-3283, -610, -3188, -515, (24, 82, 138), "Bassin Octogonal"),
+        (-3778, -822, -3428, -335, (68, 62, 46), "Place Concorde"),
+        (-3580, -932, -3438, -831, (82, 74, 54), "Hôtel de la Marine"),
+        (-3755, -973, -3613, -835, (82, 74, 54), "Hôtel de Crillon"),
+        (-3845, -295, -1358, -230, (24, 62, 108), "Seine Axe Historique"),
     ]:
         px0, pz0 = to_px(x0, z0)
         px1, pz1 = to_px(x1, z1)

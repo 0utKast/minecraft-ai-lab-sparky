@@ -40,3 +40,9 @@ Cumpliendo la **Open Modding Policy** del proyecto, todos los conjuntos de datos
 - **IGN France BD TOPO® v3 (`Licence Ouverte Etalab 2.0`):** `691` polígonos edificados con cotas métricas reales.
 - **Ville de Paris Open Data (`ODbL 1.0`):** `1335` árboles (`les-arbres`) y `2511` farolas (`eclairage-public`) en un radio de `480 m`.
 
+## L'Axe Historique: Palais du Louvre, Jardin des Tuileries & Place de la Concorde (Fases 9A/9B/9C)
+- **OpenStreetMap API v0.6 (`ODbL 1.0`):** Louvre `25258` elementos (`3304` ways) + Tuileries `18264` elementos (`1667` ways) + Concorde `9663` elementos (`788` ways).
+- **IGN France BD TOPO® v3 (`Licence Ouverte Etalab 2.0`):** `392` polígonos en Louvre + `386` en Tuileries + `91` en Place de la Concorde.
+- **Ville de Paris Open Data (`ODbL 1.0`):** `2239` árboles (`les-arbres`) y `5077` farolas (`eclairage-public`) en los tres sectores del eje histórico.
+
+
