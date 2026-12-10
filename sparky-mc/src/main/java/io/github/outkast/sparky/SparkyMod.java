@@ -171,6 +171,13 @@ public final class SparkyMod implements ModInitializer {
 				this.parisChronicles.showJournal(sp);
 				return InteractionResult.SUCCESS;
 			}
+			if (ParisChroniclesManager.isChronicleCompass(stack)) {
+				if (level.isClientSide() || !(player instanceof ServerPlayer sp)) {
+					return InteractionResult.PASS;
+				}
+				this.parisChronicles.onUseCompass(sp);
+				return InteractionResult.SUCCESS;
+			}
 			if (!SparkyCommunicator.isCommunicator(stack)) {
 				return InteractionResult.PASS;
 			}

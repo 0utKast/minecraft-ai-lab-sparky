@@ -7,6 +7,7 @@ import com.google.gson.JsonParser;
 import com.mojang.math.Transformation;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponents;
@@ -35,6 +36,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.LodestoneTracker;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
@@ -49,6 +51,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -63,6 +66,7 @@ public final class ParisChroniclesManager {
 	public static final String PARIS_BUBBLE_TAG = "paris_chronicle_bubble";
 	private static final String NPC_ID_TAG_PREFIX = "paris_npc_id_";
 	private static final String JOURNAL_TAG = "paris_chronicle_journal";
+	private static final String COMPASS_TAG = "paris_chronicle_compass";
 	private static final String CLUE_TAG = "paris_chronicle_clue";
 	private static final String DEFAULT_CHRONICLE_PATH = "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\chronicles\\san_bartolome.json";
 
@@ -322,6 +326,14 @@ public final class ParisChroniclesManager {
 		return data != null && data.copyTag().getBooleanOr(JOURNAL_TAG, false);
 	}
 
+	public static boolean isChronicleCompass(ItemStack stack) {
+		if (stack.isEmpty() || !stack.is(Items.COMPASS)) {
+			return false;
+		}
+		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+		return data != null && data.copyTag().getBooleanOr(COMPASS_TAG, false);
+	}
+
 	public static boolean ensureJournalInInventory(ServerPlayer player) {
 		Inventory inv = player.getInventory();
 		if (inv.contains(ParisChroniclesManager::isJournal)) {
@@ -338,6 +350,61 @@ public final class ParisChroniclesManager {
 			player.spawnAtLocation(player.level(), book);
 		}
 		return true;
+	}
+
+	private static void ensureOrUpdateCompass(ServerPlayer player, StageTarget target) {
+		if (target == null) {
+			return;
+		}
+		GlobalPos gPos = GlobalPos.of(player.level().dimension(), BlockPos.containing(target.x(), target.y(), target.z()));
+		LodestoneTracker tracker = new LodestoneTracker(Optional.of(gPos), false);
+		Component name = Component.literal("Brújula del Cronista — " + target.label()).withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD);
+
+		Inventory inv = player.getInventory();
+		for (int i = 0; i < inv.getContainerSize(); i++) {
+			ItemStack existing = inv.getItem(i);
+			if (isChronicleCompass(existing)) {
+				existing.set(DataComponents.CUSTOM_NAME, name);
+				existing.set(DataComponents.LODESTONE_TRACKER, tracker);
+				return;
+			}
+		}
+
+		ItemStack compass = new ItemStack(Items.COMPASS);
+		compass.set(DataComponents.CUSTOM_NAME, name);
+		compass.set(DataComponents.LODESTONE_TRACKER, tracker);
+		CompoundTag tag = new CompoundTag();
+		tag.putBoolean(COMPASS_TAG, true);
+		compass.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+		if (!inv.add(compass)) {
+			player.spawnAtLocation(player.level(), compass);
+		}
+	}
+
+	public synchronized void onUseCompass(ServerPlayer player) {
+		if (this.chronicle == null && !loadChronicleDefinition()) {
+			return;
+		}
+		this.active = true;
+		PlayerSession session = getOrCreateSession(player.getUUID());
+		StageTarget t = targetForStage(session.stage);
+		if (t == null) {
+			sendChronicleBanner(player, "Usa /paris iniciar para activar el primer objetivo.", ChatFormatting.YELLOW);
+			return;
+		}
+		ensureOrUpdateCompass(player, t);
+		spawnGuideTrail(player.level(), player, t, true);
+		player.level().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 0.85f, 1.25f);
+		double dx = t.x() - player.getX();
+		double dz = t.z() - player.getZ();
+		double dist = Math.hypot(dx, dz);
+		sendChronicleBanner(
+			player,
+			String.format(Locale.ROOT, "La brújula apunta hacia %s (%.0f m %s). Sigue las chispas doradas o usa /paris ir.",
+				t.label(), dist, cardinalDir(dx, dz)),
+			ChatFormatting.AQUA
+		);
+		sendActionBarCompass(player, session);
 	}
 
 	private static void giveCluePaper(ServerPlayer player, String clueId, String itemName) {
@@ -396,6 +463,7 @@ public final class ParisChroniclesManager {
 						session.unlockedClues.add(cid);
 					}
 				}
+				ensureOrUpdateCompass(livePlayer, targetForStage(session.stage));
 				if (showBannerAfter) {
 					printStartBanner(livePlayer, session);
 				}
@@ -427,6 +495,7 @@ public final class ParisChroniclesManager {
 		}
 
 		spawnOrRebindNpcs(level, false);
+		ensureOrUpdateCompass(player, targetForStage(session.stage));
 		level.playSound(null, player.blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.NEUTRAL, 0.9f, 0.72f);
 		syncSessionFromBrain(player, true);
 	}
@@ -444,6 +513,7 @@ public final class ParisChroniclesManager {
 			return;
 		}
 		player.connection.teleport(t.tpX(), t.y(), t.tpZ(), t.tpYaw(), 0.0f);
+		ensureOrUpdateCompass(player, t);
 		spawnOrRebindNpcs(player.level(), false);
 		player.level().playSound(null, player.blockPosition(), SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.NEUTRAL, 0.8f, 1.15f);
 		sendChronicleBanner(player, "Destino: " + t.label() + ". " + currentObjectiveText(session), ChatFormatting.AQUA);
@@ -582,18 +652,21 @@ public final class ParisChroniclesManager {
 			this.bellSequences.removeAll(doneBells);
 		}
 
-		// Brújula ActionBar cada 20 ticks (1s) para saber siempre adónde ir
-		if (serverTick % 20L == 0L) {
+		// Brújula dinámica orientada a la cámara cada 5 ticks + estela de partículas cada 15 ticks
+		if (serverTick % 5L == 0L) {
+			boolean emitTrail = (serverTick % 15L == 0L);
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				PlayerSession session = getOrCreateSession(player.getUUID());
 				if (session.proximityTriggered) {
 					sendActionBarCompass(player, session);
+					if (emitTrail) {
+						StageTarget t = targetForStage(session.stage);
+						if (t != null) {
+							spawnGuideTrail(player.level(), player, t, false);
+						}
+					}
 				}
 			}
-		}
-
-		// Re-vincular en chunks cargados y actualizar burbujas compactas cada 5 ticks
-		if (serverTick % 5L == 0L) {
 			if (serverTick % 20L == 0L) {
 				spawnOrRebindNpcs(level, false);
 			}
@@ -780,6 +853,7 @@ public final class ParisChroniclesManager {
 						level.sendParticles(ParticleTypes.END_ROD, liveRt.entity.getX(), liveRt.entity.getY() + 1.8, liveRt.entity.getZ(), 12, 0.5, 0.6, 0.5, 0.03);
 					}
 				}
+				ensureOrUpdateCompass(livePlayer, targetForStage(session.stage));
 				sendActionBarCompass(livePlayer, session);
 			}
 		}));
@@ -1004,9 +1078,48 @@ public final class ParisChroniclesManager {
 		double dz = t.z() - player.getZ();
 		double dist = Math.hypot(dx, dz);
 		if (dist > 14.0) {
-			String txt = String.format(Locale.ROOT, "🧭 %s (%.0f m %s) · /paris ir", t.label(), dist, cardinalDir(dx, dz));
+			double rad = Math.toRadians(player.getYRot());
+			double lx = -Math.sin(rad);
+			double lz = Math.cos(rad);
+			double rx = -lz;
+			double rz = lx;
+			double tx = dx / dist;
+			double tz = dz / dist;
+			double relDeg = Math.toDegrees(Math.atan2(rx * tx + rz * tz, lx * tx + lz * tz));
+
+			String arrowLabel;
+			ChatFormatting arrowCol;
+			double absDeg = Math.abs(relDeg);
+			if (absDeg <= 22.5) {
+				arrowLabel = "⬆ RECTO";
+				arrowCol = ChatFormatting.GREEN;
+			} else if (relDeg > 22.5 && relDeg <= 67.5) {
+				arrowLabel = "⬈ ADELANTE-DER";
+				arrowCol = ChatFormatting.YELLOW;
+			} else if (relDeg > 67.5 && relDeg <= 112.5) {
+				arrowLabel = "➡ DERECHA";
+				arrowCol = ChatFormatting.GOLD;
+			} else if (relDeg > 112.5 && relDeg <= 157.5) {
+				arrowLabel = "⬊ ATRÁS-DER";
+				arrowCol = ChatFormatting.GOLD;
+			} else if (relDeg < -22.5 && relDeg >= -67.5) {
+				arrowLabel = "⬉ ADELANTE-IZQ";
+				arrowCol = ChatFormatting.YELLOW;
+			} else if (relDeg < -67.5 && relDeg >= -112.5) {
+				arrowLabel = "⬅ IZQUIERDA";
+				arrowCol = ChatFormatting.GOLD;
+			} else if (relDeg < -112.5 && relDeg >= -157.5) {
+				arrowLabel = "⬋ ATRÁS-IZQ";
+				arrowCol = ChatFormatting.GOLD;
+			} else {
+				arrowLabel = "⬇ DETRÁS";
+				arrowCol = ChatFormatting.RED;
+			}
+
+			String rest = String.format(Locale.ROOT, " | %s (%.0f m) · /paris ir", t.label(), dist);
 			player.sendSystemMessage(
-				Component.literal(txt).withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD),
+				Component.literal(arrowLabel).withStyle(arrowCol, ChatFormatting.BOLD)
+					.append(Component.literal(rest).withStyle(ChatFormatting.AQUA)),
 				true
 			);
 		} else {
@@ -1017,6 +1130,29 @@ public final class ParisChroniclesManager {
 					.withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
 				true
 			);
+		}
+	}
+
+	private static void spawnGuideTrail(ServerLevel level, ServerPlayer player, StageTarget t, boolean burst) {
+		double dx = t.x() - player.getX();
+		double dz = t.z() - player.getZ();
+		double dist = Math.hypot(dx, dz);
+		if (dist > 14.0) {
+			double ux = dx / dist;
+			double uz = dz / dist;
+			int maxStep = burst ? 20 : 16;
+			int step = burst ? 2 : 4;
+			for (int d = 4; d <= maxStep; d += step) {
+				double px = player.getX() + ux * d;
+				double pz = player.getZ() + uz * d;
+				double py = player.getY() + 1.35 + (d * 0.03);
+				level.sendParticles(player, ParticleTypes.END_ROD, false, false, px, py, pz, burst ? 2 : 1, 0.08, 0.08, 0.08, 0.005);
+			}
+		}
+		if (dist <= 90.0 && dist > 6.0 && level.isLoaded(BlockPos.containing(t.x(), t.y(), t.z()))) {
+			for (int dy = 3; dy <= 14; dy += 2) {
+				level.sendParticles(player, ParticleTypes.END_ROD, false, false, t.x(), t.y() + dy, t.z(), 1, 0.15, 0.25, 0.15, 0.005);
+			}
 		}
 	}
 
