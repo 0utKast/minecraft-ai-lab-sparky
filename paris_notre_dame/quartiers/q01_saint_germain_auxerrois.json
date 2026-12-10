@@ -2,7 +2,7 @@
   "quartier_code": 1,
   "quartier_name": "Saint-Germain-l'Auxerrois",
   "arrondissement": "1er ARR.",
-  "audited_at": "2026-12-10T23:05:26",
+  "audited_at": "2026-12-10T23:37:30",
   "overworld_dir": "C:\\Users\\educa\\AppData\\Roaming\\PrismLauncher\\instances\\Minecraft 26.3\\minecraft\\saves\\Paris_monumental\\dimensions\\minecraft\\overworld",
   "bounds_mc": {
     "min_x": -3457.8,
@@ -20,27 +20,95 @@
     "built_chunks_pct": 100.0,
     "breakdown": {
       "water": 26282,
-      "street_plaza": 75724,
+      "street_plaza": 75714,
       "building": 14521,
       "park_lawn": 3163,
-      "park": 2327,
+      "park": 2337,
       "unbuilt": 20
     }
   },
   "unbuilt_clusters": [],
   "signs_and_entities_audit": {
-    "total_text_displays": 190,
-    "ok_text_displays": 190,
-    "issues_3d_count": 0,
+    "total_text_displays": 191,
+    "ok_text_displays": 188,
+    "issues_3d_count": 3,
     "clipped_count": 0,
     "front_occluded_count": 0,
-    "no_backing_count": 0,
-    "overhang_count": 0,
+    "no_backing_count": 2,
+    "overhang_count": 1,
     "embedded_count": 0,
-    "floating_count": 0,
-    "sign_issues_3d": [],
+    "floating_count": 2,
+    "sign_issues_3d": [
+      {
+        "pos": [
+          -1184.5,
+          59.5,
+          -221.05
+        ],
+        "yaw": 180.0,
+        "half_w": 1.8,
+        "h_blk": 1.01,
+        "text": "1er ARR. | SQUARE DU VERT-GALANT | Pointe de la Cité",
+        "flags": [
+          "NO_BACKING"
+        ],
+        "clipped_blocks": [],
+        "front_blocks": []
+      },
+      {
+        "pos": [
+          -1184.5,
+          59.5,
+          -219.95
+        ],
+        "yaw": 0.0,
+        "half_w": 1.8,
+        "h_blk": 1.01,
+        "text": "1er ARR. | SQUARE DU VERT-GALANT | Pointe de la Cité",
+        "flags": [
+          "NO_BACKING"
+        ],
+        "clipped_blocks": [],
+        "front_blocks": []
+      },
+      {
+        "pos": [
+          -1078.06,
+          58.15,
+          -216.5
+        ],
+        "yaw": 90.0,
+        "half_w": 1.8,
+        "h_blk": 0.47,
+        "text": "ORDRE DU TEMPLE · 18 MARS 1314 | JACQUES DE MOLAY | Dernier Grand Maître · Îlot des Templi",
+        "flags": [
+          "CORNER_OVERHANG:both"
+        ],
+        "clipped_blocks": [],
+        "front_blocks": []
+      }
+    ],
     "embedded_signs": [],
-    "floating_signs": [],
+    "floating_signs": [
+      {
+        "pos": [
+          -1184.5,
+          59.5,
+          -221.05
+        ],
+        "block": "no_backing",
+        "text": "1er ARR. | SQUARE DU VERT-GALANT | Pointe de la Cité"
+      },
+      {
+        "pos": [
+          -1184.5,
+          59.5,
+          -219.95
+        ],
+        "block": "no_backing",
+        "text": "1er ARR. | SQUARE DU VERT-GALANT | Pointe de la Cité"
+      }
+    ],
     "villager_count": 7
   },
   "proximity_warnings": [
@@ -62,21 +130,41 @@
         -48.9
       ],
       "wiki_fr": "Quai des Orfèvres",
-      "catalog_id": null,
+      "catalog_id": "quai_orfevres",
       "pelle_starck": {
-        "present": false
+        "present": true,
+        "pos": [
+          -726,
+          64,
+          -49
+        ],
+        "ground_block": "minecraft:andesite",
+        "ground_solid": true,
+        "post_blocks": [
+          "minecraft:air",
+          "minecraft:air",
+          "minecraft:air"
+        ],
+        "structure_built": false,
+        "clear_sides": 4,
+        "ok": false
       },
       "npc": {
-        "configured": false,
-        "spawned": false
+        "configured": true,
+        "spawned": false,
+        "expected_pos": [
+          -720.5,
+          64.0,
+          -49.5
+        ]
       },
       "media": {
-        "in_catalog": false,
-        "photos": 0,
-        "videos": 0,
-        "valid_videos": 0,
+        "in_catalog": true,
+        "photos": 5,
+        "videos": 1,
+        "valid_videos": 1,
         "issues": [],
-        "ok": false
+        "ok": true
       },
       "hero_3d_status": "pending",
       "aprobada_usuario": false
@@ -154,7 +242,7 @@
           56,
           -214
         ],
-        "ground_block": "minecraft:grass_block",
+        "ground_block": "minecraft:smooth_sandstone",
         "ground_solid": true,
         "post_blocks": [
           "minecraft:deepslate_brick_wall",
@@ -175,21 +263,21 @@
           -216.5
         ],
         "distance_from_target": 0.0,
-        "ground_block": "minecraft:grass_block",
+        "ground_block": "minecraft:gravel",
         "ground_solid": true,
         "space_clear": true,
         "ok": true
       },
       "media": {
         "in_catalog": true,
-        "photos": 2,
-        "videos": 1,
-        "valid_videos": 1,
+        "photos": 6,
+        "videos": 2,
+        "valid_videos": 2,
         "issues": [],
         "ok": true
       },
-      "hero_3d_status": "street_furniture_only",
-      "aprobada_usuario": false
+      "hero_3d_status": "complete",
+      "aprobada_usuario": true
     },
     {
       "index": 4,
@@ -256,21 +344,41 @@
         -578.4
       ],
       "wiki_fr": "Chapelle Saint-Éloi (Paris)",
-      "catalog_id": null,
+      "catalog_id": "chapelle_saint_eloi",
       "pelle_starck": {
-        "present": false
+        "present": true,
+        "pos": [
+          -701,
+          64,
+          -576
+        ],
+        "ground_block": "minecraft:cut_sandstone",
+        "ground_solid": true,
+        "post_blocks": [
+          "minecraft:air",
+          "minecraft:air",
+          "minecraft:air"
+        ],
+        "structure_built": false,
+        "clear_sides": 4,
+        "ok": false
       },
       "npc": {
-        "configured": false,
-        "spawned": false
+        "configured": true,
+        "spawned": false,
+        "expected_pos": [
+          -703.5,
+          64.0,
+          -578.5
+        ]
       },
       "media": {
-        "in_catalog": false,
-        "photos": 0,
-        "videos": 0,
-        "valid_videos": 0,
+        "in_catalog": true,
+        "photos": 5,
+        "videos": 1,
+        "valid_videos": 1,
         "issues": [],
-        "ok": false
+        "ok": true
       },
       "hero_3d_status": "pending",
       "aprobada_usuario": false
@@ -285,21 +393,41 @@
         -516.9
       ],
       "wiki_fr": "Place de l'École (Paris)",
-      "catalog_id": null,
+      "catalog_id": "place_ecole",
       "pelle_starck": {
-        "present": false
+        "present": true,
+        "pos": [
+          -1082,
+          64,
+          -513
+        ],
+        "ground_block": "minecraft:smooth_sandstone",
+        "ground_solid": true,
+        "post_blocks": [
+          "minecraft:air",
+          "minecraft:air",
+          "minecraft:air"
+        ],
+        "structure_built": false,
+        "clear_sides": 4,
+        "ok": false
       },
       "npc": {
-        "configured": false,
-        "spawned": false
+        "configured": true,
+        "spawned": false,
+        "expected_pos": [
+          -1084.5,
+          64.0,
+          -511.5
+        ]
       },
       "media": {
-        "in_catalog": false,
-        "photos": 0,
-        "videos": 0,
-        "valid_videos": 0,
+        "in_catalog": true,
+        "photos": 5,
+        "videos": 1,
+        "valid_videos": 1,
         "issues": [],
-        "ok": false
+        "ok": true
       },
       "hero_3d_status": "pending",
       "aprobada_usuario": false

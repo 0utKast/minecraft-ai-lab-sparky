@@ -16,6 +16,7 @@ import json
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -27,36 +28,50 @@ PARIS_DIR = Path(__file__).resolve().parent
 MEDIA_DIR = PARIS_DIR / "media"
 CATALOG_PATH = MEDIA_DIR / "media_catalog.json"
 
-HEADERS = {"User-Agent": "ParisMonumentalMediaCurator/1.0 (educational museum viewer)"}
+HEADERS = {"User-Agent": "ParisMonumentalMediaCurator/1.0 (https://videotutoriales.com/; educational museum viewer)"}
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 
+def _backoff_seconds(exc: Exception, attempt: int, base: float) -> float:
+    if isinstance(exc, urllib.error.HTTPError) and exc.code in (429, 503):
+        ra = exc.headers.get("Retry-After") if exc.headers else None
+        if ra:
+            try:
+                return max(float(ra), 3.0)
+            except ValueError:
+                pass
+        return 6.0 * (attempt + 1)
+    return base * (attempt + 1)
+
+
 def _api_get(params: dict[str, str]) -> dict[str, Any]:
     url = f"https://commons.wikimedia.org/w/api.php?{urllib.parse.urlencode(params)}"
-    for attempt in range(3):
+    for attempt in range(6):
         try:
             req = urllib.request.Request(url, headers=HEADERS)
             with urllib.request.urlopen(req, timeout=20) as resp:
+                time.sleep(0.35)
                 return json.loads(resp.read().decode("utf-8"))
-        except Exception:
-            if attempt == 2:
+        except Exception as exc:
+            if attempt == 5:
                 raise
-            time.sleep(1.2 * (attempt + 1))
+            time.sleep(_backoff_seconds(exc, attempt, 1.5))
     return {}
 
 
 def _download_bytes(url: str) -> bytes:
-    for attempt in range(3):
+    for attempt in range(6):
         try:
             req = urllib.request.Request(url, headers=HEADERS)
             with urllib.request.urlopen(req, timeout=45) as resp:
+                time.sleep(0.5)
                 return resp.read()
-        except Exception:
-            if attempt == 2:
+        except Exception as exc:
+            if attempt == 5:
                 raise
-            time.sleep(1.5 * (attempt + 1))
+            time.sleep(_backoff_seconds(exc, attempt, 2.0))
     return b""
 
 
@@ -732,6 +747,246 @@ PLAQUE_SPECS: list[dict[str, Any]] = [
                 "title": "Placa oficial real de la Tour de Nesle",
                 "caption": "Placa junto al Quai de Conti conmemorando la torre medieval, su cadena defensiva sobre el Sena y el célebre drama de 1314.",
                 "url": "https://www.youtube.com/results?search_query=La+Tour+de+Nesle+histoire+Paris",
+            },
+        ],
+    },
+    {
+        "id": "place_ecole",
+        "title": "La Place de l'École",
+        "arr": "1er ARR.",
+        "location": "Place de l'École / Rue de l'Arbre-Sec",
+        "pelle_pos": [-1082, 64, -513],
+        "youtube_url": "https://www.youtube.com/results?search_query=Place+de+l+Ecole+Saint+Germain+l+Auxerrois+Paris",
+        "items": [
+            {
+                "type": "image",
+                "file_out": "photo_01_place_ecole.png",
+                "source": {
+                    "file": "P1160422 Paris Ier place de l'Ecole rwk.jpg",
+                    "fallback_file": "Place de l'Ecole, vue prise du quai de la Mégisserie, 1er arrondissement, Paris. PH486.jpg",
+                },
+                "title": "La Place de l'École en el corazón de Saint-Germain-l'Auxerrois",
+                "caption": "Pequeña plaza histórica entre la Rue de l'Arbre-Sec y el Quai du Louvre que remonta a una escuela parroquial medieval de Saint-Germain.",
+                "url": "https://www.youtube.com/results?search_query=Place+de+l+Ecole+Paris+1er",
+            },
+            {
+                "type": "image",
+                "file_out": "photo_02_fontaine_bralle.png",
+                "source": {
+                    "file": "Fontaine de la place de l'école. Paris Musées 20230618185740.jpg",
+                    "fallback_file": "La fontaine de la place de l'Ecole démolie en 1855, 1853, D.8021(1704).jpg",
+                },
+                "title": "La desaparecida Fontaine de Bralle (1806–1855)",
+                "caption": "Fuente neoclásica proyectada por François-Jean Bralle en 1806 con frontón clásico y pilón circular, demolida en las obras de 1855.",
+                "url": "https://www.youtube.com/results?search_query=Fontaine+place+de+l+Ecole+Bralle+Paris",
+            },
+            {
+                "type": "image",
+                "file_out": "photo_03_fontaine_1853.png",
+                "source": {
+                    "file": "La fontaine de la place de l'Ecole démolie en 1855, 1853, D.8021(1704).jpg",
+                    "fallback_file": "Fontaine de la place de l'école. Paris Musées 20230618185740.jpg",
+                },
+                "title": "Estampa histórica de 1853 antes de su demolición",
+                "caption": "Documento de Paris Musées que muestra el volumen exacto de la fuente central rodeada de casas del antiguo París pre-Haussmann.",
+                "url": "https://www.youtube.com/results?search_query=Fontaine+place+de+l+Ecole+1853",
+            },
+            {
+                "type": "image",
+                "file_out": "photo_04_vue_megisserie.png",
+                "source": {
+                    "file": "Place de l'Ecole, vue prise du quai de la Mégisserie, 1er arrondissement, Paris. PH486.jpg",
+                    "fallback_file": "Place de l'Ecole, vue prise du quai de la Mégisserie, 1er arrondissement, Paris. PH83504.jpg",
+                },
+                "title": "Perspectiva de la plaza hacia el Quai de la Mégisserie",
+                "caption": "Fotografía patrimonial que documenta el trazado en abanico de la Place de l'École mirando hacia las casas ribereñas del Sena.",
+                "url": "https://www.youtube.com/results?search_query=Place+de+l+Ecole+Quai+de+la+Megisserie",
+            },
+            {
+                "type": "image",
+                "file_out": "photo_05_archive_marville.png",
+                "source": {
+                    "file": "Place de l'Ecole, vue prise du quai de la Mégisserie, 1er arrondissement, Paris. PH83504.jpg",
+                    "fallback_file": "Place de l'Ecole, vue prise du quai de la Mégisserie, 1er arrondissement, Paris. PH486(2).jpg",
+                },
+                "title": "Archivo fotográfico del siglo XIX (Paris Musées)",
+                "caption": "Vista de época sobre el empedrado parisino, farolas urbanas y fachadas de piedra caliza del entorno de la plaza.",
+                "url": "https://www.youtube.com/results?search_query=Charles+Marville+Place+de+l+Ecole+Paris",
+            },
+            {
+                "type": "photo_pan_clip",
+                "dir_out": "clip_01_place_ecole_tour",
+                "sources": [
+                    "photo_01_place_ecole.png",
+                    "photo_02_fontaine_bralle.png",
+                    "photo_03_fontaine_1853.png",
+                    "photo_04_vue_megisserie.png",
+                ],
+                "fps": 10,
+                "pan_credit": "Wikimedia Commons & Paris Musées · Clip panorámico sobre Place de l'École y la Fontaine de Bralle",
+                "title": "🎬 Recorrido visual: Place de l'École y la Fontaine de Bralle (1806)",
+                "caption": "Clip panorámico en HD combinando la plaza actual, grabados de 1853 de la fuente demolida y fotografías del siglo XIX.",
+                "url": "https://www.youtube.com/results?search_query=Place+de+l+Ecole+Fontaine+Paris",
+            },
+        ],
+    },
+    {
+        "id": "chapelle_saint_eloi",
+        "title": "Chapelle Saint-Éloi des Orfèvres",
+        "arr": "1er ARR.",
+        "location": "Rue des Orfèvres / Rue Jean-Lantier",
+        "pelle_pos": [-701, 64, -576],
+        "youtube_url": "https://www.youtube.com/results?search_query=Chapelle+Saint+Eloi+des+Orfevres+Paris+1er",
+        "items": [
+            {
+                "type": "image",
+                "file_out": "photo_01_panneau.png",
+                "source": {
+                    "file": "Panneau Chapelle Saint-Éloi des Orfèvres.jpg",
+                    "fallback_file": "P1030975 Paris Ier rue des Orfèvres rwk.JPG",
+                },
+                "title": "Placa oficial real de la Chapelle Saint-Éloi des Orfèvres",
+                "caption": "Pelle Starck en el n.º 8 de la Rue des Orfèvres recordando el gremio de los orfebres y su antigua capilla gremial del siglo XVI.",
+                "url": "https://www.youtube.com/results?search_query=Chapelle+Saint+Eloi+des+Orfevres+plaque+Paris",
+            },
+            {
+                "type": "image",
+                "file_out": "photo_02_facade_8_orfevres.png",
+                "source": {
+                    "file": "8 rue des Orfèvres (ancienne chapelle Saint-Éloi).JPG",
+                    "fallback_file": "8 rue des Orfèvres (ancienne chapelle Saint-Éloi) (2).JPG",
+                },
+                "title": "Fachada actual del n.º 8 de la Rue des Orfèvres",
+                "caption": "Edificio que conserva vestigios y el emplazamiento de la casa gremial de los Orfebres de París erigida hacia 1550–1566.",
+                "url": "https://www.youtube.com/results?search_query=8+rue+des+Orfevres+Paris",
+            },
+            {
+                "type": "image",
+                "file_out": "photo_03_portail_orfevres.png",
+                "source": {
+                    "file": "Porte de l'ancienne chapelle Saint-Éloi.jpg",
+                    "fallback_file": "8 rue des Orfèvres (ancienne chapelle Saint-Éloi) (3).JPG",
+                },
+                "title": "Portada monumental de la antigua capilla gremial",
+                "caption": "Detalle del portal tallado y los emblemas vinculados a San Eloy, patrón de los orfebres y plateros de París.",
+                "url": "https://www.youtube.com/results?search_query=Porte+chapelle+Saint+Eloi+Orfevres+Paris",
+            },
+            {
+                "type": "image",
+                "file_out": "photo_04_plan_turgot.png",
+                "source": {
+                    "file": "Chapelle Saint-Éloi, rue des Orfèvres (détail du plan de Turgot).jpg",
+                    "fallback_file": "8 rue des Orfèvres (ancienne chapelle Saint-Éloi) (2).JPG",
+                },
+                "title": "La capilla y los patios del gremio en el Plan de Turgot (1739)",
+                "caption": "Perspectiva axonométrica del siglo XVIII mostrando la capilla, el patio gremial y la Rue des Orfèvres antes de la Revolución.",
+                "url": "https://www.youtube.com/results?search_query=Plan+de+Turgot+Chapelle+Saint+Eloi+Orfevres",
+            },
+            {
+                "type": "image",
+                "file_out": "photo_05_rue_orfevres.png",
+                "source": {
+                    "file": "Angle de la rue des Orfèvres, 1er arrondissement, Paris, PH15703.jpg",
+                    "fallback_file": "P1030975 Paris Ier rue des Orfèvres rwk.JPG",
+                },
+                "title": "Esquina de la Rue des Orfèvres (fotografía patrimonial)",
+                "caption": "Tramo estrecho de calle empedrada junto a Saint-Germain-l'Auxerrois donde se concentraban los talleres de orfebrería parisinos.",
+                "url": "https://www.youtube.com/results?search_query=Rue+des+Orfevres+Paris+1er+histoire",
+            },
+            {
+                "type": "photo_pan_clip",
+                "dir_out": "clip_01_chapelle_tour",
+                "sources": [
+                    "photo_01_panneau.png",
+                    "photo_02_facade_8_orfevres.png",
+                    "photo_03_portail_orfevres.png",
+                    "photo_05_rue_orfevres.png",
+                ],
+                "fps": 10,
+                "pan_credit": "Wikimedia Commons · Clip panorámico sobre la Rue des Orfèvres y la Chapelle Saint-Éloi",
+                "title": "🎬 Recorrido visual: Gremio de los Orfebres y n.º 8 Rue des Orfèvres",
+                "caption": "Clip panorámico en HD con la placa real, la fachada histórica, el portal renacentista y la perspectiva urbana de la calle.",
+                "url": "https://www.youtube.com/results?search_query=Chapelle+Saint+Eloi+des+Orfevres+Paris",
+            },
+        ],
+    },
+    {
+        "id": "quai_orfevres",
+        "title": "Quai des Orfèvres",
+        "arr": "1er ARR.",
+        "location": "36 Quai des Orfèvres / Palais de Justice",
+        "pelle_pos": [-726, 64, -49],
+        "youtube_url": "https://www.youtube.com/results?search_query=36+Quai+des+Orfevres+Paris+histoire+4K",
+        "items": [
+            {
+                "type": "image",
+                "file_out": "photo_01_panneau.png",
+                "source": {
+                    "file": "Panneau quai des Orfèvres.jpg",
+                    "fallback_file": "Emplacement Panneau quai des Orfèvres 0186.jpg",
+                },
+                "title": "Placa oficial real del Quai des Orfèvres (1er ARR.)",
+                "caption": "Placa histórica del Ayuntamiento de París en el muelle meridional de la Île de la Cité frente al brazo menor del Sena.",
+                "url": "https://www.youtube.com/results?search_query=Quai+des+Orfevres+Paris+plaque",
+            },
+            {
+                "type": "image",
+                "file_out": "photo_02_36_quai.png",
+                "source": {
+                    "file": "36 quai des Orfèvres Paris.jpg",
+                    "fallback_file": "36 quai des Orfèvres (Paris).jpg",
+                },
+                "title": "Fachada del célebre «36 Quai des Orfèvres»",
+                "caption": "Sede legendaria de la Police Judiciaire desde 1875 hasta 2017, inmortalizada por la labor científica de Alphonse Bertillon y la literatura policial.",
+                "url": "https://www.youtube.com/results?search_query=36+Quai+des+Orfevres+Police+Judiciaire",
+            },
+            {
+                "type": "image",
+                "file_out": "photo_03_quai_seine.png",
+                "source": {
+                    "file": "Paris, Quai des Orfèvres riverside -- 2014 -- 1427.jpg",
+                    "fallback_file": "36 quai des Orfèvres (Paris).jpg",
+                },
+                "title": "Perspectiva del Quai des Orfèvres desde el Sena",
+                "caption": "Muelle abierto entre 1580 y 1643 donde residieron los orfebres reales antes de la expansión decimonónica del Palacio de Justicia.",
+                "url": "https://www.youtube.com/results?search_query=Quai+des+Orfevres+Seine+walk",
+            },
+            {
+                "type": "image",
+                "file_out": "photo_04_tour_pointue.png",
+                "source": {
+                    "file": "La-tour-pointue-36-quai-des-Orfèvres.jpg",
+                    "fallback_file": "Paris Ier 34 quai des Orfèvres en 2018.jpg",
+                },
+                "title": "La torre angular y los tejados de pizarra sobre el muelle",
+                "caption": "Silueta neoclásica y tejados de pizarra del ala sur del Palacio de Justicia que albergó los laboratorios de antropometría criminal.",
+                "url": "https://www.youtube.com/results?search_query=Tour+pointue+36+quai+des+Orfevres",
+            },
+            {
+                "type": "image",
+                "file_out": "photo_05_palais_porte.png",
+                "source": {
+                    "file": "Palais de Justice, 34 quai des Orfèvres, porte 01.jpg",
+                    "fallback_file": "Paris Ier 34 quai des Orfèvres en 2018.jpg",
+                },
+                "title": "Portón monumental del Palacio de Justicia en el Quai des Orfèvres",
+                "caption": "Portón tallado del complejo judicial vecino al n.º 36, testimonio arquitectónico de la transformación urbana bajo el Segundo Imperio.",
+                "url": "https://www.youtube.com/results?search_query=Palais+de+Justice+Quai+des+Orfevres",
+            },
+            {
+                "type": "photo_pan_clip",
+                "dir_out": "clip_01_quai_orfevres_tour",
+                "sources": [
+                    "photo_01_panneau.png",
+                    "photo_02_36_quai.png",
+                    "photo_03_quai_seine.png",
+                    "photo_04_tour_pointue.png",
+                ],
+                "fps": 10,
+                "pan_credit": "Wikimedia Commons · Clip panorámico sobre el 36 Quai des Orfèvres y la Île de la Cité",
+                "title": "🎬 Recorrido visual: el 36 Quai des Orfèvres y la orilla sur de la Cité",
+                "caption": "Clip panorámico en HD por la placa real, la fachada de la Police Judiciaire, la ribera del Sena y el complejo del Palacio de Justicia.",
+                "url": "https://www.youtube.com/results?search_query=36+Quai+des+Orfevres+Paris",
             },
         ],
     },

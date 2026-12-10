@@ -336,7 +336,7 @@
           "type": "image",
           "title": "El célebre sauce llorón («saule pleureur») en la punta oeste",
           "caption": "Árbol emblemático asomado sobre la confluencia de los dos brazos del Sena mirando hacia el Palacio del Louvre y el Pont des Arts.",
-          "credit": "Wikimedia Commons · CC BY 2.0 (Paris (75001) Square du Vert-Galant Saule pleureur.jpg)",
+          "credit": "Wikimedia Commons (Paris (75001) Square du Vert-Galant Saule pleureur.jpg)",
           "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\vert_galant\\photo_03_saule_pleureur.png",
           "url": "https://www.youtube.com/results?search_query=Saule+pleureur+Square+du+Vert+Galant+Paris"
         },
@@ -344,7 +344,7 @@
           "type": "image",
           "title": "Vista panorámica de la proa verde hacia el Louvre",
           "caption": "Los paseos ajardinados a ras del río tras la unión artificial de los islotes medievales bajo Enrique IV.",
-          "credit": "Wikimedia Commons · CC BY-SA 3.0 (Square du Vert-Galant and the Louvre, Paris, France - panoramio.jpg)",
+          "credit": "Wikimedia Commons (Square du Vert-Galant and the Louvre, Paris, France - panoramio.jpg)",
           "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\vert_galant\\photo_04_square_louvre.png",
           "url": "https://www.youtube.com/results?search_query=Square+du+Vert+Galant+Louvre+Seine"
         },
@@ -352,7 +352,7 @@
           "type": "image",
           "title": "Estatua ecuestre en bronce de Enrique IV sobre el Terre-plein",
           "caption": "Obra original de Juan de Bolonia/Tacca (1614) reemplazada en 1818 por Lemot sobre el pedestal que domina el jardín del «Vert-Galant».",
-          "credit": "Wikimedia Commons · CC BY-SA 4.0 (Statue équestre Henri IV Pont Neuf Paris 17.jpg)",
+          "credit": "Wikimedia Commons (Statue équestre Henri IV Pont Neuf Paris 17.jpg)",
           "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\vert_galant\\photo_05_statue_henri_iv.png",
           "url": "https://www.youtube.com/results?search_query=Statue+equestre+Henri+IV+Pont+Neuf+Paris"
         },
@@ -360,7 +360,7 @@
           "type": "image",
           "title": "Placa conmemorativa templaria: Jacques de Molay (18 de marzo de 1314)",
           "caption": "Placa en la base oeste del Pont-Neuf recordando el suplicio en la hoguera del último Gran Maestre de la Orden del Temple en la antigua Île aux Juifs.",
-          "credit": "Wikimedia Commons · CC BY-SA 3.0 (Jacques de Molay execution site.jpg)",
+          "credit": "Wikimedia Commons (Jacques de Molay execution site.jpg)",
           "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\vert_galant\\photo_06_jacques_de_molay.png",
           "url": "https://www.youtube.com/results?search_query=Jacques+de+Molay+Vert+Galant+Templiers"
         },
@@ -441,6 +441,195 @@
           "credit": "Wikimedia Commons (Tour de Nesle pelle.png)",
           "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\nesle\\photo_02_plaque.png",
           "url": "https://www.youtube.com/results?search_query=La+Tour+de+Nesle+histoire+Paris"
+        }
+      ]
+    },
+    {
+      "id": "place_ecole",
+      "title": "La Place de l'École",
+      "arr": "1er ARR.",
+      "location": "Place de l'École / Rue de l'Arbre-Sec",
+      "pelle_pos": [
+        -1082,
+        64,
+        -513
+      ],
+      "youtube_url": "https://www.youtube.com/results?search_query=Place+de+l+Ecole+Saint+Germain+l+Auxerrois+Paris",
+      "items": [
+        {
+          "type": "image",
+          "title": "La Place de l'École en el corazón de Saint-Germain-l'Auxerrois",
+          "caption": "Pequeña plaza histórica entre la Rue de l'Arbre-Sec y el Quai du Louvre que remonta a una escuela parroquial medieval de Saint-Germain.",
+          "credit": "Wikimedia Commons (P1160422 Paris Ier place de l'Ecole rwk.jpg)",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\place_ecole\\photo_01_place_ecole.png",
+          "url": "https://www.youtube.com/results?search_query=Place+de+l+Ecole+Paris+1er"
+        },
+        {
+          "type": "image",
+          "title": "La desaparecida Fontaine de Bralle (1806–1855)",
+          "caption": "Fuente neoclásica proyectada por François-Jean Bralle en 1806 con frontón clásico y pilón circular, demolida en las obras de 1855.",
+          "credit": "Wikimedia Commons (Fontaine de la place de l'école. Paris Musées 20230618185740.jpg)",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\place_ecole\\photo_02_fontaine_bralle.png",
+          "url": "https://www.youtube.com/results?search_query=Fontaine+place+de+l+Ecole+Bralle+Paris"
+        },
+        {
+          "type": "image",
+          "title": "Estampa histórica de 1853 antes de su demolición",
+          "caption": "Documento de Paris Musées que muestra el volumen exacto de la fuente central rodeada de casas del antiguo París pre-Haussmann.",
+          "credit": "Wikimedia Commons (La fontaine de la place de l'Ecole démolie en 1855, 1853, D.8021(1704).jpg)",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\place_ecole\\photo_03_fontaine_1853.png",
+          "url": "https://www.youtube.com/results?search_query=Fontaine+place+de+l+Ecole+1853"
+        },
+        {
+          "type": "image",
+          "title": "Perspectiva de la plaza hacia el Quai de la Mégisserie",
+          "caption": "Fotografía patrimonial que documenta el trazado en abanico de la Place de l'École mirando hacia las casas ribereñas del Sena.",
+          "credit": "Wikimedia Commons (Place de l'Ecole, vue prise du quai de la Mégisserie, 1er arrondissement, Paris. PH486.jpg)",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\place_ecole\\photo_04_vue_megisserie.png",
+          "url": "https://www.youtube.com/results?search_query=Place+de+l+Ecole+Quai+de+la+Megisserie"
+        },
+        {
+          "type": "image",
+          "title": "Archivo fotográfico del siglo XIX (Paris Musées)",
+          "caption": "Vista de época sobre el empedrado parisino, farolas urbanas y fachadas de piedra caliza del entorno de la plaza.",
+          "credit": "Wikimedia Commons (Place de l'Ecole, vue prise du quai de la Mégisserie, 1er arrondissement, Paris. PH83504.jpg)",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\place_ecole\\photo_05_archive_marville.png",
+          "url": "https://www.youtube.com/results?search_query=Charles+Marville+Place+de+l+Ecole+Paris"
+        },
+        {
+          "type": "video_frames",
+          "title": "🎬 Recorrido visual: Place de l'École y la Fontaine de Bralle (1806)",
+          "caption": "Clip panorámico en HD combinando la plaza actual, grabados de 1853 de la fuente demolida y fotografías del siglo XIX.",
+          "credit": "Wikimedia Commons & Paris Musées · Clip panorámico sobre Place de l'École y la Fontaine de Bralle",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\place_ecole\\clip_01_place_ecole_tour",
+          "fps": 10,
+          "url": "https://www.youtube.com/results?search_query=Place+de+l+Ecole+Fontaine+Paris"
+        }
+      ]
+    },
+    {
+      "id": "chapelle_saint_eloi",
+      "title": "Chapelle Saint-Éloi des Orfèvres",
+      "arr": "1er ARR.",
+      "location": "Rue des Orfèvres / Rue Jean-Lantier",
+      "pelle_pos": [
+        -701,
+        64,
+        -576
+      ],
+      "youtube_url": "https://www.youtube.com/results?search_query=Chapelle+Saint+Eloi+des+Orfevres+Paris+1er",
+      "items": [
+        {
+          "type": "image",
+          "title": "Placa oficial real de la Chapelle Saint-Éloi des Orfèvres",
+          "caption": "Pelle Starck en el n.º 8 de la Rue des Orfèvres recordando el gremio de los orfebres y su antigua capilla gremial del siglo XVI.",
+          "credit": "Wikimedia Commons (Panneau Chapelle Saint-Éloi des Orfèvres.jpg)",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\chapelle_saint_eloi\\photo_01_panneau.png",
+          "url": "https://www.youtube.com/results?search_query=Chapelle+Saint+Eloi+des+Orfevres+plaque+Paris"
+        },
+        {
+          "type": "image",
+          "title": "Fachada actual del n.º 8 de la Rue des Orfèvres",
+          "caption": "Edificio que conserva vestigios y el emplazamiento de la casa gremial de los Orfebres de París erigida hacia 1550–1566.",
+          "credit": "Wikimedia Commons (8 rue des Orfèvres (ancienne chapelle Saint-Éloi).JPG)",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\chapelle_saint_eloi\\photo_02_facade_8_orfevres.png",
+          "url": "https://www.youtube.com/results?search_query=8+rue+des+Orfevres+Paris"
+        },
+        {
+          "type": "image",
+          "title": "Portada monumental de la antigua capilla gremial",
+          "caption": "Detalle del portal tallado y los emblemas vinculados a San Eloy, patrón de los orfebres y plateros de París.",
+          "credit": "Wikimedia Commons (Porte de l'ancienne chapelle Saint-Éloi.jpg)",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\chapelle_saint_eloi\\photo_03_portail_orfevres.png",
+          "url": "https://www.youtube.com/results?search_query=Porte+chapelle+Saint+Eloi+Orfevres+Paris"
+        },
+        {
+          "type": "image",
+          "title": "La capilla y los patios del gremio en el Plan de Turgot (1739)",
+          "caption": "Perspectiva axonométrica del siglo XVIII mostrando la capilla, el patio gremial y la Rue des Orfèvres antes de la Revolución.",
+          "credit": "Wikimedia Commons (Chapelle Saint-Éloi, rue des Orfèvres (détail du plan de Turgot).jpg)",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\chapelle_saint_eloi\\photo_04_plan_turgot.png",
+          "url": "https://www.youtube.com/results?search_query=Plan+de+Turgot+Chapelle+Saint+Eloi+Orfevres"
+        },
+        {
+          "type": "image",
+          "title": "Esquina de la Rue des Orfèvres (fotografía patrimonial)",
+          "caption": "Tramo estrecho de calle empedrada junto a Saint-Germain-l'Auxerrois donde se concentraban los talleres de orfebrería parisinos.",
+          "credit": "Wikimedia Commons (Angle de la rue des Orfèvres, 1er arrondissement, Paris, PH15703.jpg)",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\chapelle_saint_eloi\\photo_05_rue_orfevres.png",
+          "url": "https://www.youtube.com/results?search_query=Rue+des+Orfevres+Paris+1er+histoire"
+        },
+        {
+          "type": "video_frames",
+          "title": "🎬 Recorrido visual: Gremio de los Orfebres y n.º 8 Rue des Orfèvres",
+          "caption": "Clip panorámico en HD con la placa real, la fachada histórica, el portal renacentista y la perspectiva urbana de la calle.",
+          "credit": "Wikimedia Commons · Clip panorámico sobre la Rue des Orfèvres y la Chapelle Saint-Éloi",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\chapelle_saint_eloi\\clip_01_chapelle_tour",
+          "fps": 10,
+          "url": "https://www.youtube.com/results?search_query=Chapelle+Saint+Eloi+des+Orfevres+Paris"
+        }
+      ]
+    },
+    {
+      "id": "quai_orfevres",
+      "title": "Quai des Orfèvres",
+      "arr": "1er ARR.",
+      "location": "36 Quai des Orfèvres / Palais de Justice",
+      "pelle_pos": [
+        -726,
+        64,
+        -49
+      ],
+      "youtube_url": "https://www.youtube.com/results?search_query=36+Quai+des+Orfevres+Paris+histoire+4K",
+      "items": [
+        {
+          "type": "image",
+          "title": "Placa oficial real del Quai des Orfèvres (1er ARR.)",
+          "caption": "Placa histórica del Ayuntamiento de París en el muelle meridional de la Île de la Cité frente al brazo menor del Sena.",
+          "credit": "Wikimedia Commons (Panneau quai des Orfèvres.jpg)",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\quai_orfevres\\photo_01_panneau.png",
+          "url": "https://www.youtube.com/results?search_query=Quai+des+Orfevres+Paris+plaque"
+        },
+        {
+          "type": "image",
+          "title": "Fachada del célebre «36 Quai des Orfèvres»",
+          "caption": "Sede legendaria de la Police Judiciaire desde 1875 hasta 2017, inmortalizada por la labor científica de Alphonse Bertillon y la literatura policial.",
+          "credit": "Wikimedia Commons (36 quai des Orfèvres Paris.jpg)",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\quai_orfevres\\photo_02_36_quai.png",
+          "url": "https://www.youtube.com/results?search_query=36+Quai+des+Orfevres+Police+Judiciaire"
+        },
+        {
+          "type": "image",
+          "title": "Perspectiva del Quai des Orfèvres desde el Sena",
+          "caption": "Muelle abierto entre 1580 y 1643 donde residieron los orfebres reales antes de la expansión decimonónica del Palacio de Justicia.",
+          "credit": "Wikimedia Commons (Paris, Quai des Orfèvres riverside -- 2014 -- 1427.jpg)",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\quai_orfevres\\photo_03_quai_seine.png",
+          "url": "https://www.youtube.com/results?search_query=Quai+des+Orfevres+Seine+walk"
+        },
+        {
+          "type": "image",
+          "title": "La torre angular y los tejados de pizarra sobre el muelle",
+          "caption": "Silueta neoclásica y tejados de pizarra del ala sur del Palacio de Justicia que albergó los laboratorios de antropometría criminal.",
+          "credit": "Wikimedia Commons (La-tour-pointue-36-quai-des-Orfèvres.jpg)",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\quai_orfevres\\photo_04_tour_pointue.png",
+          "url": "https://www.youtube.com/results?search_query=Tour+pointue+36+quai+des+Orfevres"
+        },
+        {
+          "type": "image",
+          "title": "Portón monumental del Palacio de Justicia en el Quai des Orfèvres",
+          "caption": "Portón tallado del complejo judicial vecino al n.º 36, testimonio arquitectónico de la transformación urbana bajo el Segundo Imperio.",
+          "credit": "Wikimedia Commons (Palais de Justice, 34 quai des Orfèvres, porte 01.jpg)",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\quai_orfevres\\photo_05_palais_porte.png",
+          "url": "https://www.youtube.com/results?search_query=Palais+de+Justice+Quai+des+Orfevres"
+        },
+        {
+          "type": "video_frames",
+          "title": "🎬 Recorrido visual: el 36 Quai des Orfèvres y la orilla sur de la Cité",
+          "caption": "Clip panorámico en HD por la placa real, la fachada de la Police Judiciaire, la ribera del Sena y el complejo del Palacio de Justicia.",
+          "credit": "Wikimedia Commons · Clip panorámico sobre el 36 Quai des Orfèvres y la Île de la Cité",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\quai_orfevres\\clip_01_quai_orfevres_tour",
+          "fps": 10,
+          "url": "https://www.youtube.com/results?search_query=36+Quai+des+Orfevres+Paris"
         }
       ]
     }
