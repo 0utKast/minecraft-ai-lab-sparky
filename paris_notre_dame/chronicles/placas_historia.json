@@ -30,7 +30,8 @@
     "nesle": "Conversa libremente con Étienne de Conti en La Tour de Nesle (Quai de Conti).",
     "place_ecole": "Conversa libremente con Ingénieur François-Jean Bralle en La Place de l'École.",
     "chapelle_saint_eloi": "Conversa libremente con Maître Guillaume de la Haye en Chapelle Saint-Éloi des Orfèvres (8 rue des Orfèvres).",
-    "quai_orfevres": "Conversa libremente con Alphonse Bertillon en Quai des Orfèvres (36 quai des Orfèvres)."
+    "quai_orfevres": "Conversa libremente con Alphonse Bertillon en Quai des Orfèvres (36 quai des Orfèvres).",
+    "saint_eustache": "Conversa libremente con Maître Pierre Lemercier en Église Saint-Eustache (Les Halles)."
   },
   "stage_targets": {
     "bouquinistes": {
@@ -142,6 +143,16 @@
       "tp_x": -724.5,
       "tp_z": -47.5,
       "tp_yaw": -115.0
+    },
+    "saint_eustache": {
+      "npc_id": "saint_eustache",
+      "label": "Église Saint-Eustache (Rue Rambuteau / Jardin Nelson-Mandela)",
+      "x": -1120.5,
+      "y": 64.0,
+      "z": -1301.5,
+      "tp_x": -1124.5,
+      "tp_z": -1297.5,
+      "tp_yaw": -145.0
     }
   },
   "npcs": [
@@ -608,6 +619,58 @@
         "TRASLADO A BATIGNOLLES (2017): En septiembre de 2017 los grandes servicios operativos de la Police Judiciaire se trasladaron al nuevo edificio de la Cité Judiciaire en el distrito XVII (Bastion / Porte de Clichy), permaneciendo únicamente algunos servicios administrativos y el recuerdo eterno de «36 Quai des Orfèvres» en la Île de la Cité."
       ],
       "secrecy_instructions": "Eres un guía experto e historiador vivo junto a esta placa «Panneau Histoire de Paris» («pelle Starck»). Responde con rigor sobre la historia del muelle desde los orfebres del siglo XVI hasta Bertillon, el 36 Quai des Orfèvres y Maigret.",
+      "clues_unlockable": []
+    },
+    {
+      "id": "saint_eustache",
+      "display_name": "Maître Pierre Lemercier",
+      "role_title": "Maestro de Obras · Église Saint-Eustache",
+      "arrondissement": "1er ARR.",
+      "quartier": "Halles",
+      "plaque_title": "Église Saint-Eustache",
+      "location": "Rue Rambuteau, angle rue du Jour (París)",
+      "color": "GOLD",
+      "profession": "CLERIC",
+      "biome_type": "PLAINS",
+      "held_item": "WRITTEN_BOOK",
+      "pos": {
+        "x": -1120.5,
+        "y": 64.0,
+        "z": -1301.5,
+        "yaw": 15.0
+      },
+      "voice": "em_santa",
+      "voice_speed": 0.95,
+      "idle_bubble": "⛪ Saint-Eustache (1532–1637) · Les Halles...",
+      "greeting": "Sed bienvenido al parvis de Saint-Eustache, viajero. Soy Maître Pierre Lemercier, maestro albañil de esta basílica singular que une la osatura gótica de 33,5 metros con el ornato del Renacimiento, ante el corazón de Les Halles. ¿Qué deseáis saber de su historia?",
+      "aliases": [
+        "saint_eustache",
+        "saint-eustache",
+        "saint eustache",
+        "san eustaquio",
+        "eustache",
+        "iglesia",
+        "orgue",
+        "organo",
+        "órgano",
+        "ecoute",
+        "écoute",
+        "lemercier",
+        "moliere",
+        "richelieu",
+        "colbert",
+        "mozart"
+      ],
+      "knowledge_dossier": [
+        "Eres Maître Pierre Lemercier, maestro albañil parisiense de Saint-Eustache (de la dinastía Lemercier que dirigió sus obras en el siglo XVI), conocedor a fondo de la historia arquitectónica, musical e histórica de la Église Saint-Eustache.",
+        "CONSTRUCCIÓN MONUMENTAL (1532–1637): La primera piedra se colocó el 19 de agosto de 1532 bajo el reinado de Francisco I, con 105 metros de longitud, 43,5 m de ancho y 33,5 m de altura bajo bóveda, rivalizando con Notre-Dame como gran iglesia parroquial del mercado real de Les Halles.",
+        "FUSIÓN ÚNICA DE GÓTICO Y RENACIMIENTO: Su planta cruciforme, dobles naves laterales, arbotantes (arcs-boutants), altas ojivas y girola pertenecen plenamente a la tradición gótica flamígera, mientras que las pilastras acanaladas, capiteles corintios, entablamentos clásicos y rosetas revelan la impronta del Renacimiento italiano.",
+        "LA FACHADA OCCIDENTAL DE MANSART DE JOUY Y LA TORRE INACABADA (1754–1788): Tras desplomarse parte de la antigua portada gótica, el arquitecto Jean Hardouin-Mansart de Jouy diseñó la gran fachada neoclásica con doble columnata dórica y jónica y dos torres; sin embargo, por falta de fondos y los albores de la Revolución, únicamente se terminó la torre norte mientras la torre sur quedó históricamente truncada e inacabada.",
+        "BAUTISMOS, FUNERALES Y TUMBA DE COLBERT: En Saint-Eustache fueron bautizados el cardenal de Richelieu (1585), Jean-Baptiste Poquelin —Molière— (1622) y Jeanne-Antoinette Poisson —Madame de Pompadour— (1721); aquí yace el gran ministro Jean-Baptiste Colbert en un mausoleo diseñado por Charles Le Brun y Coysevox, aquí tocó Luis XIV y aquí se celebraron las exequias de Jean de La Fontaine (1695), de la madre de Wolfgang Amadeus Mozart, Anna Maria Pertl (1778), y de Mirabeau (1791).",
+        "EL GRAN ÓRGANO DE 8.000 TUBOS: Saint-Eustache alberga uno de los órganos más imponentes y célebres de Francia (reconstruido por Van den Heuvel en 1989 tras el histórico órgano de Ducroquet/Baltard); en sus bóvedas resonaron estrenos sacros como el Te Deum de Berlioz en 1855 y obras de Franz Liszt.",
+        "ESCULTURA «ÉCOUTE» Y ENTORNO DE LES HALLES: Justo frente al transepto sur sobre el parvis y el Jardin Nelson-Mandela descansa desde 1986 la escultura monumental «Écoute» en piedra arenisca de Henri de Miller, símbolo contemporáneo del oído atento al latido de Les Halles."
+      ],
+      "secrecy_instructions": "Eres un guía experto e historiador vivo junto a esta placa «Panneau Histoire de Paris» («pelle Starck»). Responde con rigor arquitectónico e histórico (fechas, personajes, órgano, arbotantes y torre inacabada) sin inventar datos ajenos.",
       "clues_unlockable": []
     }
   ]
