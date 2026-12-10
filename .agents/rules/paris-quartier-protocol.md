@@ -44,7 +44,12 @@ El orden es estricto para evitar que remodelaciones 3D posteriores entierren, ta
      - Todas las fotos existan y cada clip `video_frames` tenga `>= 40` fotogramas verificados con crédito registrado.
      - El usuario pruebe la escena en Minecraft y la dé por válida.
 
-## 4. Higiene Técnica del World Save y GitHub
+## 4. Norma de Colocación Realista de Placas de Calles y Edificios
+- **Fidelidad parisiense a ras de fachada (`wall`):** Siempre que exista un edificio de esquina o fachada continua, las placas esmaltadas de calles van **adosadas a ras sobre el paño plano de piedra** (`+0,06` bloques fuera de la cara exterior en aire despejado, centradas a `~4–5` bloques de altura equivalente sobre zócalo/planta baja), **nunca** sobresaliendo al vacío en chaflanes (`CORNER_OVERHANG`), incrustadas en cristaleras/pilastras (`CLIPPED`) ni tapadas en los `1,5` bloques frontales (`FRONT_OCCLUDED`).
+- **Postes en puentes, muelles y plazas abiertas (`post`):** Cuando no haya fachada adyacente, los postes `dark_prismarine` se colocan en acera libre (radio despejado sin farolas, árboles ni salientes colindantes) asegurando visibilidad completa en ambas caras.
+- **Verificación obligatoria tras cualquier obra o reubicación:** Ejecutar `python paris_notre_dame/audit_quartier.py --all-paris-signs` (y `fix_paris_street_signs.py --dry-run` si procede) hasta confirmar **`0` defectos 3D**.
+
+## 5. Higiene Técnica del World Save y GitHub
 - **Lectura Anvil en Minecraft 26.3:** Los datos de región y entidades residen en `dimensions/minecraft/overworld/region/` y `dimensions/minecraft/overworld/entities/`. En `sections[*].block_states.palette`, Minecraft 26.3 utiliza listas heterogéneas NBT con tres posibles formatos: `str` (p. ej. `'minecraft:stone'`), `dict` con clave vacía `""` (`{'': 'minecraft:air'}`) y `dict` con clave `"id"` y `"properties"` (`{'id': 'minecraft:lantern', 'properties': {...}}`, o `"Name"` en formatos clásicos), por lo que cualquier lector debe soportar los tres (`entry.get("id") or entry.get("Name") or entry.get("")`).
 - **Estado del juego:** Ejecutar escrituras e inspecciones consistentes de `.mca` con `javaw.exe` cerrado.
 - **Sincronización GitHub obligatoria:** Todo avance verificado de protocolo, scripts, catálogos, expedientes `paris_notre_dame/quartiers/q*.json` y `sparky-mc` debe quedar confirmado con `HEAD == origin/main`.
