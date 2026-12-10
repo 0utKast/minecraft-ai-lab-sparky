@@ -125,7 +125,13 @@ def save_image_png(source: dict[str, str], dest_png: Path, max_dim: int = 1120) 
         return f"Wikimedia Commons ({label})"
 
     if "file" in source:
-        url, credit = _resolve_commons_file(source["file"], thumb_width=1280)
+        try:
+            url, credit = _resolve_commons_file(source["file"], thumb_width=1280)
+        except Exception:
+            if "fallback_file" in source:
+                url, credit = _resolve_commons_file(source["fallback_file"], thumb_width=1280)
+            else:
+                raise
     else:
         url, credit = _resolve_commons_search(source["search"], thumb_width=1280)
     time.sleep(0.6)
@@ -229,13 +235,15 @@ def build_video_clip_frames(commons_file: str, clip_dir: Path, start_sec: int = 
     return f"Wikimedia Commons Video · {lic} ({title_clean})"
 
 
-def build_pan_video_clip_from_photos(photo_paths: list[Path], clip_dir: Path, fps: int = 10) -> str:
-    """Genera un clip fluido de 8 s (80 fotogramas @ 10 fps) recorriendo fotos reales HD 2025/2026."""
+def build_pan_video_clip_from_photos(photo_paths: list[Path], clip_dir: Path, fps: int = 10, credit_label: str | None = None) -> str:
+    """Genera un clip fluido de ~8 s (80 fotogramas @ 10 fps) recorriendo fotos reales HD de Wikimedia Commons."""
     clip_dir.mkdir(parents=True, exist_ok=True)
     existing = sorted(clip_dir.glob("frame_*.png"))
+    credit_out = credit_label or "Wikimedia Commons · Clip animado sobre fotografías reales"
     if len(existing) >= 75:
-        return "Wikimedia Commons · Clip animado sobre fotografías reales 2025–2026"
+        return credit_out
 
+    frames_each = max(20, int(round(80.0 / max(1, len(photo_paths)))))
     part_dirs: list[Path] = []
     for idx, src in enumerate(photo_paths, start=1):
         sub = clip_dir / f"_part{idx}"
@@ -243,10 +251,10 @@ def build_pan_video_clip_from_photos(photo_paths: list[Path], clip_dir: Path, fp
         vf = (
             "scale=960:540:force_original_aspect_ratio=increase,"
             "crop=960:540,"
-            f"zoompan=z='min(1.16,1.0+0.004*on)':d=40:x='iw/2-(iw/zoom/2)+on*1.2':y='ih/2-(ih/zoom/2)':s=640x360:fps={fps}"
+            f"zoompan=z='min(1.16,1.0+0.004*on)':d={frames_each}:x='iw/2-(iw/zoom/2)+on*1.2':y='ih/2-(ih/zoom/2)':s=640x360:fps={fps}"
         )
         subprocess.run(
-            ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-loop", "1", "-i", str(src), "-vf", vf, "-frames:v", "40", str(sub / "f_%03d.png")],
+            ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-loop", "1", "-i", str(src), "-vf", vf, "-frames:v", str(frames_each), str(sub / "f_%03d.png")],
             check=True,
         )
         part_dirs.append(sub)
@@ -259,7 +267,7 @@ def build_pan_video_clip_from_photos(photo_paths: list[Path], clip_dir: Path, fp
         sub.rmdir()
 
     print(f"  [CLIP PAN OK] {clip_dir.relative_to(MEDIA_DIR)} -> {frame_num} fotogramas PNG @ {fps} fps")
-    return "Wikimedia Commons · Clip animado sobre fotografías reales 2025–2026"
+    return credit_out
 
 
 PLAQUE_SPECS: list[dict[str, Any]] = [
@@ -424,6 +432,62 @@ PLAQUE_SPECS: list[dict[str, Any]] = [
                 "url": "https://www.youtube.com/results?search_query=Bouquinistes+Quai+du+Louvre+Paris",
             },
             {
+                "type": "image",
+                "file_out": "photo_03_quai_louvre_cajas.png",
+                "source": {
+                    "file": "Bouquinistes sur le Quai du Louvre (31775744192).jpg",
+                    "fallback_file": "Paris 75001 Quai de la Mégisserie Bouquinistes 20160515 (04).jpg",
+                },
+                "title": "Cajas verdes «vert wagon» abiertas en el Quai du Louvre",
+                "caption": "Detalle real de las tapas levantadas, los estantes interiores de libros antiguos y grabados y los cierres metálicos fijados al parapeto.",
+                "url": "https://www.youtube.com/results?search_query=Bouquinistes+Quai+du+Louvre+Paris",
+            },
+            {
+                "type": "image",
+                "file_out": "photo_04_megisserie_bouquinistes.png",
+                "source": {
+                    "file": "Paris 75001 Quai de la Mégisserie Bouquinistes 20160515 (01).jpg",
+                    "fallback_file": "Paris 75001 Quai de la Mégisserie Bouquinistes 20160515 (05).jpg",
+                },
+                "title": "Perspectiva de los muelles con puestos frente al Pont-Neuf",
+                "caption": "Continuidad de las concesiones municipales (4 cajas contiguas de ~2 m por titular) sobre los parapetos del 1er arrondissement.",
+                "url": "https://www.youtube.com/results?search_query=Bouquinistes+Quai+de+la+Megisserie+Paris",
+            },
+            {
+                "type": "image",
+                "file_out": "photo_05_bouquinistes_1927.png",
+                "source": {"file": "Les bouquinistes, quai Voltaire, 1927, D.4636.jpg"},
+                "title": "Fotografía histórica de bouquinistes junto al Sena (1927)",
+                "caption": "Archivo del Museo Carnavalet (Dominio Público): lectores hojeando tomos en los parapetos parisienses hace un siglo.",
+                "url": "https://www.youtube.com/results?search_query=Histoire+bouquinistes+de+Paris+Carnavalet",
+            },
+            {
+                "type": "image",
+                "file_out": "photo_06_dos_placas.png",
+                "source": {
+                    "file": "Panneaux Pont-Neuf et Bouquinistes Quai du Louvre.jpg",
+                    "fallback_file": "Panneau Histoire Paris Bouquinistes Seine Quai Louvre - Paris I (FR75) - 2026-05-30 - 1.jpg",
+                },
+                "title": "Las dos placas hermanas juntas en la esquina del Pont-Neuf",
+                "caption": "En la realidad parisiense, «Les bouquinistes de la Seine» y «Pont-Neuf» conviven a pocos metros en el arranque norte del puente sobre el Quai du Louvre.",
+                "url": "https://www.youtube.com/results?search_query=Panneau+Bouquinistes+Pont+Neuf+Paris",
+            },
+            {
+                "type": "photo_pan_clip",
+                "dir_out": "clip_02_bouquinistes_tour",
+                "sources": [
+                    "photo_01_bouquinistes.png",
+                    "photo_03_quai_louvre_cajas.png",
+                    "photo_04_megisserie_bouquinistes.png",
+                    "photo_06_dos_placas.png",
+                ],
+                "fps": 10,
+                "pan_credit": "Wikimedia Commons · Clip panorámico sobre fotografías reales de los bouquinistes",
+                "title": "🎬 Recorrido visual: puestos «vert wagon» y placas del Quai du Louvre",
+                "caption": "Clip panorámico de 8 s en HD sobre fotografías reales de las cajas verdes abiertas, libros de ocasión y placas en la esquina del Pont-Neuf.",
+                "url": "https://www.youtube.com/results?search_query=Bouquinistes+de+la+Seine+Paris+walk+4K",
+            },
+            {
                 "type": "video_frames",
                 "dir_out": "clip_01_pont_neuf",
                 "commons_video": "File:Le Pont Neuf, le Palais de Justice, la place de la Concorde et la place de la République - AI83954.webm",
@@ -432,6 +496,95 @@ PLAQUE_SPECS: list[dict[str, Any]] = [
                 "title": "🎬 Vídeo de archivo: Pont-Neuf, Palais de Justice y los muelles del Sena",
                 "caption": "Metraje histórico de dominio público (Archives de la Planète) del Pont-Neuf, el Palais de Justice y la vida junto al Sena.",
                 "url": "https://www.youtube.com/results?search_query=Bouquinistes+Pont+Neuf+Paris+walk+4K",
+            },
+        ],
+    },
+    {
+        "id": "pont_neuf",
+        "title": "Le Pont-Neuf",
+        "arr": "1er ARR.",
+        "location": "Quai du Louvre, angle pont Neuf (París)",
+        "pelle_pos": [-1005, 64, -463],
+        "youtube_url": "https://www.youtube.com/results?search_query=Pont+Neuf+Paris+walking+tour+4K",
+        "items": [
+            {
+                "type": "image",
+                "file_out": "photo_01_arcos_panorama.png",
+                "source": {"file": "Panorama of the two sections of Pont Neuf spanning the Seine (22445745446).jpg"},
+                "title": "Panorama completo de los dos tramos del Pont-Neuf (7 + 5 arcos)",
+                "caption": "Vista real de los 12 arcos de medio punto sobre ambos brazos del Sena, unidos en la proa de la Île de la Cité por el terre-plein de Enrique IV.",
+                "url": "https://www.youtube.com/results?search_query=Pont+Neuf+Paris+Seine+panorama",
+            },
+            {
+                "type": "image",
+                "file_out": "photo_02_pont_neuf_sena.png",
+                "source": {
+                    "file": "Paris, Pont Neuf -- 2014 -- 1425.jpg",
+                    "fallback_file": "Paris, Pont Neuf -- 2014 -- 1430.jpg",
+                },
+                "title": "Arcos, tajamares semicirculares (demi-lunes) y farolas de 5 brazos",
+                "caption": "Detalle constructivo de los balcones semicirculares sobre cada pila, las aceras elevadas (primeros trottoirs de París) y los candelabros históricos.",
+                "url": "https://www.youtube.com/results?search_query=Pont+Neuf+demi+lunes+architecture+Paris",
+            },
+            {
+                "type": "image",
+                "file_out": "photo_03_mascarons.png",
+                "source": {
+                    "file": "Mascarons of the Pont Neuf, Paris 3 July 2019.jpg",
+                    "fallback_file": "Mascarons of the pont-Neuf, Paris 2007.jpg",
+                },
+                "title": "Los 381 mascarones tallados bajo la cornisa del Pont-Neuf",
+                "caption": "Rostros mitológicos y grotescos atribuidos al taller de Germain Pilon que coronan las ménsulas de piedra caliza a lo largo del puente.",
+                "url": "https://www.youtube.com/results?search_query=Mascarons+Pont+Neuf+Paris+Germain+Pilon",
+            },
+            {
+                "type": "image",
+                "file_out": "photo_04_plaque_pont_neuf.png",
+                "source": {"file": "Panneau Pont-Neuf-Quai du Louvre.jpg"},
+                "title": "Placa oficial real: «Pont-Neuf» (Quai du Louvre)",
+                "caption": "Placa «Histoire de Paris» junto a la embocadura norte recordando su inicio bajo Enrique III en 1578 y su inauguración por Enrique IV en 1607.",
+                "url": "https://www.youtube.com/results?search_query=Pont+Neuf+histoire+Henri+III+Henri+IV",
+            },
+            {
+                "type": "image",
+                "file_out": "photo_05_peigne_xviii.png",
+                "source": {"file": "Hyacinthe de la Peigne - Ansicht des Pont-Neuf vom Quai de la Mégisserie in Paris - GG 1773 - Kunsthistorisches Museum.jpg"},
+                "title": "El Pont-Neuf en el siglo XVIII con la Pompe de la Samaritaine",
+                "caption": "Óleo de Hyacinthe de la Peigne (Kunsthistorisches Museum, Dominio Público) mostrando la célebre bomba hidráulica (1608–1813) en el segundo arco norte.",
+                "url": "https://www.youtube.com/results?search_query=Pompe+de+la+Samaritaine+Pont+Neuf+Paris",
+            },
+            {
+                "type": "image",
+                "file_out": "photo_06_samaritaine_pont_neuf.png",
+                "source": {"file": "Le Samaritaine, Paris - Pont Neuf (3761588297).jpg"},
+                "title": "Fachada del Pont-Neuf frente a La Samaritaine y la Monnaie",
+                "caption": "Perspectiva urbana desde la orilla derecha hacia las demi-lunes y el puente de piedra más antiguo que conserva París.",
+                "url": "https://www.youtube.com/results?search_query=Pont+Neuf+La+Samaritaine+Paris",
+            },
+            {
+                "type": "photo_pan_clip",
+                "dir_out": "clip_01_pont_neuf_tour",
+                "sources": [
+                    "photo_01_arcos_panorama.png",
+                    "photo_02_pont_neuf_sena.png",
+                    "photo_03_mascarons.png",
+                    "photo_06_samaritaine_pont_neuf.png",
+                ],
+                "fps": 10,
+                "pan_credit": "Wikimedia Commons · Clip panorámico sobre fotografías reales del Pont-Neuf",
+                "title": "🎬 Recorrido visual: arcos, demi-lunes y mascarones del Pont-Neuf",
+                "caption": "Clip panorámico de 8 s en HD sobre fotografías reales de la arquitectura de Enrique IV, sus balcones semicirculares y sus mascarones.",
+                "url": "https://www.youtube.com/results?search_query=Pont+Neuf+Paris+walking+tour+4K",
+            },
+            {
+                "type": "video_frames",
+                "shared_dir": "bouquinistes/clip_01_pont_neuf",
+                "commons_video": "File:Le Pont Neuf, le Palais de Justice, la place de la Concorde et la place de la République - AI83954.webm",
+                "start_sec": 4,
+                "fps": 10,
+                "title": "🎬 Vídeo de archivo: el Pont-Neuf en 1910–1920 (Archives de la Planète)",
+                "caption": "Metraje histórico de dominio público (Museo Albert-Kahn) mostrando el tráfico de época sobre el Pont-Neuf y los muelles de París.",
+                "url": "https://www.youtube.com/results?search_query=Pont+Neuf+Paris+archive+1910",
             },
         ],
     },
@@ -570,7 +723,7 @@ def main() -> None:
                 cdir = pdir / item["dir_out"]
                 fps = int(item.get("fps", 10))
                 src_paths = [pdir / fn for fn in item["sources"]]
-                credit = build_pan_video_clip_from_photos(src_paths, cdir, fps=fps)
+                credit = build_pan_video_clip_from_photos(src_paths, cdir, fps=fps, credit_label=item.get("pan_credit"))
                 items_out.append(
                     {
                         "type": "video_frames",

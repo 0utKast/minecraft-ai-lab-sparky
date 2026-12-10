@@ -128,7 +128,7 @@
           "type": "video_frames",
           "title": "🎬 Recorrido animado actual: Chambre des Notaires (2025) y Rue Saint-Denis (2026)",
           "caption": "Clip de vídeo corto generado sobre las fotografías actuales en HD para ver al detalle el edificio real y la entrada de la calle sin salir de Minecraft.",
-          "credit": "Wikimedia Commons · Clip animado sobre fotografías reales 2025–2026",
+          "credit": "Wikimedia Commons · Clip animado sobre fotografías reales",
           "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\eclairage_public\\clip_01_notaires_tour",
           "fps": 10,
           "url": "https://www.youtube.com/results?search_query=Rue+Saint+Denis+Chatelet+Paris+walk+4K"
@@ -173,13 +173,134 @@
           "url": "https://www.youtube.com/results?search_query=Bouquinistes+Quai+du+Louvre+Paris"
         },
         {
+          "type": "image",
+          "title": "Cajas verdes «vert wagon» abiertas en el Quai du Louvre",
+          "caption": "Detalle real de las tapas levantadas, los estantes interiores de libros antiguos y grabados y los cierres metálicos fijados al parapeto.",
+          "credit": "Wikimedia Commons · CC BY-SA 2.0 (Bouquinistes sur le Quai du Louvre (31775744192).jpg)",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\bouquinistes\\photo_03_quai_louvre_cajas.png",
+          "url": "https://www.youtube.com/results?search_query=Bouquinistes+Quai+du+Louvre+Paris"
+        },
+        {
+          "type": "image",
+          "title": "Perspectiva de los muelles con puestos frente al Pont-Neuf",
+          "caption": "Continuidad de las concesiones municipales (4 cajas contiguas de ~2 m por titular) sobre los parapetos del 1er arrondissement.",
+          "credit": "Wikimedia Commons · CC BY-SA 4.0 (Paris 75001 Quai de la Mégisserie Bouquinistes 20160515 (01).jpg)",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\bouquinistes\\photo_04_megisserie_bouquinistes.png",
+          "url": "https://www.youtube.com/results?search_query=Bouquinistes+Quai+de+la+Megisserie+Paris"
+        },
+        {
+          "type": "image",
+          "title": "Fotografía histórica de bouquinistes junto al Sena (1927)",
+          "caption": "Archivo del Museo Carnavalet (Dominio Público): lectores hojeando tomos en los parapetos parisienses hace un siglo.",
+          "credit": "Wikimedia Commons · CC0 (Les bouquinistes, quai Voltaire, 1927, D.4636.jpg)",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\bouquinistes\\photo_05_bouquinistes_1927.png",
+          "url": "https://www.youtube.com/results?search_query=Histoire+bouquinistes+de+Paris+Carnavalet"
+        },
+        {
+          "type": "image",
+          "title": "Las dos placas hermanas juntas en la esquina del Pont-Neuf",
+          "caption": "En la realidad parisiense, «Les bouquinistes de la Seine» y «Pont-Neuf» conviven a pocos metros en el arranque norte del puente sobre el Quai du Louvre.",
+          "credit": "Wikimedia Commons · CC BY-SA 4.0 (Panneaux Pont-Neuf et Bouquinistes Quai du Louvre.jpg)",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\bouquinistes\\photo_06_dos_placas.png",
+          "url": "https://www.youtube.com/results?search_query=Panneau+Bouquinistes+Pont+Neuf+Paris"
+        },
+        {
+          "type": "video_frames",
+          "title": "🎬 Recorrido visual: puestos «vert wagon» y placas del Quai du Louvre",
+          "caption": "Clip panorámico de 8 s en HD sobre fotografías reales de las cajas verdes abiertas, libros de ocasión y placas en la esquina del Pont-Neuf.",
+          "credit": "Wikimedia Commons · Clip panorámico sobre fotografías reales de los bouquinistes",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\bouquinistes\\clip_02_bouquinistes_tour",
+          "fps": 10,
+          "url": "https://www.youtube.com/results?search_query=Bouquinistes+de+la+Seine+Paris+walk+4K"
+        },
+        {
           "type": "video_frames",
           "title": "🎬 Vídeo de archivo: Pont-Neuf, Palais de Justice y los muelles del Sena",
           "caption": "Metraje histórico de dominio público (Archives de la Planète) del Pont-Neuf, el Palais de Justice y la vida junto al Sena.",
-          "credit": "Wikimedia Commons Video · CC0 (Le Pont Neuf, le Palais de Justice, la place de la Concorde et la place de la République - AI83954.webm)",
+          "credit": "Wikimedia Commons Video · CC (Le Pont Neuf, le Palais de Justice, la place de la Concorde et la place de la République - AI83954.webm)",
           "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\bouquinistes\\clip_01_pont_neuf",
           "fps": 10,
           "url": "https://www.youtube.com/results?search_query=Bouquinistes+Pont+Neuf+Paris+walk+4K"
+        }
+      ]
+    },
+    {
+      "id": "pont_neuf",
+      "title": "Le Pont-Neuf",
+      "arr": "1er ARR.",
+      "location": "Quai du Louvre, angle pont Neuf (París)",
+      "pelle_pos": [
+        -1005,
+        64,
+        -463
+      ],
+      "youtube_url": "https://www.youtube.com/results?search_query=Pont+Neuf+Paris+walking+tour+4K",
+      "items": [
+        {
+          "type": "image",
+          "title": "Panorama completo de los dos tramos del Pont-Neuf (7 + 5 arcos)",
+          "caption": "Vista real de los 12 arcos de medio punto sobre ambos brazos del Sena, unidos en la proa de la Île de la Cité por el terre-plein de Enrique IV.",
+          "credit": "Wikimedia Commons · CC BY 2.0 (Panorama of the two sections of Pont Neuf spanning the Seine (22445745446).jpg)",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\pont_neuf\\photo_01_arcos_panorama.png",
+          "url": "https://www.youtube.com/results?search_query=Pont+Neuf+Paris+Seine+panorama"
+        },
+        {
+          "type": "image",
+          "title": "Arcos, tajamares semicirculares (demi-lunes) y farolas de 5 brazos",
+          "caption": "Detalle constructivo de los balcones semicirculares sobre cada pila, las aceras elevadas (primeros trottoirs de París) y los candelabros históricos.",
+          "credit": "Wikimedia Commons · CC BY-SA 4.0 (Paris, Pont Neuf -- 2014 -- 1425.jpg)",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\pont_neuf\\photo_02_pont_neuf_sena.png",
+          "url": "https://www.youtube.com/results?search_query=Pont+Neuf+demi+lunes+architecture+Paris"
+        },
+        {
+          "type": "image",
+          "title": "Los 381 mascarones tallados bajo la cornisa del Pont-Neuf",
+          "caption": "Rostros mitológicos y grotescos atribuidos al taller de Germain Pilon que coronan las ménsulas de piedra caliza a lo largo del puente.",
+          "credit": "Wikimedia Commons · CC BY-SA 2.0 (Mascarons of the Pont Neuf, Paris 3 July 2019.jpg)",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\pont_neuf\\photo_03_mascarons.png",
+          "url": "https://www.youtube.com/results?search_query=Mascarons+Pont+Neuf+Paris+Germain+Pilon"
+        },
+        {
+          "type": "image",
+          "title": "Placa oficial real: «Pont-Neuf» (Quai du Louvre)",
+          "caption": "Placa «Histoire de Paris» junto a la embocadura norte recordando su inicio bajo Enrique III en 1578 y su inauguración por Enrique IV en 1607.",
+          "credit": "Wikimedia Commons · CC BY-SA 4.0 (Panneau Pont-Neuf-Quai du Louvre.jpg)",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\pont_neuf\\photo_04_plaque_pont_neuf.png",
+          "url": "https://www.youtube.com/results?search_query=Pont+Neuf+histoire+Henri+III+Henri+IV"
+        },
+        {
+          "type": "image",
+          "title": "El Pont-Neuf en el siglo XVIII con la Pompe de la Samaritaine",
+          "caption": "Óleo de Hyacinthe de la Peigne (Kunsthistorisches Museum, Dominio Público) mostrando la célebre bomba hidráulica (1608–1813) en el segundo arco norte.",
+          "credit": "Wikimedia Commons · Public domain (Hyacinthe de la Peigne - Ansicht des Pont-Neuf vom Quai de la Mégisserie in Paris - GG 1773 - Kunsthistorisches Museum.jpg)",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\pont_neuf\\photo_05_peigne_xviii.png",
+          "url": "https://www.youtube.com/results?search_query=Pompe+de+la+Samaritaine+Pont+Neuf+Paris"
+        },
+        {
+          "type": "image",
+          "title": "Fachada del Pont-Neuf frente a La Samaritaine y la Monnaie",
+          "caption": "Perspectiva urbana desde la orilla derecha hacia las demi-lunes y el puente de piedra más antiguo que conserva París.",
+          "credit": "Wikimedia Commons · CC BY 2.0 (Le Samaritaine, Paris - Pont Neuf (3761588297).jpg)",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\pont_neuf\\photo_06_samaritaine_pont_neuf.png",
+          "url": "https://www.youtube.com/results?search_query=Pont+Neuf+La+Samaritaine+Paris"
+        },
+        {
+          "type": "video_frames",
+          "title": "🎬 Recorrido visual: arcos, demi-lunes y mascarones del Pont-Neuf",
+          "caption": "Clip panorámico de 8 s en HD sobre fotografías reales de la arquitectura de Enrique IV, sus balcones semicirculares y sus mascarones.",
+          "credit": "Wikimedia Commons · Clip panorámico sobre fotografías reales del Pont-Neuf",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\pont_neuf\\clip_01_pont_neuf_tour",
+          "fps": 10,
+          "url": "https://www.youtube.com/results?search_query=Pont+Neuf+Paris+walking+tour+4K"
+        },
+        {
+          "type": "video_frames",
+          "title": "🎬 Vídeo de archivo: el Pont-Neuf en 1910–1920 (Archives de la Planète)",
+          "caption": "Metraje histórico de dominio público (Museo Albert-Kahn) mostrando el tráfico de época sobre el Pont-Neuf y los muelles de París.",
+          "credit": "Wikimedia Commons Video · CC (Le Pont Neuf, le Palais de Justice, la place de la Concorde et la place de la République - AI83954.webm)",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\bouquinistes\\clip_01_pont_neuf",
+          "fps": 10,
+          "url": "https://www.youtube.com/results?search_query=Pont+Neuf+Paris+archive+1910"
         }
       ]
     },
