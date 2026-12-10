@@ -13,7 +13,10 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -46,6 +49,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.text.Normalizer;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -78,6 +82,8 @@ public final class ParisChroniclesManager {
 		String id,
 		String displayName,
 		String roleTitle,
+		String arrondissement,
+		String plaqueTitle,
 		ChatFormatting color,
 		ResourceKey<VillagerProfession> profession,
 		ResourceKey<VillagerType> biomeType,
@@ -359,6 +365,8 @@ public final class ParisChroniclesManager {
 						getStr(o, "id", "npc"),
 						getStr(o, "display_name", "Testigo"),
 						getStr(o, "role_title", "París 1572"),
+						getStr(o, "arrondissement", "París"),
+						getStr(o, "plaque_title", getStr(o, "role_title", "Placa histórica")),
 						parseColor(getStr(o, "color", "GOLD")),
 						parseProfession(getStr(o, "profession", "CLERIC")),
 						parseBiome(getStr(o, "biome_type", "PLAINS")),
@@ -699,24 +707,93 @@ public final class ParisChroniclesManager {
 	}
 
 	public synchronized void listPlaques(ServerPlayer player) {
+		listPlaques(player, false);
+	}
+
+	public synchronized void listPlaques(ServerPlayer player, boolean showAll) {
 		if (this.chronicle == null && !loadChronicleDefinition()) {
 			return;
 		}
 		PlayerSession session = getOrCreateSession(player.getUUID());
-		player.sendSystemMessage(Component.literal("=== 📍 " + this.chronicle.title() + " ===")
-			.withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
-		for (NpcDef def : this.chronicle.npcs()) {
-			double dist = Math.hypot(def.x() - player.getX(), def.z() - player.getZ());
-			String dir = cardinalDir(def.x() - player.getX(), def.z() - player.getZ());
-			player.sendSystemMessage(
-				Component.literal("• /paris ir " + def.id() + " ").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD)
-					.append(Component.literal("— " + def.displayName() + " (" + def.roleTitle() + ") ").withStyle(def.color()))
-					.append(Component.literal(String.format(Locale.ROOT, "[%.0f m %s]", dist, dir)).withStyle(ChatFormatting.GRAY))
-			);
+		List<NpcDef> sorted = new ArrayList<>(this.chronicle.npcs());
+		sorted.sort(Comparator.comparingDouble(d -> Math.hypot(d.x() - player.getX(), d.z() - player.getZ())));
+		if (sorted.isEmpty()) {
+			sendChronicleBanner(player, "No hay placas cargadas.", ChatFormatting.YELLOW);
+			return;
 		}
-		player.sendSystemMessage(Component.literal("Usa /paris ir <nombre> o /paris ir para saltar entre placas. Pulsa LT y pregunta libremente.")
-			.withStyle(ChatFormatting.YELLOW));
+
+		NpcDef nearest = sorted.get(0);
+		double nearestDist = Math.hypot(nearest.x() - player.getX(), nearest.z() - player.getZ());
+		String currentArr = nearest.arrondissement();
+		boolean effectiveAll = showAll || nearestDist > 450.0;
+
+		if (!effectiveAll) {
+			List<NpcDef> nearby = new ArrayList<>();
+			for (NpcDef def : sorted) {
+				double dist = Math.hypot(def.x() - player.getX(), def.z() - player.getZ());
+				if (def.arrondissement().equalsIgnoreCase(currentArr) || dist <= 300.0) {
+					nearby.add(def);
+				}
+			}
+			if (nearby.isEmpty()) {
+				effectiveAll = true;
+			} else {
+				player.sendSystemMessage(Component.literal("=== 📍 Placas en tu barrio (" + currentArr + ") ===")
+					.withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+				for (NpcDef def : nearby) {
+					player.sendSystemMessage(buildClickablePlaqueLine(player, def));
+				}
+				if (nearby.size() < sorted.size()) {
+					MutableComponent allBtn = Component.literal("[🌍 Ver todas las placas de París (" + sorted.size() + ")]")
+						.withStyle(style -> style
+							.withColor(ChatFormatting.GOLD)
+							.withBold(true)
+							.withClickEvent(new ClickEvent.RunCommand("/paris placas todas"))
+							.withHoverEvent(new HoverEvent.ShowText(Component.literal("Mostrar las placas de todos los barrios").withStyle(ChatFormatting.YELLOW))));
+					player.sendSystemMessage(allBtn);
+				}
+				sendActionBarCompass(player, session);
+				return;
+			}
+		}
+
+		player.sendSystemMessage(Component.literal("=== 📍 Todas las Placas de Historia de París (" + sorted.size() + ") ===")
+			.withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+		Map<String, List<NpcDef>> grouped = new LinkedHashMap<>();
+		for (NpcDef def : sorted) {
+			grouped.computeIfAbsent(def.arrondissement(), k -> new ArrayList<>()).add(def);
+		}
+		for (Map.Entry<String, List<NpcDef>> entry : grouped.entrySet()) {
+			player.sendSystemMessage(Component.literal("— " + entry.getKey() + " —").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+			for (NpcDef def : entry.getValue()) {
+				player.sendSystemMessage(buildClickablePlaqueLine(player, def));
+			}
+		}
+		MutableComponent localBtn = Component.literal("[📍 Ver solo las de mi barrio]")
+			.withStyle(style -> style
+				.withColor(ChatFormatting.AQUA)
+				.withBold(true)
+				.withClickEvent(new ClickEvent.RunCommand("/paris placas"))
+				.withHoverEvent(new HoverEvent.ShowText(Component.literal("Filtrar por el barrio más cercano a tu posición").withStyle(ChatFormatting.GRAY))));
+		player.sendSystemMessage(localBtn);
 		sendActionBarCompass(player, session);
+	}
+
+	private Component buildClickablePlaqueLine(ServerPlayer player, NpcDef def) {
+		double dist = Math.hypot(def.x() - player.getX(), def.z() - player.getZ());
+		String dir = cardinalDir(def.x() - player.getX(), def.z() - player.getZ());
+		Component hover = Component.literal("Clic para ir a " + def.plaqueTitle() + " (" + def.arrondissement() + ") y hablar con " + def.displayName())
+			.withStyle(ChatFormatting.YELLOW);
+		MutableComponent btn = Component.literal("[▶ " + def.plaqueTitle() + "]")
+			.withStyle(style -> style
+				.withColor(ChatFormatting.AQUA)
+				.withBold(true)
+				.withUnderlined(true)
+				.withClickEvent(new ClickEvent.RunCommand("/paris ir " + def.id()))
+				.withHoverEvent(new HoverEvent.ShowText(hover)));
+		return btn
+			.append(Component.literal(" — " + def.displayName() + " ").withStyle(def.color()))
+			.append(Component.literal(String.format(Locale.ROOT, "[%.0f m %s]", dist, dir)).withStyle(ChatFormatting.GRAY));
 	}
 
 	private void printStartBanner(ServerPlayer player, PlayerSession session) {
@@ -1173,6 +1250,23 @@ public final class ParisChroniclesManager {
 			return;
 		}
 		for (NpcDef def : this.chronicle.npcs()) {
+			if (this.chronicle.freeGuide() && !level.players().isEmpty()) {
+				double minDistSq = Double.MAX_VALUE;
+				for (ServerPlayer p : level.players()) {
+					double dSq = (p.getX() - def.x()) * (p.getX() - def.x()) + (p.getZ() - def.z()) * (p.getZ() - def.z());
+					if (dSq < minDistSq) {
+						minDistSq = dSq;
+					}
+				}
+				if (minDistSq > 220.0 * 220.0) {
+					NpcRuntime existingRt = this.npcs.get(def.id());
+					if (existingRt != null && existingRt.bubble != null && !existingRt.bubble.isRemoved() && minDistSq > 260.0 * 260.0) {
+						existingRt.bubble.discard();
+						existingRt.bubble = null;
+					}
+					continue;
+				}
+			}
 			BlockPos bp = BlockPos.containing(def.x(), def.y(), def.z());
 			if (!level.isLoaded(bp)) {
 				continue;
