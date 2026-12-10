@@ -42,9 +42,9 @@ if hasattr(sys.stdout, "reconfigure"):
 
 MAP_PATH = PARIS_DIR / "paris_plaques_map.png"
 
-# Dominio continuo completo construido (Fases 1–7: Île de la Cité completa + Hôtel de Ville + Châtelet + Íle Saint-Louis Oeste)
-WORLD_XMIN, WORLD_XMAX = -1265, 565
-WORLD_ZMIN, WORLD_ZMAX = -865, 240
+# Dominio continuo completo construido (Fases 1–8: Île de la Cité completa + Châtelet + Samaritaine + Rue de Rivoli + Place du Louvre)
+WORLD_XMIN, WORLD_XMAX = -1365, 565
+WORLD_ZMIN, WORLD_ZMAX = -915, 240
 
 # ARGB firmado 32 bits para #FF0E2D6E (azul esmalte Paris) = 0xFF0E2D6E - 2^32
 PARIS_NAVY_BG = -15848082
@@ -262,6 +262,41 @@ PLAQUES: list[PlaqueSpec] = [
     PlaqueSpec("quai", "QUAI DE LA TOURNELLE", "5e ARR.", "Rive Gauche", 345, 205, "post", "ns", 64, 1.25),
     PlaqueSpec("quai", "QUAI DE LA TOURNELLE", "5e ARR.", "Face Mémorial", 465, 217, "post", "ns", 64, 1.25),
     PlaqueSpec("square", "ÎLE SAINT-LOUIS", "4e ARR.", "Pointe Ouest", 495, -110, "post", "ns", 64, 1.35),
+
+    # --- Fase 8A/8B: Orilla Derecha Pont Neuf–Châtelet, Samaritaine, Rivoli y Place du Louvre (índice 125+) ---
+    PlaqueSpec("quai", "QUAI DE LA MÉGISSERIE", "1er ARR.", "Rive Droite", -820, -476, "post", "ns", 64, 1.25),
+    PlaqueSpec("quai", "QUAI DE LA MÉGISSERIE", "1er ARR.", "Vers Châtelet", -680, -476, "post", "ns", 64, 1.25),
+    PlaqueSpec("quai", "QUAI DU LOUVRE", "1er ARR.", "Face Samaritaine", -1042, -482, "post", "ns", 64, 1.25),
+    PlaqueSpec("quai", "QUAI DU LOUVRE", "1er ARR.", "Place du Louvre", -1265, -445, "post", "ns", 64, 1.25),
+    PlaqueSpec("street", "RUE DE RIVOLI", "1er ARR.", "Bourdonnais", -828, -764, "post", "ns", 64, 1.30),
+    PlaqueSpec("street", "RUE DE RIVOLI", "1er ARR.", "Pont-Neuf", -932, -766, "post", "ns", 64, 1.30),
+    PlaqueSpec("street", "RUE DE RIVOLI", "1er ARR.", "Arbre-Sec", -1130, -768, "post", "ns", 64, 1.30),
+    PlaqueSpec("street", "RUE DE RIVOLI", "1er ARR.", "Rue du Louvre", -1322, -782, "post", "ns", 64, 1.30),
+    PlaqueSpec("street", "RUE DES BOURDONNAIS", "1er ARR.", "Rive Droite", -876, -520, "post", "ew", 64, 1.25),
+    PlaqueSpec("street", "RUE DES BOURDONNAIS", "1er ARR.", "Courbe Historique", -846, -688, "post", "ew", 64, 1.25),
+    PlaqueSpec("street", "RUE DES BOURDONNAIS", "1er ARR.", "Vers Rivoli", -832, -742, "post", "ew", 64, 1.25),
+    PlaqueSpec("street", "RUE DU PONT-NEUF", "1er ARR.", "La Samaritaine", -956, -585, "post", "ew", 64, 1.25),
+    PlaqueSpec("street", "RUE DU PONT-NEUF", "1er ARR.", "", -938, -686, "post", "ew", 64, 1.25),
+    PlaqueSpec("street", "RUE DE LA MONNAIE", "1er ARR.", "La Samaritaine", -988, -575, "post", "ew", 64, 1.25),
+    PlaqueSpec("street", "RUE DE LA MONNAIE", "1er ARR.", "", -994, -700, "post", "ew", 64, 1.25),
+    PlaqueSpec("street", "RUE DE L'ARBRE SEC", "1er ARR.", "Place de l'École", -1104, -604, "post", "ew", 64, 1.25),
+    PlaqueSpec("street", "RUE DE L'ARBRE SEC", "1er ARR.", "Rivoli", -1134, -785, "post", "ew", 64, 1.25),
+    PlaqueSpec("street", "RUE ST-GERMAIN-L'AUXERROIS", "1er ARR.", "", -760, -560, "post", "ns", 64, 1.20),
+    PlaqueSpec("street", "RUE BERTIN-POIRÉE", "1er ARR.", "", -770, -610, "post", "ew", 64, 1.20),
+    PlaqueSpec("street", "RUE JEAN-LANTIER", "1er ARR.", "", -700, -669, "post", "ns", 64, 1.20),
+    PlaqueSpec("street", "RUE DES LAVANDIÈRES", "1er ARR.", "Ste-Opportune", -646, -650, "post", "ew", 64, 1.20),
+    PlaqueSpec("street", "RUE PERRAULT", "1er ARR.", "Mairie du 1er", -1196, -735, "post", "ns", 64, 1.20),
+    PlaqueSpec("street", "RUE DE L'AMIRAL-COLIGNY", "1er ARR.", "Face Louvre", -1290, -525, "post", "ew", 64, 1.25),
+    PlaqueSpec("street", "RUE DE L'AMIRAL-COLIGNY", "1er ARR.", "Place du Louvre", -1302, -645, "post", "ew", 64, 1.25),
+    PlaqueSpec("street", "RUE DU LOUVRE", "1er ARR.", "Croisement Rivoli", -1325, -830, "post", "ew", 64, 1.25),
+    PlaqueSpec("street", "RUE DU LOUVRE", "1er ARR.", "Nord", -1331, -885, "post", "ew", 64, 1.25),
+    PlaqueSpec("square", "LA SAMARITAINE", "1er ARR.", "Magasin 1 · Proue 1905", -975, -592, "post", "ns", 64, 1.35),
+    PlaqueSpec("square", "LA SAMARITAINE", "1er ARR.", "Magasin 2 · Henri Sauvage", -1040, -504, "post", "ns", 64, 1.35),
+    PlaqueSpec("square", "PLACE DU LOUVRE", "1er ARR.", "Esplanade Sud", -1260, -585, "post", "ew", 64, 1.35),
+    PlaqueSpec("square", "PLACE DU LOUVRE", "1er ARR.", "Esplanade Nord", -1260, -667, "post", "ew", 64, 1.35),
+    PlaqueSpec("square", "ÉGLISE ST-GERMAIN", "1er ARR.", "l'Auxerrois · Porche", -1230, -573, "post", "ew", 64, 1.35),
+    PlaqueSpec("square", "LE BEFFROI DU 1er ARR.", "1er ARR.", "Tour Campanile (1860)", -1238, -617, "post", "ew", 64, 1.35),
+    PlaqueSpec("square", "MAIRIE DU 1er ARR.", "1er ARR.", "Place du Louvre", -1232, -667, "post", "ew", 64, 1.35),
 ]
 
 
@@ -477,6 +512,14 @@ def validate_offline_and_map() -> dict[str, Any]:
         (466, 62, 510, 102, (112, 114, 120), "Mémorial Déportation"),
         (286, 108, 560, 212, (24, 62, 108), "Petit Bras Este"),
         (396, -240, 560, -40, (66, 60, 48), "Île Saint-Louis O."),
+        (-990, -750, -947, -598, (48, 86, 108), "Samaritaine M1"),
+        (-1115, -752, -1000, -507, (44, 78, 98), "Samaritaine M2"),
+        (-1295, -712, -1222, -546, (54, 58, 42), "Place du Louvre"),
+        (-1226, -622, -1105, -546, (94, 78, 54), "St-Germain-l'Auxerrois"),
+        (-1234, -626, -1219, -608, (112, 96, 64), "Le Beffroi"),
+        (-1232, -709, -1118, -633, (82, 74, 54), "Mairie du 1er"),
+        (-1358, -778, -641, -748, (54, 48, 36), "Rue de Rivoli O."),
+        (-1358, -445, -1260, -395, (24, 62, 108), "Seine Louvre"),
     ]:
         px0, pz0 = to_px(x0, z0)
         px1, pz1 = to_px(x1, z1)

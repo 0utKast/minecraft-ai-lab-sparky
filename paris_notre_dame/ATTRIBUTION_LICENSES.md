@@ -34,3 +34,9 @@ Cumpliendo la **Open Modding Policy** del proyecto, todos los conjuntos de datos
 - **OpenStreetMap API v0.6 (`ODbL 1.0`):** Punta Oeste `6846` elementos (`673` ways) + Punta Este `8317` elementos (`874` ways).
 - **IGN France BD TOPO® v3 (`Licence Ouverte Etalab 2.0`):** `151` polígonos en Punta Oeste + `277` en Punta Este con cotas reales.
 - **Ville de Paris Open Data (`ODbL 1.0`):** `705` árboles (`les-arbres`) y `1027` farolas (`eclairage-public`) en las dos puntas de la isla.
+
+## Extensión Orilla Derecha Pont Neuf–Châtelet & Place du Louvre (Fases 8A/8B)
+- **OpenStreetMap API v0.6 (`ODbL 1.0`):** `31480` elementos únicos (`3616` ways, `114` calles con nombre) cubriendo Quai du Louvre, Quai de la Mégisserie, Rue de Rivoli, Rue des Bourdonnais, La Samaritaine y Place du Louvre.
+- **IGN France BD TOPO® v3 (`Licence Ouverte Etalab 2.0`):** `691` polígonos edificados con cotas métricas reales.
+- **Ville de Paris Open Data (`ODbL 1.0`):** `1335` árboles (`les-arbres`) y `2511` farolas (`eclairage-public`) en un radio de `480 m`.
+
