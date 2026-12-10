@@ -771,26 +771,26 @@ def inject_live(builder: Q1FinaleBuilder, batch_size: int = 12288) -> None:
             total_sent += len(payload)
             print(f"  [Live] {wname:34s}: {len(payload):,} bloques OK", flush=True)
 
+        def _safe_cmd(command: str) -> None:
+            try:
+                mc_bridge.request_json("/mcp/command", {"command": command})
+            except mc_bridge.BridgeConnectionError:
+                pass
+
         # Limpiar carteles previos del mismo punto antes de invocar los nuevos
         if wname == "Wave0_VertGalant_B4_Fixes":
-            mc_bridge.request_json(
-                "/mcp/command",
-                {"command": "execute positioned -1078 58 -217 if entity @e[tag=paris_vert_galant_hero,distance=..3] run kill @e[tag=paris_vert_galant_hero,distance=..3]"},
-            )
+            _safe_cmd("execute positioned -1078 58 -217 if entity @e[tag=paris_vert_galant_hero,distance=..3] run kill @e[tag=paris_vert_galant_hero,distance=..3]")
         else:
             pid = {
                 "Wave1_Place_de_l_Ecole": "place_ecole",
                 "Wave2_Chapelle_Saint_Eloi": "chapelle_saint_eloi",
                 "Wave3_Quai_des_Orfevres": "quai_orfevres",
             }[wname]
-            mc_bridge.request_json("/mcp/command", {"command": f"kill @e[tag=paris_{pid}_hero]"})
+            _safe_cmd(f"kill @e[tag=paris_{pid}_hero]")
             for d in builder.display_entities:
                 if d["wave"] == wname and d["kind"] == "pelle":
                     rx, ry, rz = d["replaces_pos"]
-                    mc_bridge.request_json(
-                        "/mcp/command",
-                        {"command": f"execute positioned {rx} {ry} {rz} if entity @e[tag=paris_history_plaque,distance=..5] run kill @e[tag=paris_history_plaque,distance=..5]"},
-                    )
+                    _safe_cmd(f"execute positioned {rx} {ry} {rz} if entity @e[tag=paris_history_plaque,distance=..5] run kill @e[tag=paris_history_plaque,distance=..5]")
 
         for d in builder.display_entities:
             if d["wave"] != wname:
