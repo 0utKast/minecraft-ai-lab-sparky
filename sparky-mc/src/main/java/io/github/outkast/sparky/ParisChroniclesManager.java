@@ -1151,6 +1151,21 @@ public final class ParisChroniclesManager {
 				if (rt.entity == null || !rt.entity.isAlive()) {
 					continue;
 				}
+				double minPlayerDistSq = Double.MAX_VALUE;
+				for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+					if (player.level() != level) {
+						continue;
+					}
+					double dSq = rt.entity.distanceToSqr(player);
+					if (dSq < minPlayerDistSq) {
+						minPlayerDistSq = dSq;
+					}
+				}
+				if (minPlayerDistSq < 5.5 * 5.5) {
+					rt.entity.setCustomNameVisible(false);
+				} else if (minPlayerDistSq >= 6.0 * 6.0) {
+					rt.entity.setCustomNameVisible(true);
+				}
 				if (rt.lookingAtPlayer != null && serverTick < rt.lookUntilTick) {
 					Entity target = level.getEntity(rt.lookingAtPlayer);
 					if (target != null && target.isAlive()) {
@@ -1493,9 +1508,8 @@ public final class ParisChroniclesManager {
 		v.setPermanentlyInvulnerable(true);
 		v.setSilent(true);
 		v.setPersistenceRequired();
-		v.setCustomName(Component.literal(def.displayName() + " ")
-			.withStyle(def.color(), ChatFormatting.BOLD)
-			.append(Component.literal("[" + def.roleTitle() + "]").withStyle(ChatFormatting.GRAY)));
+		v.setCustomName(Component.literal(def.displayName())
+			.withStyle(def.color(), ChatFormatting.BOLD));
 		v.setCustomNameVisible(true);
 		v.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(def.heldItem()));
 		v.addTag(PARIS_NPC_TAG);
