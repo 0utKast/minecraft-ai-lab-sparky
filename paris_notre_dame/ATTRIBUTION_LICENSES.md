@@ -45,4 +45,9 @@ Cumpliendo la **Open Modding Policy** del proyecto, todos los conjuntos de datos
 - **IGN France BD TOPO® v3 (`Licence Ouverte Etalab 2.0`):** `392` polígonos en Louvre + `386` en Tuileries + `91` en Place de la Concorde.
 - **Ville de Paris Open Data (`ODbL 1.0`):** `2239` árboles (`les-arbres`) y `5077` farolas (`eclairage-public`) en los tres sectores del eje histórico.
 
+## La Rive Gauche & 5 Grandes Puentes: Palais Bourbon, Musée d'Orsay & Institut de France (Fases 10A/10B/10C)
+- **OpenStreetMap API v0.6 (`ODbL 1.0`):** Palais Bourbon/Concorde `12048` elementos (`1143` ways) + Passerelle Senghor/Musée d'Orsay `11209` elementos (`1117` ways) + Institut de France/Pont des Arts `17851` elementos (`1852` ways).
+- **IGN France BD TOPO® v3 (`Licence Ouverte Etalab 2.0`):** `239` polígonos en Palais Bourbon + `379` en Musée d'Orsay + `443` en Institut de France / Quai Conti.
+- **Ville de Paris Open Data (`ODbL 1.0`):** `2032` árboles (`les-arbres`: `1118` + `406` + `508`) y `4041` farolas (`eclairage-public`: `1031` + `1145` + `1865`) en la Rive Gauche.
+
 

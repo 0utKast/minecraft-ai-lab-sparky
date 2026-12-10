@@ -42,9 +42,9 @@ if hasattr(sys.stdout, "reconfigure"):
 
 MAP_PATH = PARIS_DIR / "paris_plaques_map.png"
 
-# Dominio continuo completo construido (Fases 1–9: Île de la Cité completa + Rivoli + Louvre + Tuileries + Concorde)
+# Dominio continuo completo construido (Fases 1–10: Île de la Cité, Axe Historique Louvre–Concorde y Rive Gauche)
 WORLD_XMIN, WORLD_XMAX = -3850, 565
-WORLD_ZMIN, WORLD_ZMAX = -985, 240
+WORLD_ZMIN, WORLD_ZMAX = -985, 290
 
 # ARGB firmado 32 bits para #FF0E2D6E (azul esmalte Paris) = 0xFF0E2D6E - 2^32
 PARIS_NAVY_BG = -15848082
@@ -341,6 +341,46 @@ PLAQUES: list[PlaqueSpec] = [
     PlaqueSpec("street", "AV. DES CHAMPS-ÉLYSÉES", "8e ARR.", "Chevaux de Marly", -3775, -575, "post", "ew", 64, 1.35),
     PlaqueSpec("quai", "COURS LA REINE", "8e ARR.", "Place de la Concorde", -3720, -312, "post", "ns", 64, 1.25),
     PlaqueSpec("bridge", "PONT DE LA CONCORDE", "8e / 7e ARR.", "Vers Palais Bourbon", -3608, -252, "post", "ew", 64, 1.35),
+
+    # --- Fase 10A: Pont de la Concorde Sur, Palais Bourbon, Hôtel de Lassay & Quai d'Orsay ---
+    PlaqueSpec("bridge", "PONT DE LA CONCORDE", "7e ARR.", "Entrée Rive Gauche", -3622, -55, "post", "ew", 64, 1.35),
+    PlaqueSpec("square", "PALAIS BOURBON", "7e ARR.", "Escalinata Norte · 12 Colonnes", -3616, 10, "post", "ew", 64, 1.40),
+    PlaqueSpec("square", "ASSEMBLÉE NATIONALE", "7e ARR.", "Hémicycle · Salle des Séances", -3616, 48, "post", "ew", 64, 1.35),
+    PlaqueSpec("square", "PL. DU PALAIS BOURBON", "7e ARR.", "Cour d'Honneur Sud", -3555, 265, "post", "ew", 64, 1.30),
+    PlaqueSpec("square", "HÔTEL DE LASSAY", "7e ARR.", "Présidence Assemblée", -3725, 58, "post", "ew", 64, 1.30),
+    PlaqueSpec("quai", "QUAI D'ORSAY", "7e ARR.", "Vers Pont Concorde", -3760, -45, "post", "ns", 64, 1.25),
+    PlaqueSpec("quai", "QUAI D'ORSAY", "7e ARR.", "Berges de la Seine", -3825, 0, "post", "ns", 64, 1.25),
+    PlaqueSpec("street", "BD SAINT-GERMAIN", "7e ARR.", "Assemblée Nationale", -3440, 20, "post", "ns", 64, 1.30),
+    PlaqueSpec("street", "RUE DE L'UNIVERSITÉ", "7e ARR.", "Faubourg Saint-Germain", -3420, 212, "post", "ns", 64, 1.25),
+    PlaqueSpec("quai", "QUAI ANATOLE FRANCE", "7e ARR.", "Port de Solférino", -3300, -48, "post", "ns", 64, 1.25),
+    PlaqueSpec("quai", "QUAI ANATOLE FRANCE", "7e ARR.", "Vers Passerelle Senghor", -3100, -48, "post", "ns", 64, 1.25),
+
+    # --- Fase 10B: Passerelle Senghor, Légion d'Honneur, Musée d'Orsay & Pont Royal ---
+    PlaqueSpec("bridge", "PASSERELLE SENGHOR", "7e ARR.", "Entrée Rive Gauche", -2992, -54, "post", "ew", 64, 1.30),
+    PlaqueSpec("bridge", "PASSERELLE SENGHOR", "1er / 7e ARR.", "Arcs Acier & Bois", -2992, -150, "post", "ew", 67, 1.25),
+    PlaqueSpec("square", "PALAIS LÉGION D'HONNEUR", "7e ARR.", "Hôtel de Salm · 1787", -2930, -38, "post", "ew", 64, 1.35),
+    PlaqueSpec("street", "RUE DE SOLFÉRINO", "7e ARR.", "Légion d'Honneur", -2996, 15, "post", "ns", 64, 1.25),
+    PlaqueSpec("street", "RUE LÉGION D'HONNEUR", "7e ARR.", "Parvis d'Orsay", -2870, 10, "post", "ns", 64, 1.25),
+    PlaqueSpec("square", "PARVIS MUSÉE D'ORSAY", "7e ARR.", "Les Six Continents", -2682, -50, "post", "ew", 64, 1.35),
+    PlaqueSpec("square", "MUSÉE D'ORSAY", "7e ARR.", "Grande Nef · Gare 1900", -2682, -28, "post", "ew", 64, 1.40),
+    PlaqueSpec("quai", "QUAI GISCARD D'ESTAING", "7e ARR.", "Façade Musée d'Orsay", -2555, -48, "post", "ns", 64, 1.25),
+    PlaqueSpec("bridge", "PONT ROYAL", "7e ARR.", "Entrée Rive Gauche", -2346, -55, "post", "ew", 64, 1.30),
+    PlaqueSpec("street", "RUE DE LILLE", "7e ARR.", "Musée d'Orsay Sud", -2680, 95, "post", "ns", 64, 1.25),
+    PlaqueSpec("street", "RUE DU BAC", "7e ARR.", "Quai Voltaire", -2420, 45, "post", "ns", 64, 1.25),
+
+    # --- Fase 10C: Quai Voltaire, Pont Carrousel, Beaux-Arts, Pont des Arts, Institut de France ---
+    PlaqueSpec("quai", "QUAI VOLTAIRE", "7e ARR.", "Bouquinistes", -2180, -44, "post", "ns", 64, 1.25),
+    PlaqueSpec("quai", "QUAI VOLTAIRE", "7e ARR.", "Pont du Carrousel", -2030, -40, "post", "ns", 64, 1.25),
+    PlaqueSpec("bridge", "PONT DU CARROUSEL", "7e ARR.", "Entrée Rive Gauche", -1990, -56, "post", "ew", 64, 1.30),
+    PlaqueSpec("quai", "QUAI MALAQUAIS", "6e ARR.", "Beaux-Arts de Paris", -1740, -64, "post", "ns", 64, 1.25),
+    PlaqueSpec("square", "ÉCOLE DES BEAUX-ARTS", "6e ARR.", "Cour d'Honneur · Gaillon", -1738, -32, "post", "ew", 64, 1.35),
+    PlaqueSpec("street", "RUE BONAPARTE", "6e ARR.", "Saint-Germain-des-Prés", -1625, 40, "post", "ew", 64, 1.25),
+    PlaqueSpec("bridge", "PONT DES ARTS", "1er / 6e ARR.", "7 Arcs Fer & Bois", -1464, -175, "post", "ew", 65, 1.30),
+    PlaqueSpec("bridge", "PONT DES ARTS", "6e ARR.", "Place de l'Institut", -1456, -110, "post", "ew", 64, 1.30),
+    PlaqueSpec("square", "PLACE DE L'INSTITUT", "6e ARR.", "Quatre-Nations", -1450, -82, "post", "ew", 64, 1.35),
+    PlaqueSpec("square", "INSTITUT DE FRANCE", "6e ARR.", "La Coupole · Académie", -1450, -64, "post", "ew", 64, 1.40),
+    PlaqueSpec("street", "RUE DE SEINE", "6e ARR.", "Institut de France", -1510, -25, "post", "ew", 64, 1.25),
+    PlaqueSpec("quai", "QUAI DE CONTI", "6e ARR.", "Vers Pont Neuf (7B)", -1320, -108, "post", "ns", 64, 1.25),
 ]
 
 
@@ -576,6 +616,13 @@ def validate_offline_and_map() -> dict[str, Any]:
         (-3580, -932, -3438, -831, (82, 74, 54), "Hôtel de la Marine"),
         (-3755, -973, -3613, -835, (82, 74, 54), "Hôtel de Crillon"),
         (-3845, -295, -1358, -230, (24, 62, 108), "Seine Axe Historique"),
+        (-3845, -229, -1261, -64, (24, 62, 108), "Seine Rive Gauche"),
+        (-3676, 27, -3554, 248, (88, 82, 62), "Palais Bourbon"),
+        (-3802, 67, -3660, 134, (78, 72, 54), "Hôtel de Lassay"),
+        (-2983, -34, -2876, 88, (82, 74, 54), "Légion d'Honneur"),
+        (-2824, -34, -2541, 80, (94, 82, 60), "Musée d'Orsay"),
+        (-1829, -27, -1645, 161, (76, 68, 52), "École Beaux-Arts"),
+        (-1554, -98, -1280, 120, (96, 84, 58), "Institut de France"),
     ]:
         px0, pz0 = to_px(x0, z0)
         px1, pz1 = to_px(x1, z1)
