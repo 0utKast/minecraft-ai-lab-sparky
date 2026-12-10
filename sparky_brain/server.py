@@ -29,6 +29,7 @@ from sparky_brain.paris_chronicles_brain import (
     reload_chronicles as reload_paris_chronicles,
     reset_player_state as reset_paris_player_state,
 )
+from sparky_brain.voice_stt import VoiceListener
 
 QWEN4_URL = os.environ.get("SPARKY_QWEN4_URL", "http://127.0.0.1:8080/v1/chat/completions")
 QWEN4_HEALTH_URL = os.environ.get("SPARKY_QWEN4_HEALTH_URL", "http://127.0.0.1:8080/health")
@@ -426,6 +427,20 @@ class VoiceSpeaker:
                     break
         self._queue.put((gen, cleaned, v_name, v_speed))
         return True
+
+    def stop(self) -> None:
+        with self._lock:
+            self._generation += 1
+            self._speaking = False
+            self._sentence_idx = 0
+            self._sentence_total = 0
+            self._current_sentence = ""
+            while not self._queue.empty():
+                try:
+                    self._queue.get_nowait()
+                    self._queue.task_done()
+                except queue.Empty:
+                    break
 
     def synthesize_array(self, text: str, voice: str | None = None, speed: float | None = None) -> tuple[np.ndarray, int]:
         if not self._ready and not self.initialize():
@@ -1008,19 +1023,21 @@ def _is_qwen4_ready() -> bool:
         return False
 
 
+_llm_client = httpx.Client(timeout=httpx.Timeout(connect=1.5, read=25.0, write=10.0, pool=5.0))
+
+
 def _query_qwen4(messages: list[dict[str, str]]) -> dict[str, Any] | None:
     try:
-        resp = httpx.post(
+        resp = _llm_client.post(
             QWEN4_URL,
             json={
                 "model": QWEN4_MODEL,
                 "messages": messages,
                 "response_format": {"type": "json_object"},
                 "temperature": 0.25,
-                "max_tokens": 480,
+                "max_tokens": 260,
                 "chat_template_kwargs": {"enable_thinking": False},
             },
-            timeout=httpx.Timeout(connect=1.5, read=25.0, write=10.0, pool=5.0),
         )
         resp.raise_for_status()
         content = resp.json()["choices"][0]["message"]["content"]
@@ -1160,10 +1177,14 @@ def _warmup_ollama() -> None:
         print(f"[sparky-brain] Warmup Ollama omitido ({exc})")
 
 
+stt = VoiceListener(model_size="small")
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     if not TTS_DISABLED:
         speaker.initialize()
+    stt.initialize_async()
     threading.Thread(target=_warmup_ollama, name="sparky-warmup", daemon=True).start()
     yield
 
@@ -1182,12 +1203,24 @@ def health() -> dict[str, Any]:
         "ollama_model": OLLAMA_MODEL,
         "kokoro_ready": speaker.is_ready,
         "tts_disabled": TTS_DISABLED,
+        "stt_ready": stt.is_ready,
+        "stt_mic": stt.mic_name,
     }
 
 
 @app.get("/tts/status")
 def tts_status() -> dict[str, Any]:
     return speaker.status()
+
+
+@app.post("/stt/toggle")
+def stt_toggle() -> dict[str, Any]:
+    return stt.toggle(on_start_cb=speaker.stop)
+
+
+@app.get("/stt/status")
+def stt_status() -> dict[str, Any]:
+    return stt.status()
 
 
 @app.post("/chat", response_model=ChatResponse)

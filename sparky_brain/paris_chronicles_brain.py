@@ -359,7 +359,10 @@ def handle_paris_npc_chat(
             "memory_turns": turns,
         }
 
-    dossier_lines = "\n".join(str(x) for x in (npc.get("knowledge_dossier") or []))
+    raw_dossier = [str(x) for x in (npc.get("knowledge_dossier") or []) if str(x).strip()]
+    if is_free_guide and any(x.startswith("RESUMEN WIKIPEDIA (ES") for x in raw_dossier):
+        raw_dossier = [x for x in raw_dossier if not x.startswith("FUENTE WIKIPEDIA (FR")]
+    dossier_lines = "\n".join(raw_dossier)
     unlockable_list = [
         {
             "id": c.get("id"),

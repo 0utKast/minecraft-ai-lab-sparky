@@ -1,5 +1,7 @@
 package io.github.outkast.sparky;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
@@ -10,18 +12,40 @@ import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.time.Duration;
+import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Client entrypoint registering the 1-Click S.P.A.R.K.Y. Command Panel (key K, LT with Communicator, or /panel)
+ * Client entrypoint registering the 1-Click S.P.A.R.K.Y. Command Panel (key K, LT with Communicator, or /panel),
+ * push-to-talk Spanish voice capture (key V or /voz), clean cinema subtitles HUD,
  * and the live viewport screenshot handler for the MCP bridge.
  */
 public final class SparkyClientMod implements ClientModInitializer {
+	private static final URI STT_TOGGLE_URI = URI.create("http://127.0.0.1:8765/stt/toggle");
+	private static final URI STT_STATUS_URI = URI.create("http://127.0.0.1:8765/stt/status");
+	private static final HttpClient STT_HTTP = HttpClient.newBuilder()
+		.connectTimeout(Duration.ofMillis(1200))
+		.build();
+
 	private static KeyMapping panelKeyMapping;
+	private static KeyMapping voiceKeyMapping;
+
+	private static final AtomicBoolean POLL_IN_FLIGHT = new AtomicBoolean(false);
+	private static volatile boolean voiceSessionActive = false;
+	private static volatile int lastConsumedVoiceId = 0;
+	private static int tickCounter = 0;
 
 	@Override
 	public void onInitializeClient() {
@@ -53,12 +77,24 @@ public final class SparkyClientMod implements ClientModInitializer {
 		panelKeyMapping = KeyMappingHelper.registerKeyMapping(
 			new KeyMapping("key.sparky.panel", InputConstants.KEY_K, KeyMapping.Category.MISC)
 		);
+		voiceKeyMapping = KeyMappingHelper.registerKeyMapping(
+			new KeyMapping("key.sparky.voice", InputConstants.KEY_V, KeyMapping.Category.MISC)
+		);
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
+			tickCounter++;
 			while (panelKeyMapping.consumeClick()) {
 				if (client.player != null) {
 					client.setScreenAndShow(new SparkyCommandScreen());
 				}
+			}
+			while (voiceKeyMapping.consumeClick()) {
+				if (client.player != null) {
+					toggleVoiceCapture(client);
+				}
+			}
+			if (voiceSessionActive && (tickCounter % 6 == 0) && client.player != null) {
+				pollVoiceStatus(client);
 			}
 		});
 
@@ -76,12 +112,114 @@ public final class SparkyClientMod implements ClientModInitializer {
 			return InteractionResult.SUCCESS;
 		});
 
-		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
+		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
 			dispatcher.register(ClientCommands.literal("panel").executes(ctx -> {
 				Minecraft mc = Minecraft.getInstance();
 				mc.execute(() -> mc.setScreenAndShow(new SparkyCommandScreen()));
 				return 1;
-			}))
-		);
+			}));
+			dispatcher.register(ClientCommands.literal("voz").executes(ctx -> {
+				Minecraft mc = Minecraft.getInstance();
+				mc.execute(() -> toggleVoiceCapture(mc));
+				return 1;
+			}));
+		});
+	}
+
+	private static void toggleVoiceCapture(Minecraft mc) {
+		if (!voiceSessionActive) {
+			SparkySubtitleState.clearDialogue();
+			SparkySubtitleState.showNotice("🎙 Abriendo micrófono...", 0xFFFF4D4D, 5000L);
+			voiceSessionActive = true;
+		}
+		HttpRequest req = HttpRequest.newBuilder(STT_TOGGLE_URI)
+			.timeout(Duration.ofSeconds(3))
+			.POST(HttpRequest.BodyPublishers.noBody())
+			.build();
+		STT_HTTP.sendAsync(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8))
+			.thenAccept(resp -> {
+				if (resp.statusCode() >= 200 && resp.statusCode() < 300) {
+					handleSttJson(resp.body(), mc);
+				} else {
+					voiceSessionActive = false;
+					SparkySubtitleState.showNotice("🎙 Reinicia Sparky MC Brain para activar el micrófono.", 0xFFFF4D4D, 3500L);
+				}
+			})
+			.exceptionally(ex -> {
+				voiceSessionActive = false;
+				SparkySubtitleState.showNotice("🎙 No hay conexión con el micrófono (Sparky MC Brain).", 0xFFFF4D4D, 3500L);
+				return null;
+			});
+	}
+
+	private static void pollVoiceStatus(Minecraft mc) {
+		if (!POLL_IN_FLIGHT.compareAndSet(false, true)) {
+			return;
+		}
+		HttpRequest req = HttpRequest.newBuilder(STT_STATUS_URI)
+			.timeout(Duration.ofSeconds(2))
+			.GET()
+			.build();
+		STT_HTTP.sendAsync(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8))
+			.thenAccept(resp -> {
+				if (resp.statusCode() >= 200 && resp.statusCode() < 300) {
+					handleSttJson(resp.body(), mc);
+				}
+			})
+			.whenComplete((ok, err) -> POLL_IN_FLIGHT.set(false));
+	}
+
+	private static void handleSttJson(String body, Minecraft mc) {
+		try {
+			JsonObject obj = JsonParser.parseString(body).getAsJsonObject();
+			String state = obj.has("state") && !obj.get("state").isJsonNull() ? obj.get("state").getAsString().trim() : "idle";
+			int id = obj.has("id") && !obj.get("id").isJsonNull() ? obj.get("id").getAsInt() : 0;
+			String text = obj.has("text") && !obj.get("text").isJsonNull() ? obj.get("text").getAsString().trim() : "";
+			String err = obj.has("error") && !obj.get("error").isJsonNull() ? obj.get("error").getAsString().trim() : "";
+
+			switch (state) {
+				case "listening" -> {
+					SparkySubtitleState.clearDialogue();
+					SparkySubtitleState.showNotice("🎙 Escuchando... habla en español (pulsa V o haz pausa)", 0xFFFF4D4D, 20000L);
+				}
+				case "transcribing" -> {
+					SparkySubtitleState.clearDialogue();
+					SparkySubtitleState.showNotice("🎙 Transcribiendo tu pregunta...", 0xFFFFC857, 10000L);
+				}
+				case "ready" -> {
+					if (id > lastConsumedVoiceId) {
+						voiceSessionActive = false;
+						lastConsumedVoiceId = id;
+						if (!text.isBlank()) {
+							SparkySubtitleState.showNotice("🎙 «" + text + "»", 0xFF5CE6A0, 2600L);
+							mc.execute(() -> {
+								ClientPacketListener conn = mc.getConnection();
+								if (conn != null) {
+									String lo = text.toLowerCase(Locale.ROOT);
+									if (lo.contains("sparky") || lo.contains("sparsky") || lo.contains("chispa") || lo.contains("dron")) {
+										conn.sendChat(text);
+									} else {
+										conn.sendCommand("paris hablar " + text);
+									}
+								}
+							});
+						} else {
+							SparkySubtitleState.showNotice("🎙 No te he oído bien; pulsa V para intentarlo de nuevo.", 0xFFFFC857, 2500L);
+						}
+					}
+				}
+				case "error" -> {
+					voiceSessionActive = false;
+					SparkySubtitleState.showNotice(
+						"🎙 Error de micrófono: " + (err.isBlank() ? "revisa Sparky MC Brain" : err),
+						0xFFFF4D4D,
+						3500L
+					);
+				}
+				default -> voiceSessionActive = false;
+			}
+		} catch (Exception ignored) {
+			voiceSessionActive = false;
+		}
 	}
 }

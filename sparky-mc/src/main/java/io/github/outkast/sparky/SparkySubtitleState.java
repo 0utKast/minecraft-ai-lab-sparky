@@ -12,7 +12,8 @@ public final class SparkySubtitleState {
 		int accentArgb,
 		String displayText,
 		boolean noticeActive,
-		String noticeText
+		String noticeText,
+		int noticeAccentArgb
 	) {
 	}
 
@@ -31,6 +32,7 @@ public final class SparkySubtitleState {
 
 	private static boolean noticeActive = false;
 	private static String noticeText = "";
+	private static int noticeAccentArgb = 0xFF5CE6A0;
 	private static long noticeUntilMs = 0L;
 
 	private SparkySubtitleState() {
@@ -92,6 +94,10 @@ public final class SparkySubtitleState {
 	}
 
 	public static void showNotice(String text, long durationMs) {
+		showNotice(text, 0xFF5CE6A0, durationMs);
+	}
+
+	public static void showNotice(String text, int accentArgb, long durationMs) {
 		long now = System.currentTimeMillis();
 		String clean = text == null ? "" : text.trim();
 		synchronized (LOCK) {
@@ -102,6 +108,7 @@ public final class SparkySubtitleState {
 			}
 			noticeActive = true;
 			noticeText = clean;
+			noticeAccentArgb = accentArgb;
 			noticeUntilMs = now + Math.max(1200L, durationMs);
 		}
 	}
@@ -134,7 +141,8 @@ public final class SparkySubtitleState {
 				accentColorArgb,
 				shown,
 				!dialogueActive && noticeActive,
-				noticeText
+				noticeText,
+				noticeAccentArgb
 			);
 		}
 	}

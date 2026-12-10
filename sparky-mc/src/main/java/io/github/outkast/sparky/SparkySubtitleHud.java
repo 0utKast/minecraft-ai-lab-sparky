@@ -52,7 +52,7 @@ public final class SparkySubtitleHud {
 		if (snap.dialogueActive()) {
 			renderDialogueBox(gui, font, screenW, screenH, snap);
 		} else if (snap.noticeActive()) {
-			renderNoticePill(gui, font, screenW, screenH, snap.noticeText());
+			renderNoticePill(gui, font, screenW, screenH, snap.noticeText(), snap.noticeAccentArgb());
 		}
 	}
 
@@ -104,7 +104,8 @@ public final class SparkySubtitleHud {
 		Font font,
 		int screenW,
 		int screenH,
-		String notice
+		String notice,
+		int accentArgb
 	) {
 		int maxBoxW = Math.max(180, Math.min(360, (int) (screenW * 0.58f)));
 		int maxTextW = Math.max(100, Math.round((maxBoxW - 16) / NOTICE_SCALE));
@@ -122,7 +123,7 @@ public final class SparkySubtitleHud {
 		int boxY = Math.max(8, screenH - 40 - boxH);
 
 		gui.fill(boxX, boxY, boxX + boxW, boxY + boxH, 0xB80E141C);
-		gui.fill(boxX, boxY, boxX + 2, boxY + boxH, 0xFF5CE6A0);
+		gui.fill(boxX, boxY, boxX + 2, boxY + boxH, accentArgb);
 
 		gui.pose().pushMatrix();
 		gui.pose().translate(boxX + 8.0f, boxY + 4.0f);
