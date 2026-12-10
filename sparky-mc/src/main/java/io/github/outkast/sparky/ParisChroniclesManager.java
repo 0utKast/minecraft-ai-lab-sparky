@@ -1491,6 +1491,7 @@ public final class ParisChroniclesManager {
 		v.setVillagerDataFinalized(true);
 		v.setVillagerXp(20);
 		v.setPermanentlyInvulnerable(true);
+		v.setSilent(true);
 		v.setPersistenceRequired();
 		v.setCustomName(Component.literal(def.displayName() + " ")
 			.withStyle(def.color(), ChatFormatting.BOLD)

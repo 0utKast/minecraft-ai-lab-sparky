@@ -18,8 +18,8 @@ import java.util.List;
  */
 public final class SparkySubtitleHud {
 	private static final Identifier HUD_LAYER_ID = Identifier.fromNamespaceAndPath("sparky", "paris_subtitles");
-	private static final float DIALOGUE_SCALE = 0.78f;
-	private static final float NOTICE_SCALE = 0.72f;
+	private static final float DIALOGUE_SCALE = 1.05f;
+	private static final float NOTICE_SCALE = 0.92f;
 
 	private SparkySubtitleHud() {
 	}
@@ -63,7 +63,7 @@ public final class SparkySubtitleHud {
 		int screenH,
 		SparkySubtitleState.Snapshot snap
 	) {
-		int maxBoxW = Math.max(160, Math.min(340, (int) (screenW * 0.62f)));
+		int maxBoxW = Math.max(200, Math.min(440, (int) (screenW * 0.68f)));
 		int maxTextW = Math.max(120, Math.round((maxBoxW - 18) / DIALOGUE_SCALE));
 
 		String header = snap.role().isBlank() ? snap.speaker() : snap.speaker() + " · " + snap.role();
@@ -106,7 +106,7 @@ public final class SparkySubtitleHud {
 		int screenH,
 		String notice
 	) {
-		int maxBoxW = Math.max(140, Math.min(300, (int) (screenW * 0.52f)));
+		int maxBoxW = Math.max(180, Math.min(360, (int) (screenW * 0.58f)));
 		int maxTextW = Math.max(100, Math.round((maxBoxW - 16) / NOTICE_SCALE));
 		List<FormattedCharSequence> lines = font.split(FormattedText.of(notice), maxTextW);
 		if (lines.isEmpty()) {
