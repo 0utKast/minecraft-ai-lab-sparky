@@ -65,6 +65,11 @@ public final class SparkyAdvisor {
 	public void onPlayerJoin(ServerPlayer player) {
 		SparkyPlayerState state = this.states.computeIfAbsent(player.getUUID(), id -> new SparkyPlayerState());
 		syncProgressFromInventory(player.getInventory(), state);
+		if (player.isCreative()) {
+			state.greeted = true;
+			state.joinDelayTicks = 0;
+			return;
+		}
 		if (!state.greeted) {
 			state.joinDelayTicks = 2;
 		}
@@ -76,6 +81,10 @@ public final class SparkyAdvisor {
 	 */
 	public void tickPlayer(ServerPlayer player) {
 		SparkyPlayerState state = this.states.computeIfAbsent(player.getUUID(), id -> new SparkyPlayerState());
+		if (player.isCreative()) {
+			state.greeted = true;
+			return;
+		}
 
 		if (!state.greeted) {
 			if (state.joinDelayTicks > 0) {

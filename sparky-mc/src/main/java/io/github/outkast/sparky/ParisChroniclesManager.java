@@ -72,7 +72,7 @@ public final class ParisChroniclesManager {
 
 	private static final int BUBBLE_COLOR_IDLE = 0xAA16120E;
 	private static final int BUBBLE_COLOR_SPEAK = 0xD8201812;
-	private static final float BUBBLE_SCALE = 0.52f;
+	private static final float BUBBLE_SCALE = 0.34f;
 
 	private record NpcDef(
 		String id,
@@ -132,12 +132,32 @@ public final class ParisChroniclesManager {
 		Villager entity;
 		Display.TextDisplay bubble;
 		String speechText = "";
+		List<String> speechSentences = List.of();
+		long speechStartTick = 0L;
 		long bubbleUntilTick = 0L;
+		UUID speakingToPlayer;
 		UUID lookingAtPlayer;
 		long lookUntilTick = 0L;
 
 		NpcRuntime(NpcDef def) {
 			this.def = def;
+		}
+
+		boolean isSpeakingAt(long tickNow) {
+			return !this.speechText.isEmpty() && tickNow < this.bubbleUntilTick;
+		}
+
+		String activeSentenceAt(long tickNow) {
+			if (!isSpeakingAt(tickNow)) {
+				return "";
+			}
+			if (this.speechSentences.isEmpty()) {
+				return this.speechText;
+			}
+			long total = Math.max(1L, this.bubbleUntilTick - this.speechStartTick);
+			long elapsed = Math.max(0L, tickNow - this.speechStartTick);
+			int idx = (int) Math.min(this.speechSentences.size() - 1, (elapsed * this.speechSentences.size()) / total);
+			return this.speechSentences.get(idx);
 		}
 	}
 
@@ -146,9 +166,46 @@ public final class ParisChroniclesManager {
 		String stageObjective = "";
 		final Set<String> unlockedClues = new LinkedHashSet<>();
 		final Map<String, String> clueSummaries = new LinkedHashMap<>();
+		final Set<String> spokenNpcsSession = new LinkedHashSet<>();
+		final Set<String> leftAreaNpcs = new LinkedHashSet<>();
+		boolean chatHintShown = false;
 		String focusedNpcId;
 		long focusedUntilTick = 0L;
 		boolean proximityTriggered = false;
+	}
+
+	private static final class PendingClueReveal {
+		final UUID playerUuid;
+		final String npcId;
+		final long triggerTick;
+		final String clueId;
+		final String clueTitle;
+		final String clueSummary;
+		final String clueItemName;
+		final String nextHint;
+		final String triggerEffect;
+		final double npcX;
+		final double npcY;
+		final double npcZ;
+
+		PendingClueReveal(
+			UUID playerUuid, String npcId, long triggerTick,
+			String clueId, String clueTitle, String clueSummary, String clueItemName,
+			String nextHint, String triggerEffect, double npcX, double npcY, double npcZ
+		) {
+			this.playerUuid = playerUuid;
+			this.npcId = npcId;
+			this.triggerTick = triggerTick;
+			this.clueId = clueId;
+			this.clueTitle = clueTitle;
+			this.clueSummary = clueSummary;
+			this.clueItemName = clueItemName;
+			this.nextHint = nextHint;
+			this.triggerEffect = triggerEffect;
+			this.npcX = npcX;
+			this.npcY = npcY;
+			this.npcZ = npcZ;
+		}
 	}
 
 	private static final class BellSequence {
@@ -167,6 +224,7 @@ public final class ParisChroniclesManager {
 	private final Map<String, NpcRuntime> npcs = new LinkedHashMap<>();
 	private final Map<UUID, PlayerSession> sessions = new ConcurrentHashMap<>();
 	private final List<BellSequence> bellSequences = new ArrayList<>();
+	private final List<PendingClueReveal> pendingReveals = new ArrayList<>();
 	private ChronicleDef chronicle;
 	private boolean active = false;
 	private long tickNow = 0L;
@@ -540,6 +598,7 @@ public final class ParisChroniclesManager {
 		discardParisEntities(level);
 		this.npcs.clear();
 		this.bellSequences.clear();
+		this.pendingReveals.clear();
 		this.sessions.remove(player.getUUID());
 		if (this.chronicle != null) {
 			this.brainClient.sendParisResetAsync(player.getName().getString(), this.chronicle.id());
@@ -551,6 +610,7 @@ public final class ParisChroniclesManager {
 	public synchronized void stopQuest(ServerLevel level, ServerPlayer requester) {
 		this.active = false;
 		this.bellSequences.clear();
+		this.pendingReveals.clear();
 		discardParisEntities(level);
 		this.npcs.clear();
 		if (requester != null) {
@@ -652,12 +712,43 @@ public final class ParisChroniclesManager {
 			this.bellSequences.removeAll(doneBells);
 		}
 
-		// Brújula dinámica orientada a la cámara cada 5 ticks + estela de partículas cada 15 ticks
+		// Entregar pistas pendientes exactamente al terminar la locución del testigo
+		if (!this.pendingReveals.isEmpty()) {
+			List<PendingClueReveal> fired = new ArrayList<>();
+			for (PendingClueReveal rev : this.pendingReveals) {
+				if (serverTick >= rev.triggerTick) {
+					fired.add(rev);
+					ServerPlayer lp = server.getPlayerList().getPlayer(rev.playerUuid);
+					if (lp != null) {
+						applyClueReveal(lp, rev);
+					}
+				}
+			}
+			this.pendingReveals.removeAll(fired);
+		}
+
+		// Subtítulos sincronizados o brújula dinámica cada 5 ticks + seguimiento de alejamiento cada 20 ticks
 		if (serverTick % 5L == 0L) {
 			boolean emitTrail = (serverTick % 15L == 0L);
+			boolean checkAway = (serverTick % 20L == 0L);
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				PlayerSession session = getOrCreateSession(player.getUUID());
-				if (session.proximityTriggered) {
+				if (checkAway) {
+					for (String spokenId : session.spokenNpcsSession) {
+						NpcRuntime srt = this.npcs.get(spokenId);
+						if (srt != null) {
+							double dSq = (player.getX() - srt.def.x()) * (player.getX() - srt.def.x())
+								+ (player.getZ() - srt.def.z()) * (player.getZ() - srt.def.z());
+							if (dSq > 45.0 * 45.0) {
+								session.leftAreaNpcs.add(spokenId);
+							}
+						}
+					}
+				}
+				NpcRuntime speakingNpc = findActiveSpeakerFor(player.getUUID(), serverTick);
+				if (speakingNpc != null) {
+					sendSpeakingActionBar(player, speakingNpc, serverTick);
+				} else if (session.proximityTriggered) {
 					sendActionBarCompass(player, session);
 					if (emitTrail) {
 						StageTarget t = targetForStage(session.stage);
@@ -667,7 +758,7 @@ public final class ParisChroniclesManager {
 					}
 				}
 			}
-			if (serverTick % 20L == 0L) {
+			if (checkAway) {
 				spawnOrRebindNpcs(level, false);
 			}
 			for (NpcRuntime rt : this.npcs.values()) {
@@ -701,7 +792,22 @@ public final class ParisChroniclesManager {
 		rt.entity.getLookControl().setLookAt(player, 30.0f, 30.0f);
 		rt.entity.getNavigation().stop();
 
-		dispatchHistoricalDialogue(player, rt, "__GREET__");
+		String npcId = rt.def.id();
+		if (session.spokenNpcsSession.contains(npcId)) {
+			if (session.leftAreaNpcs.remove(npcId)) {
+				dispatchHistoricalDialogue(player, rt, "__RETURN__");
+			} else {
+				player.sendSystemMessage(
+					Component.literal("💬 " + rt.def.displayName() + " te escucha: escribe tu pregunta en el chat.")
+						.withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
+					true
+				);
+			}
+		} else {
+			session.spokenNpcsSession.add(npcId);
+			session.leftAreaNpcs.remove(npcId);
+			dispatchHistoricalDialogue(player, rt, "__GREET__");
+		}
 		return true;
 	}
 
@@ -762,12 +868,6 @@ public final class ParisChroniclesManager {
 	}
 
 	private void dispatchHistoricalDialogue(ServerPlayer player, NpcRuntime rt, String message) {
-		if (!"__GREET__".equals(message)) {
-			player.sendSystemMessage(Component.literal("[Tú → " + rt.def.displayName() + "] ")
-				.withStyle(ChatFormatting.AQUA)
-				.append(Component.literal(message).withStyle(ChatFormatting.GRAY)));
-		}
-
 		StageTarget stTarget = targetForStage(getOrCreateSession(player.getUUID()).stage);
 		String locLabel = stTarget != null ? stTarget.label() : rt.def.roleTitle();
 
@@ -792,31 +892,53 @@ public final class ParisChroniclesManager {
 				}
 				ServerLevel level = livePlayer.level();
 				PlayerSession session = getOrCreateSession(playerUuid);
+				session.spokenNpcsSession.add(npcId);
+				session.leftAreaNpcs.remove(npcId);
 
 				String replyText;
+				double speechSecs;
 				if (resp.connected() && !resp.reply().isBlank()) {
 					replyText = resp.reply();
+					speechSecs = resp.speechSeconds() > 2.0 ? resp.speechSeconds() : 8.0;
 				} else {
 					replyText = "Apenas puedo ordenar mis recuerdos sin la conexión con la crónica.";
+					speechSecs = 6.5;
 					this.brainClient.speakAsync(replyText, liveRt.def.voice(), liveRt.def.voiceSpeed());
 				}
 
 				if (liveRt.entity != null) {
 					liveRt.lookingAtPlayer = playerUuid;
-					liveRt.lookUntilTick = this.tickNow + 20L * 30L;
+					liveRt.lookUntilTick = this.tickNow + 20L * 35L;
 					liveRt.entity.getLookControl().setLookAt(livePlayer, 30.0f, 30.0f);
 				}
 
+				// Limpiar locuciones previas de otros testigos para no mezclar frases
+				for (NpcRuntime other : this.npcs.values()) {
+					if (other != liveRt && playerUuid.equals(other.speakingToPlayer)) {
+						other.speechText = "";
+						other.speechSentences = List.of();
+						other.bubbleUntilTick = 0L;
+						other.speakingToPlayer = null;
+						updateNpcBubble(level, other);
+					}
+				}
+
+				long durationTicks = Math.max(120L, Math.round(speechSecs * 20.0));
 				liveRt.speechText = replyText;
-				liveRt.bubbleUntilTick = this.tickNow + 140L;
+				liveRt.speechSentences = splitSentences(replyText);
+				liveRt.speechStartTick = this.tickNow;
+				liveRt.bubbleUntilTick = this.tickNow + durationTicks;
+				liveRt.speakingToPlayer = playerUuid;
 				updateNpcBubble(level, liveRt);
+				sendSpeakingActionBar(livePlayer, liveRt, this.tickNow);
 
 				livePlayer.sendSystemMessage(Component.literal("[" + liveRt.def.displayName() + "] ")
 					.withStyle(liveRt.def.color(), ChatFormatting.BOLD)
 					.append(Component.literal(replyText).withStyle(ChatFormatting.WHITE)));
 
-				if ("__GREET__".equals(message)) {
-					livePlayer.sendSystemMessage(Component.literal("  💬 Escribe libremente en el chat para preguntarle a " + liveRt.def.displayName() + ".")
+				if (!session.chatHintShown) {
+					session.chatHintShown = true;
+					livePlayer.sendSystemMessage(Component.literal("  💬 Escribe libremente en el chat para continuar interrogando.")
 						.withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.ITALIC));
 				}
 
@@ -828,35 +950,55 @@ public final class ParisChroniclesManager {
 				}
 
 				if (resp.connected() && !resp.unlockClue().isBlank() && session.unlockedClues.add(resp.unlockClue())) {
-					session.clueSummaries.put(resp.unlockClue(), resp.clueSummary().isBlank() ? resp.clueTitle() : resp.clueSummary());
-					if (!resp.clueItemName().isBlank()) {
-						giveCluePaper(livePlayer, resp.unlockClue(), resp.clueItemName());
-					}
-					livePlayer.sendSystemMessage(Component.literal("✦ PISTA HISTÓRICA DESBLOQUEADA: ")
-						.withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD)
-						.append(Component.literal(resp.clueTitle()).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)));
-					if (!resp.clueSummary().isBlank()) {
-						livePlayer.sendSystemMessage(Component.literal("  " + resp.clueSummary()).withStyle(ChatFormatting.GRAY));
-					}
-					String hint = !resp.nextHint().isBlank() ? resp.nextHint() : currentObjectiveText(session);
-					livePlayer.sendSystemMessage(Component.literal("➜ SIGUIENTE PASO: ")
-						.withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD)
-						.append(Component.literal(hint).withStyle(ChatFormatting.YELLOW)));
-					livePlayer.sendSystemMessage(Component.literal("  (Sigue la brújula inferior o escribe /paris ir para viajar al siguiente escenario)")
-						.withStyle(ChatFormatting.DARK_AQUA));
-
-					if ("tocsin_bell".equals(resp.triggerEffect())) {
-						BlockPos bellPos = BlockPos.containing(liveRt.def.x() + 5.0, liveRt.def.y() + 18.0, liveRt.def.z());
-						this.bellSequences.add(new BellSequence(bellPos, 10, this.tickNow));
-					} else if ("discovery_chime".equals(resp.triggerEffect()) && liveRt.entity != null) {
-						level.playSound(null, liveRt.entity.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 1.2f, 1.0f);
-						level.sendParticles(ParticleTypes.END_ROD, liveRt.entity.getX(), liveRt.entity.getY() + 1.8, liveRt.entity.getZ(), 12, 0.5, 0.6, 0.5, 0.03);
-					}
+					String summary = resp.clueSummary().isBlank() ? resp.clueTitle() : resp.clueSummary();
+					session.clueSummaries.put(resp.unlockClue(), summary);
+					this.pendingReveals.add(new PendingClueReveal(
+						playerUuid,
+						npcId,
+						this.tickNow + Math.max(80L, durationTicks - 10L),
+						resp.unlockClue(),
+						resp.clueTitle(),
+						resp.clueSummary(),
+						resp.clueItemName(),
+						resp.nextHint(),
+						resp.triggerEffect(),
+						liveRt.def.x(),
+						liveRt.def.y(),
+						liveRt.def.z()
+					));
 				}
 				ensureOrUpdateCompass(livePlayer, targetForStage(session.stage));
-				sendActionBarCompass(livePlayer, session);
 			}
 		}));
+	}
+
+	private void applyClueReveal(ServerPlayer player, PendingClueReveal rev) {
+		ServerLevel level = player.level();
+		PlayerSession session = getOrCreateSession(player.getUUID());
+		if (!rev.clueItemName.isBlank()) {
+			giveCluePaper(player, rev.clueId, rev.clueItemName);
+		}
+		player.sendSystemMessage(Component.literal("✦ PISTA HISTÓRICA DESBLOQUEADA: ")
+			.withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD)
+			.append(Component.literal(rev.clueTitle).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)));
+		if (!rev.clueSummary.isBlank()) {
+			player.sendSystemMessage(Component.literal("  " + rev.clueSummary).withStyle(ChatFormatting.GRAY));
+		}
+		String hint = !rev.nextHint.isBlank() ? rev.nextHint : currentObjectiveText(session);
+		player.sendSystemMessage(Component.literal("➜ SIGUIENTE PASO: ")
+			.withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD)
+			.append(Component.literal(hint).withStyle(ChatFormatting.YELLOW)));
+
+		if ("tocsin_bell".equals(rev.triggerEffect)) {
+			BlockPos bellPos = BlockPos.containing(rev.npcX + 5.0, rev.npcY + 18.0, rev.npcZ);
+			this.bellSequences.add(new BellSequence(bellPos, 10, this.tickNow));
+		} else if ("discovery_chime".equals(rev.triggerEffect)) {
+			BlockPos p = BlockPos.containing(rev.npcX, rev.npcY, rev.npcZ);
+			level.playSound(null, p, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 1.2f, 1.0f);
+			level.sendParticles(ParticleTypes.END_ROD, rev.npcX, rev.npcY + 1.8, rev.npcZ, 12, 0.5, 0.6, 0.5, 0.03);
+		}
+		ensureOrUpdateCompass(player, targetForStage(session.stage));
+		sendActionBarCompass(player, session);
 	}
 
 	// =========================================================================
@@ -953,12 +1095,12 @@ public final class ParisChroniclesManager {
 		display.setNoGravity(true);
 		display.setPermanentlyInvulnerable(true);
 		display.setBillboardConstraints(Display.BillboardConstraints.CENTER);
-		display.setLineWidth(145);
+		display.setLineWidth(185);
 		display.setFlags(Display.TextDisplay.FLAG_SHADOW);
 		display.setBackgroundColor(BUBBLE_COLOR_IDLE);
 		display.setTransformation(new Transformation(null, null, new Vector3f(BUBBLE_SCALE, BUBBLE_SCALE, BUBBLE_SCALE), null));
 		display.setText(formatBubbleComponent(rt));
-		display.snapTo(rt.entity.getX(), rt.entity.getY() + 2.28, rt.entity.getZ(), 0.0f, 0.0f);
+		display.snapTo(rt.entity.getX(), rt.entity.getY() + 2.22, rt.entity.getZ(), 0.0f, 0.0f);
 		level.addFreshEntity(display);
 		return display;
 	}
@@ -971,22 +1113,59 @@ public final class ParisChroniclesManager {
 			rt.bubble = spawnOrReplaceBubble(level, rt);
 			return;
 		}
-		rt.bubble.setPos(rt.entity.getX(), rt.entity.getY() + 2.28, rt.entity.getZ());
-		boolean speaking = !rt.speechText.isEmpty() && this.tickNow < rt.bubbleUntilTick;
+		rt.bubble.setPos(rt.entity.getX(), rt.entity.getY() + 2.22, rt.entity.getZ());
+		rt.bubble.setTransformation(new Transformation(null, null, new Vector3f(BUBBLE_SCALE, BUBBLE_SCALE, BUBBLE_SCALE), null));
+		boolean speaking = rt.isSpeakingAt(this.tickNow);
 		if (!speaking && !rt.speechText.isEmpty()) {
 			rt.speechText = "";
+			rt.speechSentences = List.of();
+			rt.speakingToPlayer = null;
 		}
 		rt.bubble.setBackgroundColor(speaking ? BUBBLE_COLOR_SPEAK : BUBBLE_COLOR_IDLE);
 		rt.bubble.setText(formatBubbleComponent(rt));
 	}
 
 	private Component formatBubbleComponent(NpcRuntime rt) {
-		boolean speaking = !rt.speechText.isEmpty() && this.tickNow < rt.bubbleUntilTick;
-		if (speaking) {
-			String snippet = truncateWords(rt.speechText, 58);
-			return Component.literal("💬 " + wrapText(snippet, 24)).withStyle(ChatFormatting.WHITE);
+		if (rt.isSpeakingAt(this.tickNow)) {
+			String active = rt.activeSentenceAt(this.tickNow);
+			return Component.literal(wrapText(truncateWords(active, 85), 32)).withStyle(ChatFormatting.WHITE);
 		}
 		return Component.literal(rt.def.idleBubble()).withStyle(ChatFormatting.GOLD);
+	}
+
+	private NpcRuntime findActiveSpeakerFor(UUID playerUuid, long serverTick) {
+		for (NpcRuntime rt : this.npcs.values()) {
+			if (playerUuid.equals(rt.speakingToPlayer) && rt.isSpeakingAt(serverTick)) {
+				return rt;
+			}
+		}
+		return null;
+	}
+
+	private void sendSpeakingActionBar(ServerPlayer player, NpcRuntime rt, long serverTick) {
+		String active = truncateWords(rt.activeSentenceAt(serverTick), 95);
+		player.sendSystemMessage(
+			Component.literal(rt.def.displayName() + ": ").withStyle(rt.def.color(), ChatFormatting.BOLD)
+				.append(Component.literal(active).withStyle(ChatFormatting.WHITE)),
+			true
+		);
+	}
+
+	private static List<String> splitSentences(String text) {
+		List<String> out = new ArrayList<>();
+		if (text == null || text.isBlank()) {
+			return out;
+		}
+		for (String part : text.trim().split("(?<=[.!?])\\s+")) {
+			String t = part.trim();
+			if (!t.isEmpty()) {
+				out.add(t);
+			}
+		}
+		if (out.isEmpty()) {
+			out.add(text.trim());
+		}
+		return out;
 	}
 
 	private void discardParisEntities(ServerLevel level) {

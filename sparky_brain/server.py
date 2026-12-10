@@ -334,6 +334,7 @@ class ParisNpcChatResponse(BaseModel):
     stage: str = "stage_0_start"
     stage_objective: str = ""
     next_hint: str = ""
+    speech_seconds: float = 8.0
     unlocked_clues: list[str] = Field(default_factory=list)
     memory_turns: int = 0
 

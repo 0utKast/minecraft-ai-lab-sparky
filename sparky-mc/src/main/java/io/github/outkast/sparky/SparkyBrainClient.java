@@ -57,12 +57,13 @@ public final class SparkyBrainClient {
 		String stage,
 		String stageObjective,
 		String nextHint,
+		double speechSeconds,
 		List<String> unlockedClues,
 		boolean spoke,
 		int memoryTurns
 	) {
 		public static ParisBrainResponse offline() {
-			return new ParisBrainResponse(false, "", "", "", "", "", "", "", "", "", List.of(), false, 0);
+			return new ParisBrainResponse(false, "", "", "", "", "", "", "", "", "", 8.0, List.of(), false, 0);
 		}
 	}
 
@@ -205,6 +206,7 @@ public final class SparkyBrainClient {
 					getStr(json, "stage", ""),
 					getStr(json, "stage_objective", ""),
 					getStr(json, "next_hint", ""),
+					getDouble(json, "speech_seconds", 8.0),
 					clues,
 					spoke,
 					getInt(json, "memory_turns", 0)
@@ -308,6 +310,17 @@ public final class SparkyBrainClient {
 		}
 		try {
 			return obj.get(key).getAsInt();
+		} catch (Exception ex) {
+			return fallback;
+		}
+	}
+
+	private static double getDouble(JsonObject obj, String key, double fallback) {
+		if (!obj.has(key) || obj.get(key).isJsonNull()) {
+			return fallback;
+		}
+		try {
+			return obj.get(key).getAsDouble();
 		} catch (Exception ex) {
 			return fallback;
 		}

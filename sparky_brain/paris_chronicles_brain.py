@@ -194,9 +194,11 @@ def _fallback_historical_reply(
 
     norm_msg = _norm(message)
     if message == "__GREET__":
+        return str(npc.get("greeting") or "Acercaros, forastero, si queréis oír la verdad de este lugar.")
+    if message == "__RETURN__":
         if notes:
-            return f"Volvéis frente a Saint-Germain-l'Auxerrois, {player}. Aún conservo en la memoria nuestra última conversación sobre aquella noche."
-        return str(npc.get("greeting") or "Acercaros, forastero, si queréis oír la verdad de esta iglesia.")
+            return f"Me alegra volver a veros por aquí, {player}. Recordaba nuestra conversación sobre {notes[-1].rstrip('.')}."
+        return f"De nuevo juntos, {player}. Decidme qué más habéis averiguado."
 
     if any(k in norm_msg for k in ("coligny", "almirante", "calle", "oratoire", "estatua")):
         return (
@@ -249,6 +251,8 @@ def handle_paris_npc_chat(
             "trigger_effect": "",
             "stage": "stage_0_start",
             "stage_objective": "",
+            "next_hint": "",
+            "speech_seconds": 6.0,
             "unlocked_clues": [],
             "memory_turns": 0,
         }
@@ -267,6 +271,8 @@ def handle_paris_npc_chat(
             "trigger_effect": "",
             "stage": str(chronicle.get("initial_stage", "stage_0_start")),
             "stage_objective": "",
+            "next_hint": "",
+            "speech_seconds": 6.0,
             "unlocked_clues": [],
             "memory_turns": 0,
         }
@@ -298,6 +304,7 @@ def handle_paris_npc_chat(
             p_state["npc_history"][npc_id] = h_list[-24:]
             _save_memory_unlocked(mem_data)
             turns = len(p_state["npc_history"][npc_id])
+        greet_secs = round(max(6.0, len(reply_text.split()) / (2.05 * max(0.75, voice_speed)) + 2.4), 1)
         return {
             "ok": True,
             "reply": reply_text,
@@ -311,6 +318,7 @@ def handle_paris_npc_chat(
             "stage": new_stage,
             "stage_objective": str(stages.get(new_stage, "")),
             "next_hint": str(stages.get(new_stage, "")),
+            "speech_seconds": greet_secs,
             "unlocked_clues": unlocked,
             "memory_turns": turns,
         }
@@ -328,11 +336,12 @@ def handle_paris_npc_chat(
     ]
     notes_txt = "; ".join(notes[-5:]) if notes else "Primera indagación."
     clues_txt = ", ".join(unlocked) if unlocked else "ninguna todavía"
-    effective_user_msg = (
-        f"(El jugador {player} vuelve a acercarse para reanudar la conversación tras ausentarse un momento. Salúdalo recordando lo hablado.)"
-        if message == "__GREET__"
-        else message
-    )
+    if message == "__RETURN__":
+        effective_user_msg = f"(El jugador {player} regresa tras alejarse un rato a otro barrio. Salúdalo brevemente recordando el hilo de nuestra charla.)"
+    elif message == "__GREET__":
+        effective_user_msg = f"(El jugador {player} te saluda de nuevo. Responde con naturalidad retomando vuestra charla sin decir 'volvéis'.)"
+    else:
+        effective_user_msg = message
 
     sys_prompt = (
         f"Eres {npc.get('display_name')} ({npc.get('role_title')}) en «{chronicle.get('title')}».\n"
@@ -348,6 +357,7 @@ def handle_paris_npc_chat(
         "1. Responde en español de España natural, claro y expresivo (2 a 3 frases concretas, entre 28 y 58 palabras).\n"
         "2. Tu texto se lee con voz neuronal Kokoro: pon TODAS las tildes y ñ correctamente. Prohibido markdown, asteriscos, corchetes o emojis.\n"
         "3. Si las preguntas del jugador encajan con una pista aún bloqueada, pon su id exacto en \"unlock_clue\", haz la revelación dramática y dile claramente al jugador adónde ir después según next_hint/dossier.\n"
+        "4. NUNCA digas «volvéis» ni des la bienvenida de nuevo en medio de una conversación activa; responde directamente a la pregunta del jugador.\n"
         "Devuelve EXCLUSIVAMENTE JSON válido:\n"
         '{"reply": "<respuesta en personaje>", "unlock_clue": "<id_pista o vacío>", "mood": "<tense|confessing|solemn>", "memory_note": "<resumen en 1 línea de lo hablado>"}'
     )
@@ -372,7 +382,7 @@ def handle_paris_npc_chat(
 
     matched_clue = (
         None
-        if message == "__GREET__"
+        if message in ("__GREET__", "__RETURN__")
         else _match_unlockable_clue(npc, message, unlocked, requested_clue)
     )
 
@@ -409,7 +419,7 @@ def handle_paris_npc_chat(
         p_state["stage"] = new_stage
         p_state["unlocked_clues"] = unlocked
         h_list = list(p_state["npc_history"].get(npc_id) or [])
-        if message != "__GREET__":
+        if message not in ("__GREET__", "__RETURN__"):
             h_list.append({"role": "user", "content": message})
         h_list.append({"role": "assistant", "content": raw_reply})
         p_state["npc_history"][npc_id] = h_list[-24:]
@@ -419,12 +429,14 @@ def handle_paris_npc_chat(
             n_list.append(f"Confesó la pista {clue_title}.")
         elif memory_note:
             n_list.append(memory_note)
-        elif message != "__GREET__":
+        elif message not in ("__GREET__", "__RETURN__"):
             n_list.append(f"El jugador preguntó: {message[:70]}")
         p_state["npc_notes"][npc_id] = n_list[-12:]
         _save_memory_unlocked(mem_data)
         turns = len(p_state["npc_history"][npc_id])
 
+    words = max(1, len(raw_reply.split()))
+    speech_secs = round(max(6.0, words / (2.05 * max(0.75, voice_speed)) + 2.4), 1)
     return {
         "ok": True,
         "reply": raw_reply,
@@ -438,6 +450,7 @@ def handle_paris_npc_chat(
         "stage": new_stage,
         "stage_objective": str(stages.get(new_stage, "")),
         "next_hint": next_hint or str(stages.get(new_stage, "")),
+        "speech_seconds": speech_secs,
         "unlocked_clues": unlocked,
         "memory_turns": turns,
     }
