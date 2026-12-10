@@ -1,0 +1,871 @@
+{
+  "quartier_code": 1,
+  "quartier_name": "Saint-Germain-l'Auxerrois",
+  "arrondissement": "1er ARR.",
+  "audited_at": "2026-12-10T21:25:46",
+  "overworld_dir": "C:\\Users\\educa\\AppData\\Roaming\\PrismLauncher\\instances\\Minecraft 26.3\\minecraft\\saves\\Paris_monumental\\dimensions\\minecraft\\overworld",
+  "bounds_mc": {
+    "min_x": -3457.8,
+    "max_x": -395.3,
+    "min_z": -836.6,
+    "max_z": 93.1
+  },
+  "phase_a_coverage": {
+    "total_cells": 122037,
+    "built_cells": 120775,
+    "unbuilt_cells": 1262,
+    "built_pct": 98.97,
+    "total_chunks": 7810,
+    "built_chunks": 7793,
+    "built_chunks_pct": 99.78,
+    "breakdown": {
+      "water": 25228,
+      "street_plaza": 75441,
+      "building": 14422,
+      "park_lawn": 3575,
+      "park": 2109,
+      "unbuilt": 1262
+    }
+  },
+  "unbuilt_clusters": [
+    {
+      "cells": 561,
+      "approx_area_blocks2": 8976,
+      "min_x": -592,
+      "max_x": -465,
+      "min_z": -144,
+      "max_z": 15,
+      "center_mc": [
+        -528.5,
+        -64.5
+      ],
+      "center_latlon": [
+        48.855068,
+        2.344658
+      ],
+      "nearby_osm_streets": [
+        "Escalier F",
+        "Cour de la Sainte-Chapelle",
+        "Escalier I",
+        "Cour du Premier Président",
+        "Escalier D"
+      ]
+    },
+    {
+      "cells": 383,
+      "approx_area_blocks2": 6128,
+      "min_x": -720,
+      "max_x": -641,
+      "min_z": -448,
+      "max_z": -353,
+      "center_mc": [
+        -680.5,
+        -400.5
+      ],
+      "center_latlon": [
+        48.857281,
+        2.344668
+      ],
+      "nearby_osm_streets": [
+        "Parc Rives de Seine - Georges Pompidou",
+        "Rue Édouard Colonne",
+        "Cour du Dépôt",
+        "Quai de la Mégisserie",
+        "Rue Bertin Poirée"
+      ]
+    },
+    {
+      "cells": 207,
+      "approx_area_blocks2": 3312,
+      "min_x": -1328,
+      "max_x": -1297,
+      "min_z": -640,
+      "max_z": -449,
+      "center_mc": [
+        -1312.5,
+        -544.5
+      ],
+      "center_latlon": [
+        48.859639,
+        2.339981
+      ],
+      "nearby_osm_streets": [
+        "Place du Louvre",
+        "Accès Parking Saint-Germain l'Auxerrois",
+        "Rue de l'Amiral de Coligny",
+        "Rue des Prêtres Saint-Germain l'Auxerrois",
+        "Tunnel des Tuileries"
+      ]
+    },
+    {
+      "cells": 41,
+      "approx_area_blocks2": 656,
+      "min_x": -640,
+      "max_x": -625,
+      "min_z": -256,
+      "max_z": -209,
+      "center_mc": [
+        -632.5,
+        -232.5
+      ],
+      "center_latlon": [
+        48.856244,
+        2.344431
+      ],
+      "nearby_osm_streets": [
+        "Cour du Dépôt",
+        "Escalier P",
+        "Halte Cellulaire",
+        "Escalier T",
+        "Escalier S"
+      ]
+    },
+    {
+      "cells": 11,
+      "approx_area_blocks2": 176,
+      "min_x": -1280,
+      "max_x": -1265,
+      "min_z": -356,
+      "max_z": -329,
+      "center_mc": [
+        -1272.5,
+        -342.5
+      ],
+      "center_latlon": [
+        48.858437,
+        2.33955
+      ],
+      "nearby_osm_streets": [
+        "Port du Louvre",
+        "Tunnel des Tuileries",
+        "Rue de l'Amiral de Coligny"
+      ]
+    },
+    {
+      "cells": 8,
+      "approx_area_blocks2": 128,
+      "min_x": -1280,
+      "max_x": -1265,
+      "min_z": -384,
+      "max_z": -373,
+      "center_mc": [
+        -1272.5,
+        -378.5
+      ],
+      "center_latlon": [
+        48.858633,
+        2.339686
+      ],
+      "nearby_osm_streets": [
+        "Port du Louvre",
+        "Rue de l'Amiral de Coligny",
+        "Tunnel des Tuileries",
+        "Place du Louvre"
+      ]
+    },
+    {
+      "cells": 7,
+      "approx_area_blocks2": 112,
+      "min_x": -1280,
+      "max_x": -1265,
+      "min_z": -328,
+      "max_z": -317,
+      "center_mc": [
+        -1272.5,
+        -322.5
+      ],
+      "center_latlon": [
+        48.858327,
+        2.339475
+      ],
+      "nearby_osm_streets": [
+        "Port du Louvre",
+        "Tunnel des Tuileries"
+      ]
+    },
+    {
+      "cells": 5,
+      "approx_area_blocks2": 80,
+      "min_x": -1280,
+      "max_x": -1273,
+      "min_z": -364,
+      "max_z": -349,
+      "center_mc": [
+        -1276.5,
+        -356.5
+      ],
+      "center_latlon": [
+        48.858523,
+        2.33957
+      ],
+      "nearby_osm_streets": [
+        "Port du Louvre",
+        "Tunnel des Tuileries",
+        "Rue de l'Amiral de Coligny"
+      ]
+    },
+    {
+      "cells": 5,
+      "approx_area_blocks2": 80,
+      "min_x": -1276,
+      "max_x": -1265,
+      "min_z": -368,
+      "max_z": -361,
+      "center_mc": [
+        -1270.5,
+        -364.5
+      ],
+      "center_latlon": [
+        48.858552,
+        2.339649
+      ],
+      "nearby_osm_streets": [
+        "Port du Louvre",
+        "Tunnel des Tuileries",
+        "Rue de l'Amiral de Coligny"
+      ]
+    }
+  ],
+  "signs_and_entities_audit": {
+    "total_text_displays": 188,
+    "ok_text_displays": 155,
+    "embedded_count": 2,
+    "floating_count": 31,
+    "embedded_signs": [
+      {
+        "pos": [
+          -507.5,
+          67.5,
+          -309.95
+        ],
+        "block": "minecraft:red_terracotta",
+        "text": "1er ARR. | LA CONCIERGERIE | Salle des Gens d'Armes"
+      },
+      {
+        "pos": [
+          -464.44,
+          67.45,
+          -664.5
+        ],
+        "block": "minecraft:gray_concrete",
+        "text": "HISTOIRE DE PARIS · 1er ARR. | L'ÉCLAIRAGE PUBLIC AU XIXe SIÈCLE | 2 rue Saint-Denis · 180"
+      }
+    ],
+    "floating_signs": [
+      {
+        "pos": [
+          -2353.95,
+          68.5,
+          -241.5
+        ],
+        "block": "minecraft:air",
+        "text": "1er / 7e ARR. | PONT ROYAL | Entrée Rive Droite"
+      },
+      {
+        "pos": [
+          -2355.05,
+          68.5,
+          -241.5
+        ],
+        "block": "minecraft:air",
+        "text": "1er / 7e ARR. | PONT ROYAL | Entrée Rive Droite"
+      },
+      {
+        "pos": [
+          -1116.94,
+          59.45,
+          -213.5
+        ],
+        "block": "minecraft:air",
+        "text": "HISTOIRE DE PARIS · 1er ARR. | SQUARE DU VERT-GALANT | Île de la Cité · 1314–1884"
+      },
+      {
+        "pos": [
+          -1118.06,
+          59.45,
+          -213.5
+        ],
+        "block": "minecraft:air",
+        "text": "HISTOIRE DE PARIS · 1er ARR. | SQUARE DU VERT-GALANT | Île de la Cité · 1314–1884"
+      },
+      {
+        "pos": [
+          -1059.5,
+          67.5,
+          -460.05
+        ],
+        "block": "minecraft:air",
+        "text": "1er ARR. | QUAI DU LOUVRE | Rive Droite"
+      },
+      {
+        "pos": [
+          -1059.5,
+          67.5,
+          -458.95
+        ],
+        "block": "minecraft:air",
+        "text": "1er ARR. | QUAI DU LOUVRE | Rive Droite"
+      },
+      {
+        "pos": [
+          -1015.5,
+          67.45,
+          -462.06
+        ],
+        "block": "minecraft:air",
+        "text": "HISTOIRE DE PARIS · 1er ARR. | LES BOUQUINISTES DE LA SEINE | Quai du Louvre · Vert wagon"
+      },
+      {
+        "pos": [
+          -1015.5,
+          67.45,
+          -460.94
+        ],
+        "block": "minecraft:air",
+        "text": "HISTOIRE DE PARIS · 1er ARR. | LES BOUQUINISTES DE LA SEINE | Quai du Louvre · Vert wagon"
+      },
+      {
+        "pos": [
+          -778.5,
+          68.5,
+          -303.05
+        ],
+        "block": "minecraft:air",
+        "text": "1er ARR. | QUAI DE L'HORLOGE | Tour du Palais"
+      },
+      {
+        "pos": [
+          -778.5,
+          68.5,
+          -301.95
+        ],
+        "block": "minecraft:air",
+        "text": "1er ARR. | QUAI DE L'HORLOGE | Tour du Palais"
+      },
+      {
+        "pos": [
+          -584.5,
+          67.5,
+          -322.05
+        ],
+        "block": "minecraft:air",
+        "text": "1er ARR. | QUAI DE L'HORLOGE | Île de la Cité"
+      },
+      {
+        "pos": [
+          -584.5,
+          67.5,
+          -320.95
+        ],
+        "block": "minecraft:air",
+        "text": "1er ARR. | QUAI DE L'HORLOGE | Île de la Cité"
+      },
+      {
+        "pos": [
+          -480.44,
+          67.0,
+          -537.5
+        ],
+        "block": "minecraft:air",
+        "text": "THÉÂTRE DU CHÂTELET | BALLETS RUSSES | STRAVINSKI · PICASSO"
+      },
+      {
+        "pos": [
+          -481.5,
+          67.0,
+          -536.44
+        ],
+        "block": "minecraft:air",
+        "text": "SAISON LYRIQUE | G. DAVIOUD · 1862 | MAHLER · DEBUSSY"
+      },
+      {
+        "pos": [
+          -482.56,
+          67.0,
+          -537.5
+        ],
+        "block": "minecraft:air",
+        "text": "BALLETS RUSSES | PETROUCHKA · 1911 | NIJINSKY · PARADE"
+      },
+      {
+        "pos": [
+          -467.85,
+          67.6,
+          -674.5
+        ],
+        "block": "minecraft:air",
+        "text": "1889–1914 · ÉLECTRICITÉ | Secteurs & CPDE · Clarté moderne"
+      },
+      {
+        "pos": [
+          -464.85,
+          67.4,
+          -660.5
+        ],
+        "block": "minecraft:air",
+        "text": "1857 · CANDÉLABRE OUDRY | Bec de gaz · Grands Boulevards"
+      },
+      {
+        "pos": [
+          -461.0,
+          66.8,
+          -656.5
+        ],
+        "block": "minecraft:air",
+        "text": "1800 · RÉVERBÈRE À HUILE | Thermolampe de Philippe Lebon"
+      },
+      {
+        "pos": [
+          -451.4,
+          68.2,
+          -630.5
+        ],
+        "block": "minecraft:air",
+        "text": "1er ARR. | RUE SAINT-DENIS"
+      },
+      {
+        "pos": [
+          -449.5,
+          68.2,
+          -629.35
+        ],
+        "block": "minecraft:air",
+        "text": "1er ARR. | AVENUE VICTORIA"
+      },
+      {
+        "pos": [
+          -448.05,
+          67.5,
+          -59.5
+        ],
+        "block": "minecraft:air",
+        "text": "1er / 4e ARR. | BOULEVARD DU PALAIS"
+      },
+      {
+        "pos": [
+          -438.0,
+          91.8,
+          -629.35
+        ],
+        "block": "minecraft:air",
+        "text": "CHAMBRE DES NOTAIRES DE PARIS"
+      },
+      {
+        "pos": [
+          -433.5,
+          67.5,
+          -568.05
+        ],
+        "block": "minecraft:air",
+        "text": "4e / 1er ARR. | PLACE DU CHÂTELET | Fontaine du Palmier"
+      },
+      {
+        "pos": [
+          -433.5,
+          67.5,
+          -566.95
+        ],
+        "block": "minecraft:air",
+        "text": "4e / 1er ARR. | PLACE DU CHÂTELET | Fontaine du Palmier"
+      },
+      {
+        "pos": [
+          -443.95,
+          67.5,
+          -305.5
+        ],
+        "block": "minecraft:air",
+        "text": "1er ARR. | TOUR DE L'HORLOGE | Horloge Royale • 1370"
+      },
+      {
+        "pos": [
+          -445.05,
+          67.5,
+          -305.5
+        ],
+        "block": "minecraft:air",
+        "text": "1er ARR. | TOUR DE L'HORLOGE | Horloge Royale • 1370"
+      },
+      {
+        "pos": [
+          -446.95,
+          67.5,
+          -59.5
+        ],
+        "block": "minecraft:air",
+        "text": "1er / 4e ARR. | BOULEVARD DU PALAIS"
+      },
+      {
+        "pos": [
+          -428.5,
+          67.5,
+          -476.05
+        ],
+        "block": "minecraft:air",
+        "text": "4e ARR. | PONT AU CHANGE | Grand Bras de la Seine"
+      },
+      {
+        "pos": [
+          -428.5,
+          67.5,
+          -474.95
+        ],
+        "block": "minecraft:air",
+        "text": "4e ARR. | PONT AU CHANGE | Grand Bras de la Seine"
+      },
+      {
+        "pos": [
+          -424.5,
+          67.5,
+          -322.05
+        ],
+        "block": "minecraft:air",
+        "text": "4e / 1er ARR. | PONT AU CHANGE | Île de la Cité"
+      },
+      {
+        "pos": [
+          -424.5,
+          67.5,
+          -320.95
+        ],
+        "block": "minecraft:air",
+        "text": "4e / 1er ARR. | PONT AU CHANGE | Île de la Cité"
+      }
+    ],
+    "villager_count": 4
+  },
+  "proximity_warnings": [
+    {
+      "plaque_a": "Pont-Neuf",
+      "plaque_b": "Les bouquinistes de la Seine",
+      "distance_blocks": 10.44
+    }
+  ],
+  "licenses_section_ok": true,
+  "plaques": [
+    {
+      "index": 1,
+      "numero": "1",
+      "title": "Quai des Orfèvres",
+      "location": "Quai des Orfèvres, angle rue de Harlay",
+      "mc_pos": [
+        -724.2,
+        -48.9
+      ],
+      "wiki_fr": "Quai des Orfèvres",
+      "catalog_id": null,
+      "pelle_starck": {
+        "present": false
+      },
+      "npc": {
+        "configured": false,
+        "spawned": false
+      },
+      "media": {
+        "in_catalog": false,
+        "photos": 0,
+        "videos": 0,
+        "valid_videos": 0,
+        "issues": [],
+        "ok": false
+      },
+      "hero_3d_status": "pending",
+      "aprobada_usuario": false
+    },
+    {
+      "index": 2,
+      "numero": "2",
+      "title": "Pont-Neuf",
+      "location": "Quai du Louvre, angle pont Neuf",
+      "mc_pos": [
+        -1009.6,
+        -468.4
+      ],
+      "wiki_fr": "Pont Neuf",
+      "catalog_id": null,
+      "pelle_starck": {
+        "present": false
+      },
+      "npc": {
+        "configured": false,
+        "spawned": false
+      },
+      "media": {
+        "in_catalog": false,
+        "photos": 0,
+        "videos": 0,
+        "valid_videos": 0,
+        "issues": [],
+        "ok": false
+      },
+      "hero_3d_status": "pending",
+      "aprobada_usuario": false
+    },
+    {
+      "index": 3,
+      "numero": "3",
+      "title": "Square du Vert-Galant",
+      "location": "Entrée du square du Vert-Galant",
+      "mc_pos": [
+        -1078.9,
+        -228.0
+      ],
+      "wiki_fr": "Square du Vert-Galant",
+      "catalog_id": "vert_galant",
+      "pelle_starck": {
+        "present": true,
+        "pos": [
+          -1118,
+          56,
+          -214
+        ],
+        "ground_block": "minecraft:air",
+        "ground_solid": false,
+        "post_blocks": [
+          "minecraft:air",
+          "minecraft:air",
+          "minecraft:air"
+        ],
+        "structure_built": false,
+        "clear_sides": 4,
+        "ok": false
+      },
+      "npc": {
+        "configured": true,
+        "spawned": false,
+        "expected_pos": [
+          -1115.5,
+          56.0,
+          -216.5
+        ]
+      },
+      "media": {
+        "in_catalog": true,
+        "photos": 2,
+        "videos": 1,
+        "valid_videos": 1,
+        "issues": [],
+        "ok": true
+      },
+      "hero_3d_status": "street_furniture_only",
+      "aprobada_usuario": false
+    },
+    {
+      "index": 4,
+      "numero": "4",
+      "title": "Théâtre du Châtelet",
+      "location": "1 place du Châtelet",
+      "mc_pos": [
+        -488.8,
+        -537.2
+      ],
+      "wiki_fr": "Théâtre du Châtelet",
+      "catalog_id": "chatelet",
+      "pelle_starck": {
+        "present": true,
+        "pos": [
+          -478,
+          64,
+          -535
+        ],
+        "ground_block": "minecraft:smooth_sandstone",
+        "ground_solid": true,
+        "post_blocks": [
+          "minecraft:deepslate_brick_wall",
+          "minecraft:iron_bars",
+          "minecraft:deepslate_brick_wall"
+        ],
+        "structure_built": true,
+        "clear_sides": 4,
+        "ok": true
+      },
+      "npc": {
+        "configured": true,
+        "spawned": true,
+        "name": "Claire Delacroix",
+        "pos": [
+          -478.85,
+          64.0,
+          -538.83
+        ],
+        "distance_from_target": 1.39,
+        "ground_block": "minecraft:smooth_sandstone",
+        "ground_solid": true,
+        "space_clear": true,
+        "ok": true
+      },
+      "media": {
+        "in_catalog": true,
+        "photos": 5,
+        "videos": 1,
+        "valid_videos": 1,
+        "issues": [],
+        "ok": true
+      },
+      "hero_3d_status": "complete",
+      "aprobada_usuario": false
+    },
+    {
+      "index": 5,
+      "numero": "5",
+      "title": "Chapelle Saint-Éloi des Orfèvres",
+      "location": "Rue des Orfèvres, angle rue Saint-Germain-l'Auxerrois",
+      "mc_pos": [
+        -696.0,
+        -578.4
+      ],
+      "wiki_fr": "Chapelle Saint-Éloi (Paris)",
+      "catalog_id": null,
+      "pelle_starck": {
+        "present": false
+      },
+      "npc": {
+        "configured": false,
+        "spawned": false
+      },
+      "media": {
+        "in_catalog": false,
+        "photos": 0,
+        "videos": 0,
+        "valid_videos": 0,
+        "issues": [],
+        "ok": false
+      },
+      "hero_3d_status": "pending",
+      "aprobada_usuario": false
+    },
+    {
+      "index": 6,
+      "numero": "6",
+      "title": "La Place de l'École",
+      "location": "Place de l'École",
+      "mc_pos": [
+        -1080.1,
+        -516.9
+      ],
+      "wiki_fr": "Place de l'École (Paris)",
+      "catalog_id": null,
+      "pelle_starck": {
+        "present": false
+      },
+      "npc": {
+        "configured": false,
+        "spawned": false
+      },
+      "media": {
+        "in_catalog": false,
+        "photos": 0,
+        "videos": 0,
+        "valid_videos": 0,
+        "issues": [],
+        "ok": false
+      },
+      "hero_3d_status": "pending",
+      "aprobada_usuario": false
+    },
+    {
+      "index": 7,
+      "numero": "36",
+      "title": "Les bouquinistes de la Seine",
+      "location": "Quai du Louvre, angle pont Neuf",
+      "mc_pos": [
+        -1020.0,
+        -467.3
+      ],
+      "wiki_fr": "Bouquinistes de Paris",
+      "catalog_id": "bouquinistes",
+      "pelle_starck": {
+        "present": true,
+        "pos": [
+          -1016,
+          64,
+          -462
+        ],
+        "ground_block": "minecraft:smooth_sandstone",
+        "ground_solid": true,
+        "post_blocks": [
+          "minecraft:air",
+          "minecraft:air",
+          "minecraft:air"
+        ],
+        "structure_built": false,
+        "clear_sides": 4,
+        "ok": false
+      },
+      "npc": {
+        "configured": true,
+        "spawned": false,
+        "expected_pos": [
+          -1021.5,
+          64.0,
+          -463.5
+        ]
+      },
+      "media": {
+        "in_catalog": true,
+        "photos": 2,
+        "videos": 1,
+        "valid_videos": 1,
+        "issues": [],
+        "ok": true
+      },
+      "hero_3d_status": "street_furniture_only",
+      "aprobada_usuario": false
+    },
+    {
+      "index": 8,
+      "numero": "38",
+      "title": "L'éclairage public au",
+      "location": "2 rue Saint-Denis",
+      "mc_pos": [
+        -462.3,
+        -664.7
+      ],
+      "wiki_fr": "éclairage public",
+      "catalog_id": "eclairage_public",
+      "pelle_starck": {
+        "present": true,
+        "pos": [
+          -465,
+          64,
+          -665
+        ],
+        "ground_block": "minecraft:smooth_sandstone",
+        "ground_solid": true,
+        "post_blocks": [
+          "minecraft:deepslate_brick_wall",
+          "minecraft:iron_bars",
+          "minecraft:deepslate_brick_wall"
+        ],
+        "structure_built": true,
+        "clear_sides": 4,
+        "ok": true
+      },
+      "npc": {
+        "configured": true,
+        "spawned": true,
+        "name": "Victorien Marchand",
+        "pos": [
+          -467.5,
+          64.0,
+          -664.02
+        ],
+        "distance_from_target": 0.48,
+        "ground_block": "minecraft:cobblestone",
+        "ground_solid": true,
+        "space_clear": true,
+        "ok": true
+      },
+      "media": {
+        "in_catalog": true,
+        "photos": 6,
+        "videos": 2,
+        "valid_videos": 2,
+        "issues": [],
+        "ok": true
+      },
+      "hero_3d_status": "complete",
+      "aprobada_usuario": false
+    }
+  ]
+}

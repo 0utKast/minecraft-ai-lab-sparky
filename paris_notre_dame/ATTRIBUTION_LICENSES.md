@@ -50,4 +50,14 @@ Cumpliendo la **Open Modding Policy** del proyecto, todos los conjuntos de datos
 - **IGN France BD TOPO® v3 (`Licence Ouverte Etalab 2.0`):** `239` polígonos en Palais Bourbon + `379` en Musée d'Orsay + `443` en Institut de France / Quai Conti.
 - **Ville de Paris Open Data (`ODbL 1.0`):** `2032` árboles (`les-arbres`: `1118` + `406` + `508`) y `4041` farolas (`eclairage-public`: `1031` + `1145` + `1865`) en la Rive Gauche.
 
+## Catálogo de Placas, Quartiers y Galerías Multimedia Abiertas
+- **Placas Históricas de París (`panneaux_histoire_paris_all.json`):** Datos compilados desde Wikipedia/Wikimedia (`CC BY-SA 4.0`, *Panneaux Histoire de Paris*).
+- **Límites administrativos de barrios (`paris_quartiers_mc.json`):** Ville de Paris — Open Data (`quartier_paris`, `ODbL 1.0`).
+- **Galerías integradas en `media/media_catalog.json` (Wikimedia Commons — licencias abiertas `CC BY` / `CC BY-SA` / `Dominio Público`):**
+  - **Théâtre du Châtelet:** Fotografías de Wikimedia Commons (`Théâtre du Châtelet Façade.jpg`, `Place du Châtelet tsj.JPG`, `Fontaine du Palmier - Victoire 01.jpg`, `Le pont au Change, Paris août 2015.jpg`, `Théâtre du Châtelet IMG 2019.jpg`) y clip de vídeo `Paris, Seine 181853.webm` (`CC BY 4.0`).
+  - **L'éclairage public au XIXe siècle (`2 rue Saint-Denis`):** Fotografías de 2025/2026 (`Bâtiment Chambre Notaires Paris 2025-03-08 1/2.jpg`, `Accès Station Châtelet Métro Paris Rue Saint Denis 2026-03-10 1.jpg`, `Panneau éclairage public XIXe siècle.jpg`), fondos históricos en Dominio Público (`Charles Marville, Modéle Oudry, 1878.jpg`, `Chambre des notaires. G.39002(1).jpg` — Museo Carnavalet), clip panorámico derivado de las fotos CC de 2025–2026 y clip de archivo `Boulevards des Italiens, Saint-Martin et Saint-Denis - AI122536.webm` (*Archives de la Planète* — Museo Albert-Kahn, Dominio Público).
+  - **Les bouquinistes de la Seine y Square du Vert-Galant:** Fotografías de Wikimedia Commons (`Bouquinistes`, `Panneau Les Bouquinistes-Quai du Louvre.jpg`, `Square du Vert-Galant`, `Panneau square Vert-Galant.jpg`) y clip de archivo `Le Pont Neuf, le Palais de Justice, la place de la Concorde et la place de la République - AI83954.webm` (*Archives de la Planète* — Museo Albert-Kahn, Dominio Público).
+  - **Place de Grève / Hôtel de Ville y La Tour de Nesle:** Fotografías de Wikimedia Commons (`Hôtel de Ville de Paris`, `Panneau Place de Grève.jpg`, `Institut de France Paris`, `Tour de Nesle pelle.png`).
+
+
 
