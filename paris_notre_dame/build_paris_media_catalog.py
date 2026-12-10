@@ -1081,6 +1081,97 @@ PLAQUE_SPECS: list[dict[str, Any]] = [
             },
         ],
     },
+    {
+        "id": "les_halles",
+        "title": "Les Halles",
+        "arr": "1er ARR.",
+        "location": "Jardin Nelson-Mandela / Canopée des Halles",
+        "pelle_pos": [-1162, 64, -1275],
+        "youtube_url": "https://www.youtube.com/results?search_query=Canopee+des+Halles+Jardin+Nelson+Mandela+Paris+4K",
+        "items": [
+            {
+                "type": "image",
+                "file_out": "photo_01_panneau.png",
+                "source": {
+                    "file": "Panneau Histoire de Paris Les Halles.jpg",
+                    "fallback_file": "Panneau Les Halles.jpg",
+                },
+                "title": "Placa oficial real «Les Halles» (1er ARR.)",
+                "caption": "Pelle Starck situada en el Jardin Nelson-Mandela conmemorando los mercados centrales de París fundados bajo Luis VI y Felipe Augusto.",
+                "url": "https://www.youtube.com/results?search_query=Panneau+Les+Halles+Paris",
+            },
+            {
+                "type": "image",
+                "file_out": "photo_02_canopee.png",
+                "source": {
+                    "file": "Canopée des Halles, Paris (36551928931).jpg",
+                    "fallback_file": "Canopée @ Les Halles @ Paris (26073671270).jpg",
+                },
+                "title": "La Canopée des Halles (Patrick Berger y Jacques Anziutti, 2016)",
+                "caption": "Monumental cubierta translúcida de vidrio y acero ocre dorado abierta sobre el gran patio central del Forum des Halles.",
+                "url": "https://www.youtube.com/results?search_query=Canopee+des+Halles+Paris+architecture",
+            },
+            {
+                "type": "image",
+                "file_out": "photo_03_jardin_mandela.png",
+                "source": {
+                    "file": "Jardin Nelson Mandela @ Les Halles @ Paris (34536224125).jpg",
+                    "fallback_file": "Paris 75001 Jardin Nelson Mandela 20160227.jpg",
+                },
+                "title": "Jardin Nelson-Mandela entre Saint-Eustache y la Bourse de Commerce",
+                "caption": "Paseo verde de cuatro hectáreas inaugurado sobre las antiguas huellas de los pabellones centrales y remodelado junto con la Canopée.",
+                "url": "https://www.youtube.com/results?search_query=Jardin+Nelson+Mandela+Paris",
+            },
+            {
+                "type": "image",
+                "file_out": "photo_04_pavillons_baltard.png",
+                "source": {
+                    "file": "Les Halles Centrales, nouvelles Halles de Baltard, 1er arrondissement, Paris. PH10089.jpg",
+                    "fallback_file": "Baltard Pavilion 0466.jpg",
+                },
+                "title": "Los históricos Pavillons de Victor Baltard (1854–1971)",
+                "caption": "Doce imponentes pabellones de hierro fundido, zinc y cristal concebidos bajo el Segundo Imperio, llamados por Émile Zola «el vientre de París».",
+                "url": "https://www.youtube.com/results?search_query=Pavillons+Baltard+Halles+Paris",
+            },
+            {
+                "type": "image",
+                "file_out": "photo_05_archive_matin.png",
+                "source": {
+                    "file": "(5) PARIS - Les Halles Centrales le matin, CP582.jpg",
+                    "fallback_file": "(6) PARIS - Les Halles Centrales le matin, CP581.jpg",
+                },
+                "title": "Bullicio matinal en las Halles Centrales hacia 1900",
+                "caption": "Postal histórica con carretas de hortalizas y los «forts des Halles» abasteciendo a toda la capital antes del traslado a Rungis en 1969.",
+                "url": "https://www.youtube.com/results?search_query=Les+Halles+centrales+Paris+1900",
+            },
+            {
+                "type": "image",
+                "file_out": "photo_06_archive_fromages.png",
+                "source": {
+                    "file": "2054. PARIS - Halles Centrales Pavillon XII - Vente en gros des Fromages, CP611.jpg",
+                    "fallback_file": "PARIS. - Un coin des Halles centrales. CP587.jpg",
+                },
+                "title": "Interior del Pavillon XII — Venta al por mayor de quesos",
+                "caption": "Archivo de época mostrando la estructura metálica ligera y el bullicio comercial bajo las naves cubiertas de Baltard.",
+                "url": "https://www.youtube.com/results?search_query=Le+Ventre+de+Paris+Halles+Baltard",
+            },
+            {
+                "type": "photo_pan_clip",
+                "dir_out": "clip_01_les_halles_tour",
+                "sources": [
+                    "photo_02_canopee.png",
+                    "photo_03_jardin_mandela.png",
+                    "photo_04_pavillons_baltard.png",
+                    "photo_05_archive_matin.png",
+                ],
+                "fps": 10,
+                "pan_credit": "Wikimedia Commons · Clip panorámico sobre Les Halles (Canopée, Jardin Nelson-Mandela y Pavillons de Baltard)",
+                "title": "🎬 Recorrido visual: de los Pavillons de Baltard (1854) a la Canopée (2016)",
+                "caption": "Clip panorámico en HD uniendo la Canopée contemporánea, el Jardin Nelson-Mandela y las fotografías históricas del antiguo mercado central.",
+                "url": "https://www.youtube.com/results?search_query=Halles+de+Paris+histoire+4K",
+            },
+        ],
+    },
 ]
 
 
