@@ -83,19 +83,25 @@ def _canonical_stage(stage: str) -> str:
     return "stage_2_notre_dame" if stage == "stage_2_marie_revealed" else stage
 
 
+def _state_key(player: str, chronicle_id: str) -> str:
+    return f"{player}::{chronicle_id or 'san_bartolome'}"
+
+
 def _ensure_player_state(data: dict[str, Any], player: str, chronicle: dict[str, Any]) -> dict[str, Any]:
     players = data.setdefault("players", {})
-    st = players.get(player)
+    cid = str(chronicle.get("id") or "san_bartolome")
+    key = _state_key(player, cid)
+    st = players.get(key)
     if not isinstance(st, dict):
         st = {
-            "chronicle_id": chronicle.get("id", "san_bartolome"),
+            "chronicle_id": cid,
             "stage": chronicle.get("initial_stage", "stage_0_start"),
             "unlocked_clues": [],
             "npc_history": {},
             "npc_notes": {},
         }
-        players[player] = st
-    st.setdefault("chronicle_id", chronicle.get("id", "san_bartolome"))
+        players[key] = st
+    st.setdefault("chronicle_id", cid)
     st.setdefault("stage", chronicle.get("initial_stage", "stage_0_start"))
     st["stage"] = _canonical_stage(str(st["stage"]))
     st.setdefault("unlocked_clues", [])
@@ -107,9 +113,10 @@ def _ensure_player_state(data: dict[str, Any], player: str, chronicle: dict[str,
 def get_player_state(player: str, chronicle_id: str = "san_bartolome") -> dict[str, Any]:
     chronicle = _get_chronicle(chronicle_id) or {"id": chronicle_id, "initial_stage": "stage_0_start", "stages": {}}
     stages = chronicle.get("stages") or {}
+    key = _state_key(player, chronicle_id)
     with _memory_lock:
         data = _load_memory_unlocked()
-        st = data.get("players", {}).get(player)
+        st = data.get("players", {}).get(key)
         if not isinstance(st, dict):
             stage = str(chronicle.get("initial_stage", "stage_0_start"))
             return {
@@ -134,9 +141,11 @@ def get_player_state(player: str, chronicle_id: str = "san_bartolome") -> dict[s
 
 def reset_player_state(player: str, chronicle_id: str = "san_bartolome") -> dict[str, Any]:
     chronicle = _get_chronicle(chronicle_id) or {"id": chronicle_id, "initial_stage": "stage_0_start", "stages": {}}
+    key = _state_key(player, chronicle_id)
     with _memory_lock:
         data = _load_memory_unlocked()
         players = data.setdefault("players", {})
+        players.pop(key, None)
         players.pop(player, None)
         _save_memory_unlocked(data)
     stage = str(chronicle.get("initial_stage", "stage_0_start"))
@@ -188,17 +197,43 @@ def _fallback_historical_reply(
     unlocked_clue_obj: dict[str, Any] | None,
     already_unlocked: list[str],
     notes: list[str],
+    is_free_guide: bool = False,
 ) -> str:
     if unlocked_clue_obj is not None:
         return str(unlocked_clue_obj.get("fallback_reply") or "").strip()
 
     norm_msg = _norm(message)
     if message == "__GREET__":
-        return str(npc.get("greeting") or "Acercaros, forastero, si queréis oír la verdad de este lugar.")
+        return str(npc.get("greeting") or "Acercaros, forastero, si queréis oír la historia de este lugar.")
     if message == "__RETURN__":
+        if is_free_guide:
+            return "Encantado de seguir conversando junto a esta placa histórica. ¿Qué otro detalle de este lugar os intriga?"
         if notes:
-            return f"Me alegra volver a veros por aquí, {player}. Recordaba nuestra conversación sobre {notes[-1].rstrip('.')}."
-        return f"De nuevo juntos, {player}. Decidme qué más habéis averiguado."
+            return f"Me alegra volver a veros por aquí, forastero. Recordaba nuestra conversación sobre {notes[-1].rstrip('.')}."
+        return "De nuevo juntos, forastero. Decidme qué más queréis saber."
+
+    if is_free_guide:
+        dossier = [str(x) for x in (npc.get("knowledge_dossier") or []) if str(x).strip()]
+        msg_tokens = {w for w in norm_msg.split() if len(w) >= 4}
+        best_score = -1
+        best_entry = ""
+        for entry in dossier[1:]:
+            if entry.startswith("FUENTE WIKIPEDIA (FR"):
+                continue
+            ne = _norm(entry)
+            score = sum(1 for t in msg_tokens if t in ne)
+            if score > best_score:
+                best_score = score
+                best_entry = entry
+        if not best_entry and len(dossier) > 1:
+            best_entry = dossier[1]
+        if best_entry:
+            # Limpiar prefijo tipo "TITULO: " para que suene natural al hablar
+            if ":" in best_entry[:70]:
+                _, after = best_entry.split(":", 1)
+                best_entry = after.strip()
+            return best_entry[:380]
+        return str(npc.get("greeting") or "Estoy aquí para contaros toda la historia de esta placa parisina.")
 
     if any(k in norm_msg for k in ("coligny", "almirante", "calle", "oratoire", "estatua")):
         return (
@@ -217,7 +252,7 @@ def _fallback_historical_reply(
         )
     if "toque_de_marie" in already_unlocked:
         return (
-            f"Ya sabéis la verdad sobre «Marie», {player}. Cuando las campanas de Saint-Germain rompieron la madrugada del 24 de agosto, "
+            "Ya sabéis la verdad sobre «Marie», forastero. Cuando las campanas de Saint-Germain rompieron la madrugada del 24 de agosto, "
             "los mismos guardias que debían proteger a los hugonotes ejecutaron la orden real."
         )
     return (
@@ -278,14 +313,15 @@ def handle_paris_npc_chat(
         }
 
     stages = chronicle.get("stages") or {}
+    is_free_guide = str(chronicle.get("mode") or "").strip().lower() == "free_guide"
     voice = str(npc.get("voice") or "em_santa")
     voice_speed = float(npc.get("voice_speed") or 0.96)
 
     with _memory_lock:
         mem_data = _load_memory_unlocked()
         p_state = _ensure_player_state(mem_data, player, chronicle)
-        stage_now = str(p_state.get("stage", "stage_0_start"))
-        unlocked = list(p_state.get("unlocked_clues") or [])
+        stage_now = str(p_state.get("stage", chronicle.get("initial_stage", "stage_0_start")))
+        unlocked = [] if is_free_guide else list(p_state.get("unlocked_clues") or [])
         npc_hist_map = p_state["npc_history"]
         history: list[dict[str, str]] = list(npc_hist_map.get(npc_id) or [])
         npc_notes_map = p_state["npc_notes"]
@@ -294,7 +330,7 @@ def handle_paris_npc_chat(
     # Saludo inicial determinista si nunca había hablado con este NPC
     if message == "__GREET__" and len(history) == 0:
         reply_text = clean_speech_fn(str(npc.get("greeting") or ""))
-        new_stage = "stage_1_investigate" if stage_now == "stage_0_start" else stage_now
+        new_stage = stage_now if is_free_guide else ("stage_1_investigate" if stage_now == "stage_0_start" else stage_now)
         with _memory_lock:
             mem_data = _load_memory_unlocked()
             p_state = _ensure_player_state(mem_data, player, chronicle)
@@ -343,24 +379,42 @@ def handle_paris_npc_chat(
     else:
         effective_user_msg = message
 
-    sys_prompt = (
-        f"Eres {npc.get('display_name')} ({npc.get('role_title')}) en «{chronicle.get('title')}».\n"
-        f"Ubicación actual en París: {location or 'Frente a Saint-Germain-l’Auxerrois'}.\n\n"
-        f"DOSSIER HISTÓRICO REAL (NO INVENTES DATOS FUERA DE ESTE RIGOR):\n{dossier_lines}\n\n"
-        f"ACTITUD Y SECRETO:\n{npc.get('secrecy_instructions', '')}\n\n"
-        "ESTADO ACTUAL CON EL FORASTERO:\n"
-        f"- Etapa: {stage_now}\n"
-        f"- Pistas ya descubiertas por el forastero: {clues_txt}\n"
-        f"- Notas de memoria persistente de charlas pasadas: {notes_txt}\n"
-        f"- Pistas aún desbloqueables contigo: {json.dumps(unlockable_list, ensure_ascii=False)}\n\n"
-        "REGLAS OBLIGATORIAS:\n"
-        "1. Responde en español de España natural, claro y expresivo (2 a 3 frases concretas, entre 28 y 58 palabras).\n"
-        "2. Tu texto se lee con voz neuronal Kokoro: pon TODAS las tildes y ñ correctamente. Prohibido markdown, asteriscos, corchetes o emojis.\n"
-        "3. Si las preguntas del jugador encajan con una pista aún bloqueada, pon su id exacto en \"unlock_clue\", haz la revelación dramática y dile claramente al jugador adónde ir después según next_hint/dossier.\n"
-        "4. NUNCA digas «volvéis» ni des la bienvenida de nuevo en medio de una conversación activa; responde directamente a la pregunta del jugador.\n"
-        "Devuelve EXCLUSIVAMENTE JSON válido:\n"
-        '{"reply": "<respuesta en personaje>", "unlock_clue": "<id_pista o vacío>", "mood": "<tense|confessing|solemn>", "memory_note": "<resumen en 1 línea de lo hablado>"}'
-    )
+    if is_free_guide:
+        plaque_title = str(npc.get("plaque_title") or npc.get("role_title") or "")
+        sys_prompt = (
+            f"Eres {npc.get('display_name')} ({npc.get('role_title')}), experto historiador y guía junto a la placa «Panneau Histoire de Paris» («pelle Starck») titulada «{plaque_title}».\n"
+            f"Ubicación actual: {location or npc.get('location') or 'París'}.\n\n"
+            f"DOSSIER HISTÓRICO Y ENCICLOPÉDICO:\n{dossier_lines}\n\n"
+            f"ENFOQUE DIVULGATIVO:\n{npc.get('secrecy_instructions', '')}\n\n"
+            f"MEMORIA DE CONVERSACIÓN CON EL VISITANTE:\n"
+            f"- Notas previas: {notes_txt}\n\n"
+            "REGLAS OBLIGATORIAS:\n"
+            "1. Responde cualquier pregunta del visitante sobre esta placa, su historia, fechas, personajes, normativa municipal, arquitectura o anécdotas del barrio con detalle concreto y ameno en español de España (2 a 4 frases bien construidas, entre 35 y 85 palabras).\n"
+            "2. Tu texto se lee con voz neuronal Kokoro: pon TODAS las tildes y ñ correctamente. Prohibido markdown, asteriscos, corchetes o emojis.\n"
+            "3. Apoya cada fecha o dato en el dossier y en la historia real documentada de París; si te preguntan algo fuera del dossier, relaciónalo con rigor con el lugar sin inventar fechas.\n"
+            "4. NUNCA digas «volvéis» ni repitas saludos a mitad de charla, y NUNCA menciones nombres de usuario de Minecraft.\n"
+            "Devuelve EXCLUSIVAMENTE JSON válido:\n"
+            '{"reply": "<respuesta amplia y clara en personaje>", "unlock_clue": "", "mood": "<enthusiastic|didactic|solemn>", "memory_note": "<resumen en 1 línea de lo comentado>"}'
+        )
+    else:
+        sys_prompt = (
+            f"Eres {npc.get('display_name')} ({npc.get('role_title')}) en «{chronicle.get('title')}».\n"
+            f"Ubicación actual en París: {location or 'Frente a Saint-Germain-l’Auxerrois'}.\n\n"
+            f"DOSSIER HISTÓRICO REAL (NO INVENTES DATOS FUERA DE ESTE RIGOR):\n{dossier_lines}\n\n"
+            f"ACTITUD Y SECRETO:\n{npc.get('secrecy_instructions', '')}\n\n"
+            "ESTADO ACTUAL CON EL FORASTERO:\n"
+            f"- Etapa: {stage_now}\n"
+            f"- Pistas ya descubiertas por el forastero: {clues_txt}\n"
+            f"- Notas de memoria persistente de charlas pasadas: {notes_txt}\n"
+            f"- Pistas aún desbloqueables contigo: {json.dumps(unlockable_list, ensure_ascii=False)}\n\n"
+            "REGLAS OBLIGATORIAS:\n"
+            "1. Responde en español de España natural, claro y expresivo (2 a 3 frases concretas, entre 28 y 58 palabras).\n"
+            "2. Tu texto se lee con voz neuronal Kokoro: pon TODAS las tildes y ñ correctamente. Prohibido markdown, asteriscos, corchetes o emojis.\n"
+            "3. Si las preguntas del jugador encajan con una pista aún bloqueada, pon su id exacto en \"unlock_clue\", haz la revelación dramática y dile claramente al jugador adónde ir después según next_hint/dossier.\n"
+            "4. NUNCA digas «volvéis» ni des la bienvenida de nuevo en medio de una conversación activa; responde directamente a la pregunta del jugador.\n"
+            "Devuelve EXCLUSIVAMENTE JSON válido:\n"
+            '{"reply": "<respuesta en personaje>", "unlock_clue": "<id_pista o vacío>", "mood": "<tense|confessing|solemn>", "memory_note": "<resumen en 1 línea de lo hablado>"}'
+        )
 
     llm_messages: list[dict[str, str]] = [{"role": "system", "content": sys_prompt}]
     for item in history[-10:]:
@@ -382,19 +436,21 @@ def handle_paris_npc_chat(
 
     matched_clue = (
         None
-        if message in ("__GREET__", "__RETURN__")
+        if (is_free_guide or message in ("__GREET__", "__RETURN__"))
         else _match_unlockable_clue(npc, message, unlocked, requested_clue)
     )
 
     if not raw_reply:
         raw_reply = clean_speech_fn(
-            _fallback_historical_reply(npc, player, message, matched_clue, unlocked, notes)
+            _fallback_historical_reply(
+                npc, player, message, matched_clue, unlocked, notes, is_free_guide=is_free_guide
+            )
         )
     elif matched_clue is not None and requested_clue != matched_clue.get("id"):
         # Si el LLM olvidó marcar unlock_clue o su respuesta no incluye el dato clave ni el siguiente paso, reforzamos
         raw_reply = clean_speech_fn(str(matched_clue.get("fallback_reply") or raw_reply))
 
-    new_stage = "stage_1_investigate" if stage_now == "stage_0_start" else stage_now
+    new_stage = stage_now if is_free_guide else ("stage_1_investigate" if stage_now == "stage_0_start" else stage_now)
     unlock_id = ""
     clue_title = ""
     clue_summary = ""

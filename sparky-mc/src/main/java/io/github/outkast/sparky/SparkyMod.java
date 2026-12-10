@@ -367,8 +367,23 @@ public final class SparkyMod implements ModInitializer {
 				.executes(ctx -> withPlayer(ctx, this.parisChronicles::showJournal))
 				.then(Commands.literal("iniciar")
 					.executes(ctx -> withPlayer(ctx, player -> this.parisChronicles.startQuest(player, true))))
+				.then(Commands.literal("placas")
+					.executes(ctx -> withPlayer(ctx, this.parisChronicles::listPlaques)))
+				.then(Commands.literal("lista")
+					.executes(ctx -> withPlayer(ctx, this.parisChronicles::listPlaques)))
 				.then(Commands.literal("ir")
-					.executes(ctx -> withPlayer(ctx, this.parisChronicles::teleportToCurrentObjective)))
+					.executes(ctx -> withPlayer(ctx, this.parisChronicles::teleportToCurrentObjective))
+					.then(Commands.argument("destino", StringArgumentType.greedyString())
+						.executes(ctx -> withPlayer(ctx, player -> this.parisChronicles.teleportToPlaque(
+							player,
+							StringArgumentType.getString(ctx, "destino")
+						)))))
+				.then(Commands.literal("modo")
+					.then(Commands.argument("nombre", StringArgumentType.word())
+						.executes(ctx -> withPlayer(ctx, player -> this.parisChronicles.switchChronicle(
+							player,
+							StringArgumentType.getString(ctx, "nombre")
+						)))))
 				.then(Commands.literal("diario")
 					.executes(ctx -> withPlayer(ctx, this.parisChronicles::showJournal)))
 				.then(Commands.literal("pistas")
