@@ -42,9 +42,9 @@ if hasattr(sys.stdout, "reconfigure"):
 
 MAP_PATH = PARIS_DIR / "paris_plaques_map.png"
 
-# Dominio continuo completo construido (Fases 1–6)
-WORLD_XMIN, WORLD_XMAX = -725, 285
-WORLD_ZMIN, WORLD_ZMAX = -865, 212
+# Dominio continuo completo construido (Fases 1–7: Île de la Cité completa + Hôtel de Ville + Châtelet + Íle Saint-Louis Oeste)
+WORLD_XMIN, WORLD_XMAX = -1265, 565
+WORLD_ZMIN, WORLD_ZMAX = -865, 240
 
 # ARGB firmado 32 bits para #FF0E2D6E (azul esmalte Paris) = 0xFF0E2D6E - 2^32
 PARIS_NAVY_BG = -15848082
@@ -219,6 +219,49 @@ PLAQUES: list[PlaqueSpec] = [
     PlaqueSpec("quai", "QUAI DES ORFÈVRES", "1er ARR.", "36 Quai des Orfèvres", -630, 0, "post", "ns", 64, 1.25),
     PlaqueSpec("street", "BOULEVARD DU PALAIS", "1er / 4e ARR.", "", -432, -245, "post", "ew", 64, 1.30),
     PlaqueSpec("street", "BOULEVARD DU PALAIS", "1er / 4e ARR.", "", -448, -60, "post", "ew", 64, 1.30),
+
+    # --- Fase 7A: Marché aux Fleurs Reine Elizabeth II (índice 88+) ---
+    PlaqueSpec("square", "MARCHÉ AUX FLEURS", "4e ARR.", "Reine Elizabeth II", -264, -195, "post", "ns", 64, 1.30),
+    PlaqueSpec("square", "PLACE LOUIS-LÉPINE", "4e ARR.", "Fontaine Wallace", -258, -204, "post", "ew", 64, 1.20),
+    PlaqueSpec("street", "ALLÉE CÉLESTIN HENNION", "4e ARR.", "Marché aux Oiseaux", -274, -242, "post", "ew", 64, 1.20),
+    PlaqueSpec("street", "ALLÉE CÉLESTIN HENNION", "4e ARR.", "", -274, -182, "post", "ew", 64, 1.20),
+
+    # --- Fase 7B: Punta Oeste (Le Pont Neuf, Henri IV, Place Dauphine, Vert-Galant) ---
+    PlaqueSpec("bridge", "PONT NEUF", "1er / 6e ARR.", "Grand Bras (1607)", -992, -390, "post", "ew", 65, 1.35),
+    PlaqueSpec("bridge", "PONT NEUF", "1er ARR.", "Terre-Plein Henri IV", -1003, -210, "post", "ew", 64, 1.35),
+    PlaqueSpec("bridge", "PONT NEUF", "1er / 6e ARR.", "Petit Bras", -1012, -108, "post", "ew", 65, 1.35),
+    PlaqueSpec("square", "STATUE D'HENRI IV", "1er ARR.", "Pont Neuf · 1614", -1032, -210, "post", "ns", 64, 1.35),
+    PlaqueSpec("square", "SQUARE DU VERT-GALANT", "1er ARR.", "Escalier du Terre-Plein", -1069, -225, "post", "ns", 64, 1.30),
+    PlaqueSpec("square", "SQUARE DU VERT-GALANT", "1er ARR.", "Pointe de la Cité", -1185, -221, "post", "ns", 56, 1.35),
+    PlaqueSpec("square", "PLACE DAUPHINE", "1er ARR.", "Entrée Terre-Plein", -910, -201, "post", "ns", 64, 1.30),
+    PlaqueSpec("square", "PLACE DAUPHINE", "1er ARR.", "Maisons Henri IV", -850, -188, "post", "ns", 64, 1.30),
+    PlaqueSpec("street", "RUE DE HARLAY", "1er ARR.", "", -782, -200, "post", "ew", 64, 1.25),
+    PlaqueSpec("quai", "QUAI DU LOUVRE", "1er ARR.", "Rive Droite", -1060, -460, "post", "ns", 64, 1.25),
+    PlaqueSpec("quai", "QUAI DE LA MÉGISSERIE", "1er ARR.", "Pont Neuf", -920, -465, "post", "ns", 64, 1.25),
+    PlaqueSpec("quai", "QUAI DE CONTI", "6e ARR.", "Rive Gauche", -1085, -49, "post", "ns", 64, 1.25),
+    PlaqueSpec("quai", "QUAI DES GRANDS AUGUSTINS", "6e ARR.", "Rive Gauche", -950, -12, "post", "ns", 64, 1.25),
+    PlaqueSpec("quai", "QUAI DE L'HORLOGE", "1er ARR.", "Île de la Cité", -940, -280, "post", "ns", 64, 1.25),
+    PlaqueSpec("quai", "QUAI DE L'HORLOGE", "1er ARR.", "Tour du Palais", -780, -305, "post", "ns", 64, 1.25),
+    PlaqueSpec("quai", "QUAI DES ORFÈVRES", "1er ARR.", "Île de la Cité", -945, -135, "post", "ns", 64, 1.25),
+    PlaqueSpec("quai", "QUAI DES ORFÈVRES", "1er ARR.", "Palais de Justice", -780, -58, "post", "ns", 64, 1.25),
+
+    # --- Fase 7C: Punta Este (Jean-XXIII, Mémorial, Pont Archevêché, Pont Saint-Louis, Île Saint-Louis) ---
+    PlaqueSpec("square", "SQUARE JEAN-XXIII", "4e ARR.", "Chevet Notre-Dame", 258, 10, "post", "ns", 64, 1.35),
+    PlaqueSpec("square", "SQUARE JEAN-XXIII", "4e ARR.", "Jardin Est", 352, 42, "post", "ns", 64, 1.25),
+    PlaqueSpec("square", "FONTAINE DE LA VIERGE", "4e ARR.", "Néogothique · 1845", 276, 10, "post", "ns", 64, 1.25),
+    PlaqueSpec("quai", "QUAI DE L'ARCHEVÊCHÉ", "4e ARR.", "Pointe Est Cité", 400, -10, "post", "ew", 64, 1.25),
+    PlaqueSpec("quai", "QUAI DE L'ARCHEVÊCHÉ", "4e ARR.", "", 403, 96, "post", "ew", 64, 1.25),
+    PlaqueSpec("square", "SQUARE DE L'ÎLE-DE-FRANCE", "4e ARR.", "", 435, 35, "post", "ns", 64, 1.30),
+    PlaqueSpec("square", "MÉMORIAL DE LA DÉPORTATION", "4e ARR.", "Accès Escalier", 465, 82, "post", "ns", 64, 1.30),
+    PlaqueSpec("square", "MÉMORIAL DE LA DÉPORTATION", "4e ARR.", "Crypte & Proue", 496, 86, "post", "ns", 57, 1.35),
+    PlaqueSpec("bridge", "PONT DE L'ARCHEVÊCHÉ", "4e / 5e ARR.", "Entrée Cité", 405, 118, "post", "ew", 64, 1.30),
+    PlaqueSpec("bridge", "PONT DE L'ARCHEVÊCHÉ", "5e / 4e ARR.", "Entrée Tournelle", 407, 204, "post", "ew", 64, 1.30),
+    PlaqueSpec("bridge", "PONT SAINT-LOUIS", "4e ARR.", "Vers Île de la Cité", 410, -55, "post", "ew", 64, 1.30),
+    PlaqueSpec("bridge", "PONT SAINT-LOUIS", "4e ARR.", "Vers Île Saint-Louis", 474, -115, "post", "ew", 64, 1.30),
+    PlaqueSpec("quai", "QUAI AUX FLEURS", "4e ARR.", "Île de la Cité", 335, -142, "post", "ns", 64, 1.25),
+    PlaqueSpec("quai", "QUAI DE LA TOURNELLE", "5e ARR.", "Rive Gauche", 345, 205, "post", "ns", 64, 1.25),
+    PlaqueSpec("quai", "QUAI DE LA TOURNELLE", "5e ARR.", "Face Mémorial", 465, 217, "post", "ns", 64, 1.25),
+    PlaqueSpec("square", "ÎLE SAINT-LOUIS", "4e ARR.", "Pointe Ouest", 495, -110, "post", "ns", 64, 1.35),
 ]
 
 
@@ -423,6 +466,17 @@ def validate_offline_and_map() -> dict[str, Any]:
         (39, -29, 240, 45, (76, 66, 44), "Notre-Dame"),
         (-720, -474, 285, -320, (24, 62, 108), "Grand Bras Seine"),
         (-720, 45, 285, 165, (24, 62, 108), "Petit Bras Seine"),
+        (-1260, -445, -720, -250, (24, 62, 108), "Grand Bras Oeste"),
+        (-1260, -250, -1080, -90, (24, 62, 108), "Confluencia Vert-Galant"),
+        (-1070, -180, -720, 45, (24, 62, 108), "Petit Bras Oeste"),
+        (-1208, -236, -1075, -194, (38, 72, 46), "Square Vert-Galant"),
+        (-920, -228, -792, -145, (56, 68, 46), "Place Dauphine"),
+        (-306, -312, -243, -168, (46, 76, 54), "Marché aux Fleurs"),
+        (246, -30, 384, 120, (38, 72, 46), "Square Jean-XXIII"),
+        (414, -32, 482, 108, (44, 78, 52), "Square Île-de-France"),
+        (466, 62, 510, 102, (112, 114, 120), "Mémorial Déportation"),
+        (286, 108, 560, 212, (24, 62, 108), "Petit Bras Este"),
+        (396, -240, 560, -40, (66, 60, 48), "Île Saint-Louis O."),
     ]:
         px0, pz0 = to_px(x0, z0)
         px1, pz1 = to_px(x1, z1)

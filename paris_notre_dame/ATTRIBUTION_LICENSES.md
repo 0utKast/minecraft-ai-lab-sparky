@@ -29,3 +29,8 @@ Cumpliendo la **Open Modding Policy** del proyecto, todos los conjuntos de datos
 - **OpenStreetMap API v0.6 (`ODbL 1.0`):** `15265` elementos (`1857` ways) en el corredor Boulevard du Palais -> Conciergerie -> Sainte-Chapelle -> Pont Saint-Michel.
 - **IGN France BD TOPO® v3 (`Licence Ouverte Etalab 2.0`):** `287` polígonos edificados con cotas métricas reales.
 - **Ville de Paris Open Data (`ODbL 1.0`):** `484` árboles (`les-arbres`) y `809` farolas (`eclairage-public`) en un radio de `320 m` sobre la Île de la Cité Oeste.
+
+## Île de la Cité Completa (Fases 7A/7B/7C — Marché aux Fleurs, Pont Neuf, Dauphine, Vert-Galant y Punta Este)
+- **OpenStreetMap API v0.6 (`ODbL 1.0`):** Punta Oeste `6846` elementos (`673` ways) + Punta Este `8317` elementos (`874` ways).
+- **IGN France BD TOPO® v3 (`Licence Ouverte Etalab 2.0`):** `151` polígonos en Punta Oeste + `277` en Punta Este con cotas reales.
+- **Ville de Paris Open Data (`ODbL 1.0`):** `705` árboles (`les-arbres`) y `1027` farolas (`eclairage-public`) en las dos puntas de la isla.
