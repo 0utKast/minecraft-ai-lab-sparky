@@ -8,6 +8,7 @@ import os
 import queue
 import re
 import threading
+import time
 import unicodedata
 from collections import defaultdict, deque
 from concurrent.futures import Future, ThreadPoolExecutor
@@ -354,6 +355,10 @@ class VoiceSpeaker:
         self._ready = False
         self._lock = threading.Lock()
         self._generation = 0
+        self._speaking = False
+        self._current_sentence = ""
+        self._sentence_idx = 0
+        self._sentence_total = 0
         self._worker = threading.Thread(target=self._run_loop, name="sparky-tts", daemon=True)
         self._synth_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="sparky-synth")
         self._started = False
@@ -361,6 +366,16 @@ class VoiceSpeaker:
     @property
     def is_ready(self) -> bool:
         return self._ready
+
+    def status(self) -> dict[str, Any]:
+        with self._lock:
+            return {
+                "speaking": self._speaking,
+                "generation": self._generation,
+                "sentence": self._current_sentence,
+                "index": self._sentence_idx,
+                "total": self._sentence_total,
+            }
 
     def initialize(self) -> bool:
         with self._lock:
@@ -399,6 +414,10 @@ class VoiceSpeaker:
         with self._lock:
             self._generation += 1
             gen = self._generation
+            self._speaking = True
+            self._sentence_idx = 0
+            self._sentence_total = 0
+            self._current_sentence = ""
             while not self._queue.empty():
                 try:
                     self._queue.get_nowait()
@@ -456,6 +475,9 @@ class VoiceSpeaker:
                 sentences = _split_sentences(text)
                 if not sentences:
                     continue
+                with self._lock:
+                    if gen == self._generation:
+                        self._sentence_total = len(sentences)
 
                 # Pipeline synthesis of sentence i+1 while sentence i streams out
                 next_future: Future[tuple[np.ndarray, int]] | None = self._synth_pool.submit(
@@ -472,6 +494,11 @@ class VoiceSpeaker:
 
                     if gen != self._generation:
                         break
+                    with self._lock:
+                        if gen == self._generation:
+                            self._speaking = True
+                            self._current_sentence = sentences[idx]
+                            self._sentence_idx = idx
                     if stream is not None and sr == 24000:
                         self._write_chunked(stream, samples, gen)
                     else:
@@ -486,6 +513,16 @@ class VoiceSpeaker:
                     stream = None
             finally:
                 self._queue.task_done()
+                should_drain = False
+                with self._lock:
+                    if gen == self._generation and self._queue.empty():
+                        should_drain = True
+                if should_drain:
+                    time.sleep(0.25)
+                    with self._lock:
+                        if gen == self._generation and self._queue.empty():
+                            self._speaking = False
+                            self._current_sentence = ""
 
 
 speaker = VoiceSpeaker()
@@ -1146,6 +1183,11 @@ def health() -> dict[str, Any]:
         "kokoro_ready": speaker.is_ready,
         "tts_disabled": TTS_DISABLED,
     }
+
+
+@app.get("/tts/status")
+def tts_status() -> dict[str, Any]:
+    return speaker.status()
 
 
 @app.post("/chat", response_model=ChatResponse)

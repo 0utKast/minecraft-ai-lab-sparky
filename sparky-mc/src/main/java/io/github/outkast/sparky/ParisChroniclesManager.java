@@ -291,6 +291,7 @@ public final class ParisChroniclesManager {
 			return;
 		}
 		this.activeChronicleId = resolvedId;
+		SparkySubtitleState.clearDialogue();
 		discardParisEntities(player.level());
 		this.npcs.clear();
 		this.bellSequences.clear();
@@ -614,6 +615,13 @@ public final class ParisChroniclesManager {
 		double dx = t.x() - player.getX();
 		double dz = t.z() - player.getZ();
 		double dist = Math.hypot(dx, dz);
+		if (this.chronicle.freeGuide()) {
+			SparkySubtitleState.showNotice(
+				String.format(Locale.ROOT, "🧭 %s (%.0f m %s)", t.label(), dist, cardinalDir(dx, dz)),
+				3500L
+			);
+			return;
+		}
 		sendChronicleBanner(
 			player,
 			String.format(Locale.ROOT, "La brújula apunta hacia %s (%.0f m %s). Sigue las chispas doradas o usa /paris ir.",
@@ -821,6 +829,11 @@ public final class ParisChroniclesManager {
 		ensureOrUpdateCompass(player, t);
 		spawnOrRebindNpcs(player.level(), false);
 		player.level().playSound(null, player.blockPosition(), SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.NEUTRAL, 0.85f, 1.15f);
+		if (this.chronicle.freeGuide()) {
+			SparkySubtitleState.clearDialogue();
+			SparkySubtitleState.showNotice("📍 " + t.label() + " · Pulsa LT para hablar", 3500L);
+			return;
+		}
 		sendChronicleBanner(player, "Placa: " + t.label() + " · Pulsa LT sobre el cronista y pregunta cuanto quieras.", ChatFormatting.AQUA);
 		sendActionBarCompass(player, session);
 	}
@@ -874,7 +887,9 @@ public final class ParisChroniclesManager {
 					.withClickEvent(new ClickEvent.RunCommand("/paris placas todas"))
 					.withHoverEvent(new HoverEvent.ShowText(Component.literal("Mostrar las placas de todos los quartiers").withStyle(ChatFormatting.YELLOW))));
 			player.sendSystemMessage(allBtn);
-			sendActionBarCompass(player, session);
+			if (!this.chronicle.freeGuide()) {
+				sendActionBarCompass(player, session);
+			}
 			return;
 		}
 
@@ -898,7 +913,9 @@ public final class ParisChroniclesManager {
 				.withClickEvent(new ClickEvent.RunCommand("/paris placas"))
 				.withHoverEvent(new HoverEvent.ShowText(Component.literal("Filtrar por tu quartier administrativo actual").withStyle(ChatFormatting.GRAY))));
 		player.sendSystemMessage(localBtn);
-		sendActionBarCompass(player, session);
+		if (!this.chronicle.freeGuide()) {
+			sendActionBarCompass(player, session);
+		}
 	}
 
 	private Component buildClickablePlaqueLine(ServerPlayer player, NpcDef def) {
@@ -935,6 +952,7 @@ public final class ParisChroniclesManager {
 			loadChronicleDefinition();
 		}
 		ServerLevel level = player.level();
+		SparkySubtitleState.clearDialogue();
 		discardParisEntities(level);
 		this.npcs.clear();
 		this.bellSequences.clear();
@@ -961,6 +979,7 @@ public final class ParisChroniclesManager {
 
 	public synchronized void stopQuest(ServerLevel level, ServerPlayer requester) {
 		this.active = false;
+		SparkySubtitleState.clearDialogue();
 		this.bellSequences.clear();
 		this.pendingReveals.clear();
 		discardParisEntities(level);
@@ -1083,10 +1102,19 @@ public final class ParisChroniclesManager {
 			this.pendingReveals.removeAll(fired);
 		}
 
+		if (serverTick % 10L == 0L && SparkySubtitleState.isDialogueActive()) {
+			this.brainClient.fetchTtsStatusAsync().thenAccept(st -> {
+				if (st.connected()) {
+					SparkySubtitleState.updateFromTts(st.speaking(), st.sentence());
+				}
+			});
+		}
+
 		// Subtítulos sincronizados o brújula dinámica cada 5 ticks + seguimiento de alejamiento cada 20 ticks
 		if (serverTick % 5L == 0L) {
 			boolean emitTrail = (serverTick % 15L == 0L);
 			boolean checkAway = (serverTick % 20L == 0L);
+			boolean freeGuideMode = this.chronicle.freeGuide();
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				PlayerSession session = getOrCreateSession(player.getUUID());
 				if (checkAway) {
@@ -1101,15 +1129,17 @@ public final class ParisChroniclesManager {
 						}
 					}
 				}
-				NpcRuntime speakingNpc = findActiveSpeakerFor(player.getUUID(), serverTick);
-				if (speakingNpc != null) {
-					sendSpeakingActionBar(player, speakingNpc, serverTick);
-				} else if (session.proximityTriggered) {
-					sendActionBarCompass(player, session);
-					if (emitTrail) {
-						StageTarget t = resolveTarget(player, session);
-						if (t != null) {
-							spawnGuideTrail(player.level(), player, t, false);
+				if (!freeGuideMode) {
+					NpcRuntime speakingNpc = findActiveSpeakerFor(player.getUUID(), serverTick);
+					if (speakingNpc != null) {
+						sendSpeakingActionBar(player, speakingNpc, serverTick);
+					} else if (session.proximityTriggered) {
+						sendActionBarCompass(player, session);
+						if (emitTrail) {
+							StageTarget t = resolveTarget(player, session);
+							if (t != null) {
+								spawnGuideTrail(player.level(), player, t, false);
+							}
 						}
 					}
 				}
@@ -1152,6 +1182,8 @@ public final class ParisChroniclesManager {
 		if (session.spokenNpcsSession.contains(npcId)) {
 			if (session.leftAreaNpcs.remove(npcId)) {
 				dispatchHistoricalDialogue(player, rt, "__RETURN__");
+			} else if (this.chronicle.freeGuide()) {
+				SparkySubtitleState.showNotice("💬 " + rt.def.displayName() + " te escucha: escribe tu pregunta en el chat", 3200L);
 			} else {
 				player.sendSystemMessage(
 					Component.literal("💬 " + rt.def.displayName() + " te escucha: escribe tu pregunta en el chat.")
@@ -1286,6 +1318,18 @@ public final class ParisChroniclesManager {
 				}
 
 				long durationTicks = Math.max(120L, Math.round(speechSecs * 20.0));
+				SparkySubtitleState.showDialogue(
+					liveRt.def.displayName(),
+					liveRt.def.roleTitle(),
+					colorArgb(liveRt.def.color()),
+					replyText,
+					speechSecs
+				);
+
+				if (this.chronicle.freeGuide()) {
+					return;
+				}
+
 				liveRt.speechText = replyText;
 				liveRt.speechSentences = splitSentences(replyText);
 				liveRt.speechStartTick = this.tickNow;
@@ -1420,7 +1464,15 @@ public final class ParisChroniclesManager {
 			}
 			configureNpcEntity(level, found, def, idTag);
 			rt.entity = found;
-			if (rt.bubble == null || rt.bubble.isRemoved()) {
+			if (this.chronicle.freeGuide()) {
+				if (rt.bubble != null && !rt.bubble.isRemoved()) {
+					rt.bubble.discard();
+				}
+				rt.bubble = null;
+				for (Display.TextDisplay d : level.getEntitiesOfClass(Display.TextDisplay.class, searchBox, e -> e.entityTags().contains(PARIS_BUBBLE_TAG))) {
+					d.discard();
+				}
+			} else if (rt.bubble == null || rt.bubble.isRemoved()) {
 				rt.bubble = spawnOrReplaceBubble(level, rt);
 			} else {
 				updateNpcBubble(level, rt);
@@ -1462,7 +1514,7 @@ public final class ParisChroniclesManager {
 		if (rt.bubble != null && !rt.bubble.isRemoved()) {
 			rt.bubble.discard();
 		}
-		if (rt.entity == null) {
+		if (rt.entity == null || (this.chronicle != null && this.chronicle.freeGuide())) {
 			return null;
 		}
 		Display.TextDisplay display = EntityTypes.TEXT_DISPLAY.create(level, EntitySpawnReason.COMMAND);
@@ -1485,6 +1537,13 @@ public final class ParisChroniclesManager {
 	}
 
 	private void updateNpcBubble(ServerLevel level, NpcRuntime rt) {
+		if (this.chronicle != null && this.chronicle.freeGuide()) {
+			if (rt.bubble != null && !rt.bubble.isRemoved()) {
+				rt.bubble.discard();
+				rt.bubble = null;
+			}
+			return;
+		}
 		if (rt.entity == null || !rt.entity.isAlive()) {
 			return;
 		}
@@ -1882,6 +1941,21 @@ public final class ParisChroniclesManager {
 			return fallback;
 		}
 		return obj.get(key).getAsString();
+	}
+
+	private static int colorArgb(ChatFormatting c) {
+		if (c == null) {
+			return 0xFFFFAA00;
+		}
+		return switch (c) {
+			case GREEN -> 0xFF55FF55;
+			case AQUA -> 0xFF55FFFF;
+			case LIGHT_PURPLE -> 0xFFFF77FF;
+			case YELLOW -> 0xFFFFFF55;
+			case RED -> 0xFFFF5555;
+			case BLUE -> 0xFF5599FF;
+			default -> 0xFFFFAA00;
+		};
 	}
 
 	private static ChatFormatting parseColor(String name) {

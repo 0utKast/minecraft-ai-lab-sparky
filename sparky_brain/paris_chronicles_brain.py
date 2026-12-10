@@ -340,7 +340,7 @@ def handle_paris_npc_chat(
             p_state["npc_history"][npc_id] = h_list[-24:]
             _save_memory_unlocked(mem_data)
             turns = len(p_state["npc_history"][npc_id])
-        greet_secs = round(max(6.0, len(reply_text.split()) / (2.05 * max(0.75, voice_speed)) + 2.4), 1)
+        greet_secs = round(max(10.0, len(reply_text.split()) / (1.55 * max(0.75, voice_speed)) + 4.0), 1)
         return {
             "ok": True,
             "reply": reply_text,
@@ -492,7 +492,7 @@ def handle_paris_npc_chat(
         turns = len(p_state["npc_history"][npc_id])
 
     words = max(1, len(raw_reply.split()))
-    speech_secs = round(max(6.0, words / (2.05 * max(0.75, voice_speed)) + 2.4), 1)
+    speech_secs = round(max(10.0, words / (1.55 * max(0.75, voice_speed)) + 4.0), 1)
     return {
         "ok": True,
         "reply": raw_reply,

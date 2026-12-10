@@ -48,6 +48,8 @@ public final class SparkyClientMod implements ClientModInitializer {
 			return future;
 		});
 
+		SparkySubtitleHud.register();
+
 		panelKeyMapping = KeyMappingHelper.registerKeyMapping(
 			new KeyMapping("key.sparky.panel", InputConstants.KEY_K, KeyMapping.Category.MISC)
 		);

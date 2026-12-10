@@ -24,6 +24,7 @@ public final class SparkyBrainClient {
 	private static final URI NPC_CHAT_URI = URI.create("http://127.0.0.1:8765/npc/chat");
 	private static final URI PARIS_NPC_CHAT_URI = URI.create("http://127.0.0.1:8765/paris/npc/chat");
 	private static final String PARIS_BASE_URL = "http://127.0.0.1:8765/paris";
+	private static final URI TTS_STATUS_URI = URI.create("http://127.0.0.1:8765/tts/status");
 	private static final URI SPEAK_URI = URI.create("http://127.0.0.1:8765/speak");
 	private static final Duration CONNECT_TIMEOUT = Duration.ofMillis(1200);
 	private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(30);
@@ -64,6 +65,19 @@ public final class SparkyBrainClient {
 	) {
 		public static ParisBrainResponse offline() {
 			return new ParisBrainResponse(false, "", "", "", "", "", "", "", "", "", 8.0, List.of(), false, 0);
+		}
+	}
+
+	public record TtsStatus(
+		boolean connected,
+		boolean speaking,
+		int generation,
+		String sentence,
+		int index,
+		int total
+	) {
+		public static TtsStatus idle() {
+			return new TtsStatus(false, false, 0, "", 0, 0);
 		}
 	}
 
@@ -267,6 +281,27 @@ public final class SparkyBrainClient {
 		return this.httpClient.sendAsync(request, HttpResponse.BodyHandlers.discarding())
 			.thenApply(resp -> resp.statusCode() >= 200 && resp.statusCode() < 300)
 			.exceptionally(ex -> false);
+	}
+
+	public CompletableFuture<TtsStatus> fetchTtsStatusAsync() {
+		HttpRequest request = HttpRequest.newBuilder(TTS_STATUS_URI)
+			.timeout(Duration.ofMillis(900))
+			.GET()
+			.build();
+		return this.httpClient.sendAsync(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8))
+			.thenApply(resp -> {
+				if (resp.statusCode() < 200 || resp.statusCode() >= 300) {
+					return TtsStatus.idle();
+				}
+				JsonObject obj = JsonParser.parseString(resp.body()).getAsJsonObject();
+				boolean speaking = obj.has("speaking") && obj.get("speaking").getAsBoolean();
+				int gen = getInt(obj, "generation", 0);
+				String sentence = getStr(obj, "sentence", "");
+				int idx = getInt(obj, "index", 0);
+				int total = getInt(obj, "total", 0);
+				return new TtsStatus(true, speaking, gen, sentence, idx, total);
+			})
+			.exceptionally(ex -> TtsStatus.idle());
 	}
 
 	/**
