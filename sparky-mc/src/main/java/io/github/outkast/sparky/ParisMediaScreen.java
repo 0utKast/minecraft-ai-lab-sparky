@@ -28,6 +28,11 @@ import java.util.stream.Stream;
  */
 public final class ParisMediaScreen extends Screen {
 	private static final Identifier MEDIA_TEX_ID = Identifier.fromNamespaceAndPath("sparky", "paris_media_viewer");
+	private static volatile boolean viewerOpen = false;
+
+	public static boolean isViewerOpen() {
+		return viewerOpen;
+	}
 
 	private final ParisMediaCatalog.PlaqueMedia plaque;
 	private int itemIndex = 0;
@@ -68,6 +73,7 @@ public final class ParisMediaScreen extends Screen {
 
 	@Override
 	protected void init() {
+		viewerOpen = true;
 		this.clearWidgets();
 		this.panelWidth = Math.min(620, this.width - 20);
 		this.panelHeight = Math.min(370, this.height - 16);
@@ -143,9 +149,26 @@ public final class ParisMediaScreen extends Screen {
 		loadCurrentMedia();
 	}
 
+	private int firstVideoIndex() {
+		List<ParisMediaCatalog.MediaItem> items = this.plaque.items();
+		for (int i = 0; i < items.size(); i++) {
+			if (items.get(i).isVideo()) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
 	private void togglePlay() {
 		ParisMediaCatalog.MediaItem item = currentItem();
 		if (item == null || !item.isVideo()) {
+			int vidIdx = firstVideoIndex();
+			if (vidIdx >= 0 && vidIdx != this.itemIndex) {
+				this.itemIndex = vidIdx;
+				this.playing = true;
+				updateButtonStates();
+				loadCurrentMedia();
+			}
 			return;
 		}
 		this.playing = !this.playing;
@@ -163,9 +186,11 @@ public final class ParisMediaScreen extends Screen {
 		}
 		ParisMediaCatalog.MediaItem item = currentItem();
 		boolean isVid = item != null && item.isVideo();
+		boolean hasAnyVideo = firstVideoIndex() >= 0;
 		if (this.playPauseBtn != null) {
-			this.playPauseBtn.active = isVid;
-			this.playPauseBtn.setMessage(Component.literal(isVid ? (this.playing ? "⏸ Pausa" : "▶ Play") : "📷 Foto"));
+			this.playPauseBtn.active = isVid || hasAnyVideo;
+			String label = isVid ? (this.playing ? "⏸ Pausa" : "▶ Play") : (hasAnyVideo ? "🎬 Ver vídeo" : "📷 Foto");
+			this.playPauseBtn.setMessage(Component.literal(label));
 		}
 		if (this.youtubeBtn != null) {
 			String url = item != null && !item.url().isBlank() ? item.url() : this.plaque.youtubeUrl();
@@ -418,6 +443,7 @@ public final class ParisMediaScreen extends Screen {
 
 	@Override
 	public void onClose() {
+		viewerOpen = false;
 		this.closed = true;
 		releaseCurrentMedia();
 		super.onClose();

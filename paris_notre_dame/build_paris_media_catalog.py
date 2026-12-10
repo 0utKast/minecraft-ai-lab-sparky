@@ -169,33 +169,97 @@ def build_video_clip_frames(commons_file: str, clip_dir: Path, start_sec: int = 
     lic = (meta.get("LicenseShortName") or {}).get("value", "Wikimedia Commons")
 
     tmp_video = clip_dir.parent / "_tmp_clip.webm"
-    print(f"  [Descargando clip] {commons_file} ({ii.get('size', 0) // (1024 * 1024)} MB)...", flush=True)
-    tmp_video.write_bytes(_download_bytes(url))
-    try:
-        cmd = [
-            "ffmpeg",
-            "-y",
-            "-hide_banner",
-            "-loglevel",
-            "error",
-            "-ss",
-            str(start_sec),
-            "-t",
-            str(dur_sec),
-            "-i",
-            str(tmp_video),
-            "-vf",
-            f"fps={fps},scale=640:360:flags=lanczos",
-            str(clip_dir / "frame_%03d.png"),
-        ]
-        subprocess.run(cmd, check=True)
-    finally:
-        if tmp_video.is_file():
-            tmp_video.unlink()
+    file_size = int(ii.get("size", 0) or 0)
+    print(f"  [Extrayendo clip] {commons_file} ({file_size // (1024 * 1024)} MB)...", flush=True)
+    streamed = False
+    if file_size > 45 * 1024 * 1024:
+        try:
+            cmd_stream = [
+                "ffmpeg",
+                "-y",
+                "-hide_banner",
+                "-loglevel",
+                "error",
+                "-user_agent",
+                HEADERS["User-Agent"],
+                "-ss",
+                str(start_sec),
+                "-t",
+                str(dur_sec),
+                "-i",
+                url,
+                "-vf",
+                f"fps={fps},scale=640:360:flags=lanczos",
+                str(clip_dir / "frame_%03d.png"),
+            ]
+            subprocess.run(cmd_stream, check=True, timeout=45)
+            if len(list(clip_dir.glob("frame_*.png"))) >= 40:
+                streamed = True
+        except Exception as exc:
+            print(f"  [Streaming fallback -> pan/archivo] {exc}", flush=True)
+
+    if not streamed:
+        if file_size > 60 * 1024 * 1024:
+            raise RuntimeError(f"Vídeo demasiado grande ({file_size // (1024*1024)} MB) sin streaming HTTP rápido: {commons_file}")
+        tmp_video.write_bytes(_download_bytes(url))
+        try:
+            cmd = [
+                "ffmpeg",
+                "-y",
+                "-hide_banner",
+                "-loglevel",
+                "error",
+                "-ss",
+                str(start_sec),
+                "-t",
+                str(dur_sec),
+                "-i",
+                str(tmp_video),
+                "-vf",
+                f"fps={fps},scale=640:360:flags=lanczos",
+                str(clip_dir / "frame_%03d.png"),
+            ]
+            subprocess.run(cmd, check=True, timeout=60)
+        finally:
+            if tmp_video.is_file():
+                tmp_video.unlink()
 
     frames = sorted(clip_dir.glob("frame_*.png"))
     print(f"  [CLIP OK] {clip_dir.relative_to(MEDIA_DIR)} -> {len(frames)} fotogramas PNG @ {fps} fps")
     return f"Wikimedia Commons Video · {lic} ({title_clean})"
+
+
+def build_pan_video_clip_from_photos(photo_paths: list[Path], clip_dir: Path, fps: int = 10) -> str:
+    """Genera un clip fluido de 8 s (80 fotogramas @ 10 fps) recorriendo fotos reales HD 2025/2026."""
+    clip_dir.mkdir(parents=True, exist_ok=True)
+    existing = sorted(clip_dir.glob("frame_*.png"))
+    if len(existing) >= 75:
+        return "Wikimedia Commons · Clip animado sobre fotografías reales 2025–2026"
+
+    part_dirs: list[Path] = []
+    for idx, src in enumerate(photo_paths, start=1):
+        sub = clip_dir / f"_part{idx}"
+        sub.mkdir(parents=True, exist_ok=True)
+        vf = (
+            "scale=960:540:force_original_aspect_ratio=increase,"
+            "crop=960:540,"
+            f"zoompan=z='min(1.16,1.0+0.004*on)':d=40:x='iw/2-(iw/zoom/2)+on*1.2':y='ih/2-(ih/zoom/2)':s=640x360:fps={fps}"
+        )
+        subprocess.run(
+            ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-loop", "1", "-i", str(src), "-vf", vf, "-frames:v", "40", str(sub / "f_%03d.png")],
+            check=True,
+        )
+        part_dirs.append(sub)
+
+    frame_num = 0
+    for sub in part_dirs:
+        for f in sorted(sub.glob("f_*.png")):
+            frame_num += 1
+            f.replace(clip_dir / f"frame_{frame_num:03d}.png")
+        sub.rmdir()
+
+    print(f"  [CLIP PAN OK] {clip_dir.relative_to(MEDIA_DIR)} -> {frame_num} fotogramas PNG @ {fps} fps")
+    return "Wikimedia Commons · Clip animado sobre fotografías reales 2025–2026"
 
 
 PLAQUE_SPECS: list[dict[str, Any]] = [
@@ -314,6 +378,25 @@ PLAQUE_SPECS: list[dict[str, Any]] = [
                 "caption": "Lámina histórica conservada en el Museo Carnavalet cuando se abrió la Avenue Victoria junto a Place du Châtelet.",
                 "url": "https://www.youtube.com/results?search_query=Chambre+des+notaires+Chatelet+Paris",
             },
+            {
+                "type": "photo_pan_clip",
+                "dir_out": "clip_01_notaires_tour",
+                "sources": ["photo_01_notaires_2025.png", "photo_03_rue_saint_denis_2026.png"],
+                "fps": 10,
+                "title": "🎬 Recorrido animado actual: Chambre des Notaires (2025) y Rue Saint-Denis (2026)",
+                "caption": "Clip de vídeo corto generado sobre las fotografías actuales en HD para ver al detalle el edificio real y la entrada de la calle sin salir de Minecraft.",
+                "url": "https://www.youtube.com/results?search_query=Rue+Saint+Denis+Chatelet+Paris+walk+4K",
+            },
+            {
+                "type": "video_frames",
+                "dir_out": "clip_02_saint_denis_archivo",
+                "commons_video": "File:Boulevards des Italiens, Saint-Martin et Saint-Denis - AI122536.webm",
+                "start_sec": 12,
+                "fps": 10,
+                "title": "🎬 Cine histórico de archivo: París y el eje Saint-Denis (Archives de la Planète)",
+                "caption": "Filmación auténtica de época en París (Dominio Público, Museo Albert-Kahn) de la misma etapa en que la ciudad completaba la electrificación de 1914.",
+                "url": "https://www.youtube.com/results?search_query=Paris+1900+boulevard+Saint+Denis+archive",
+            },
         ],
     },
     {
@@ -340,6 +423,16 @@ PLAQUE_SPECS: list[dict[str, Any]] = [
                 "caption": "Placa «Histoire de Paris» junto al Pont-Neuf recordando la historia de los libreros del Sena desde 1606 y la ordenanza de 1859.",
                 "url": "https://www.youtube.com/results?search_query=Bouquinistes+Quai+du+Louvre+Paris",
             },
+            {
+                "type": "video_frames",
+                "dir_out": "clip_01_pont_neuf",
+                "commons_video": "File:Le Pont Neuf, le Palais de Justice, la place de la Concorde et la place de la République - AI83954.webm",
+                "start_sec": 4,
+                "fps": 10,
+                "title": "🎬 Vídeo de archivo: Pont-Neuf, Palais de Justice y los muelles del Sena",
+                "caption": "Metraje histórico de dominio público (Archives de la Planète) del Pont-Neuf, el Palais de Justice y la vida junto al Sena.",
+                "url": "https://www.youtube.com/results?search_query=Bouquinistes+Pont+Neuf+Paris+walk+4K",
+            },
         ],
     },
     {
@@ -365,6 +458,16 @@ PLAQUE_SPECS: list[dict[str, Any]] = [
                 "title": "Placa oficial real en la entrada del Square",
                 "caption": "Placa histórica del 1er arrondissement junto a la bajada desde el Pont-Neuf y la estatua ecuestre de Enrique IV.",
                 "url": "https://www.youtube.com/results?search_query=Henri+IV+Pont+Neuf+Paris",
+            },
+            {
+                "type": "video_frames",
+                "shared_dir": "bouquinistes/clip_01_pont_neuf",
+                "commons_video": "File:Le Pont Neuf, le Palais de Justice, la place de la Concorde et la place de la République - AI83954.webm",
+                "start_sec": 4,
+                "fps": 10,
+                "title": "🎬 Vídeo de archivo: el Pont-Neuf y la proa de la Cité",
+                "caption": "Metraje histórico de dominio público (Archives de la Planète) del Pont-Neuf, la proa de la Île de la Cité y el Square du Vert-Galant.",
+                "url": "https://www.youtube.com/results?search_query=Square+du+Vert+Galant+Pont+Neuf+Paris+walk+4K",
             },
         ],
     },
@@ -448,9 +551,26 @@ def main() -> None:
                     }
                 )
             elif item["type"] == "video_frames":
+                cdir = (MEDIA_DIR / item["shared_dir"]) if "shared_dir" in item else (pdir / item["dir_out"])
+                fps = int(item.get("fps", 10))
+                start_sec = int(item.get("start_sec", 4))
+                credit = build_video_clip_frames(item["commons_video"], cdir, start_sec=start_sec, fps=fps)
+                items_out.append(
+                    {
+                        "type": "video_frames",
+                        "title": item["title"],
+                        "caption": item["caption"],
+                        "credit": credit,
+                        "path": str(cdir),
+                        "fps": fps,
+                        "url": item.get("url") or spec["youtube_url"],
+                    }
+                )
+            elif item["type"] == "photo_pan_clip":
                 cdir = pdir / item["dir_out"]
                 fps = int(item.get("fps", 10))
-                credit = build_video_clip_frames(item["commons_video"], cdir, fps=fps)
+                src_paths = [pdir / fn for fn in item["sources"]]
+                credit = build_pan_video_clip_from_photos(src_paths, cdir, fps=fps)
                 items_out.append(
                     {
                         "type": "video_frames",

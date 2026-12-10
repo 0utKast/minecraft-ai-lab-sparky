@@ -38,7 +38,8 @@ public final class SparkySubtitleHud {
 			return;
 		}
 		SparkySubtitleState.Snapshot snap = SparkySubtitleState.snapshot();
-		if (!snap.dialogueActive() && !snap.noticeActive()) {
+		boolean hideProx = ParisMediaScreen.isViewerOpen();
+		if (!snap.dialogueActive() && !snap.noticeActive() && (!snap.proximityActive() || hideProx)) {
 			return;
 		}
 
@@ -53,6 +54,8 @@ public final class SparkySubtitleHud {
 			renderDialogueBox(gui, font, screenW, screenH, snap);
 		} else if (snap.noticeActive()) {
 			renderNoticePill(gui, font, screenW, screenH, snap.noticeText(), snap.noticeAccentArgb());
+		} else if (snap.proximityActive() && !hideProx) {
+			renderNoticePill(gui, font, screenW, screenH, snap.proximityText(), snap.proximityAccentArgb());
 		}
 	}
 

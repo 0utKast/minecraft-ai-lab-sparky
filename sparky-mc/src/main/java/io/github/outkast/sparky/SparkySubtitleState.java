@@ -13,7 +13,10 @@ public final class SparkySubtitleState {
 		String displayText,
 		boolean noticeActive,
 		String noticeText,
-		int noticeAccentArgb
+		int noticeAccentArgb,
+		boolean proximityActive,
+		String proximityText,
+		int proximityAccentArgb
 	) {
 	}
 
@@ -34,6 +37,9 @@ public final class SparkySubtitleState {
 	private static String noticeText = "";
 	private static int noticeAccentArgb = 0xFF5CE6A0;
 	private static long noticeUntilMs = 0L;
+
+	private static String proximityHintText = "";
+	private static int proximityHintAccentArgb = 0xFFF5C85C;
 
 	private SparkySubtitleState() {
 	}
@@ -121,6 +127,14 @@ public final class SparkySubtitleState {
 		}
 	}
 
+	public static void setProximityHint(String text, int accentArgb) {
+		String clean = text == null ? "" : text.trim();
+		synchronized (LOCK) {
+			proximityHintText = clean;
+			proximityHintAccentArgb = accentArgb;
+		}
+	}
+
 	public static Snapshot snapshot() {
 		long now = System.currentTimeMillis();
 		synchronized (LOCK) {
@@ -134,15 +148,20 @@ public final class SparkySubtitleState {
 				noticeText = "";
 			}
 			String shown = activeSentence.isEmpty() ? fullText : activeSentence;
+			boolean showNotice = !dialogueActive && noticeActive;
+			boolean showProx = !dialogueActive && !showNotice && !proximityHintText.isEmpty();
 			return new Snapshot(
 				dialogueActive,
 				speakerName,
 				roleTitle,
 				accentColorArgb,
 				shown,
-				!dialogueActive && noticeActive,
+				showNotice,
 				noticeText,
-				noticeAccentArgb
+				noticeAccentArgb,
+				showProx,
+				proximityHintText,
+				proximityHintAccentArgb
 			);
 		}
 	}

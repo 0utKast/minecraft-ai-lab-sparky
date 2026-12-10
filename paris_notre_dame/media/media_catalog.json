@@ -123,6 +123,24 @@
           "credit": "Wikimedia Commons (Chambre des notaires. G.39002(1).jpg)",
           "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\eclairage_public\\photo_06_gravure_1857.png",
           "url": "https://www.youtube.com/results?search_query=Chambre+des+notaires+Chatelet+Paris"
+        },
+        {
+          "type": "video_frames",
+          "title": "🎬 Recorrido animado actual: Chambre des Notaires (2025) y Rue Saint-Denis (2026)",
+          "caption": "Clip de vídeo corto generado sobre las fotografías actuales en HD para ver al detalle el edificio real y la entrada de la calle sin salir de Minecraft.",
+          "credit": "Wikimedia Commons · Clip animado sobre fotografías reales 2025–2026",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\eclairage_public\\clip_01_notaires_tour",
+          "fps": 10,
+          "url": "https://www.youtube.com/results?search_query=Rue+Saint+Denis+Chatelet+Paris+walk+4K"
+        },
+        {
+          "type": "video_frames",
+          "title": "🎬 Cine histórico de archivo: París y el eje Saint-Denis (Archives de la Planète)",
+          "caption": "Filmación auténtica de época en París (Dominio Público, Museo Albert-Kahn) de la misma etapa en que la ciudad completaba la electrificación de 1914.",
+          "credit": "Wikimedia Commons Video · CC (Boulevards des Italiens, Saint-Martin et Saint-Denis - AI122536.webm)",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\eclairage_public\\clip_02_saint_denis_archivo",
+          "fps": 10,
+          "url": "https://www.youtube.com/results?search_query=Paris+1900+boulevard+Saint+Denis+archive"
         }
       ]
     },
@@ -153,6 +171,15 @@
           "credit": "Wikimedia Commons (Panneau Les Bouquinistes-Quai du Louvre.jpg)",
           "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\bouquinistes\\photo_02_plaque.png",
           "url": "https://www.youtube.com/results?search_query=Bouquinistes+Quai+du+Louvre+Paris"
+        },
+        {
+          "type": "video_frames",
+          "title": "🎬 Vídeo de archivo: Pont-Neuf, Palais de Justice y los muelles del Sena",
+          "caption": "Metraje histórico de dominio público (Archives de la Planète) del Pont-Neuf, el Palais de Justice y la vida junto al Sena.",
+          "credit": "Wikimedia Commons Video · CC0 (Le Pont Neuf, le Palais de Justice, la place de la Concorde et la place de la République - AI83954.webm)",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\bouquinistes\\clip_01_pont_neuf",
+          "fps": 10,
+          "url": "https://www.youtube.com/results?search_query=Bouquinistes+Pont+Neuf+Paris+walk+4K"
         }
       ]
     },
@@ -183,6 +210,15 @@
           "credit": "Wikimedia Commons (Panneau square Vert-Galant.jpg)",
           "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\vert_galant\\photo_02_plaque.png",
           "url": "https://www.youtube.com/results?search_query=Henri+IV+Pont+Neuf+Paris"
+        },
+        {
+          "type": "video_frames",
+          "title": "🎬 Vídeo de archivo: el Pont-Neuf y la proa de la Cité",
+          "caption": "Metraje histórico de dominio público (Archives de la Planète) del Pont-Neuf, la proa de la Île de la Cité y el Square du Vert-Galant.",
+          "credit": "Wikimedia Commons Video · CC (Le Pont Neuf, le Palais de Justice, la place de la Concorde et la place de la République - AI83954.webm)",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\bouquinistes\\clip_01_pont_neuf",
+          "fps": 10,
+          "url": "https://www.youtube.com/results?search_query=Square+du+Vert+Galant+Pont+Neuf+Paris+walk+4K"
         }
       ]
     },
@@ -240,7 +276,7 @@
           "type": "image",
           "title": "Placa oficial real de la Tour de Nesle",
           "caption": "Placa junto al Quai de Conti conmemorando la torre medieval, su cadena defensiva sobre el Sena y el célebre drama de 1314.",
-          "credit": "Wikimedia Commons · CC BY-SA 4.0 (Tour de Nesle pelle.png)",
+          "credit": "Wikimedia Commons (Tour de Nesle pelle.png)",
           "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\nesle\\photo_02_plaque.png",
           "url": "https://www.youtube.com/results?search_query=La+Tour+de+Nesle+histoire+Paris"
         }

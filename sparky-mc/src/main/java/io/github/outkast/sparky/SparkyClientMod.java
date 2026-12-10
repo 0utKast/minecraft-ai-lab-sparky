@@ -17,6 +17,7 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.item.ItemStack;
 
 import java.net.URI;
@@ -26,6 +27,7 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.time.Duration;
+import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -49,6 +51,8 @@ public final class SparkyClientMod implements ClientModInitializer {
 	private static volatile boolean voiceSessionActive = false;
 	private static volatile int lastConsumedVoiceId = 0;
 	private static int tickCounter = 0;
+	private static List<ParisMediaCatalog.PlaqueMedia> cachedPlaques = List.of();
+	private static int lastCatalogRefreshTick = -999;
 
 	@Override
 	public void onInitializeClient() {
@@ -98,6 +102,9 @@ public final class SparkyClientMod implements ClientModInitializer {
 			}
 			if (voiceSessionActive && (tickCounter % 6 == 0) && client.player != null) {
 				pollVoiceStatus(client);
+			}
+			if (tickCounter % 6 == 0) {
+				updateProximityHint(client);
 			}
 		});
 
@@ -175,6 +182,72 @@ public final class SparkyClientMod implements ClientModInitializer {
 			return;
 		}
 		mc.setScreenAndShow(new ParisMediaScreen(plaque));
+	}
+
+	private static void updateProximityHint(Minecraft client) {
+		if (client.player == null || client.level == null || ParisMediaScreen.isViewerOpen()) {
+			SparkySubtitleState.setProximityHint("", 0xFFF5C85C);
+			return;
+		}
+		if (cachedPlaques.isEmpty() || (tickCounter - lastCatalogRefreshTick) >= 100) {
+			cachedPlaques = ParisMediaCatalog.loadAll();
+			lastCatalogRefreshTick = tickCounter;
+		}
+
+		double px = client.player.getX();
+		double py = client.player.getY();
+		double pz = client.player.getZ();
+
+		Villager nearestNpc = null;
+		double bestNpcSq = 6.5 * 6.5;
+		List<Villager> villagers = client.level.getEntitiesOfClass(
+			Villager.class,
+			client.player.getBoundingBox().inflate(6.5),
+			v -> v.isAlive() && v.hasCustomName()
+		);
+		for (Villager v : villagers) {
+			double dSq = v.distanceToSqr(client.player);
+			if (dSq < bestNpcSq) {
+				bestNpcSq = dSq;
+				nearestNpc = v;
+			}
+		}
+
+		ParisMediaCatalog.PlaqueMedia nearestPlaque = null;
+		double bestPlaqueSq = 5.5 * 5.5;
+		for (ParisMediaCatalog.PlaqueMedia pm : cachedPlaques) {
+			if (Math.abs(py - pm.pelleY()) > 4.5) {
+				continue;
+			}
+			double dx = (pm.pelleX() + 0.5) - px;
+			double dz = (pm.pelleZ() + 0.5) - pz;
+			double dSq = dx * dx + dz * dz;
+			if (dSq < bestPlaqueSq) {
+				bestPlaqueSq = dSq;
+				nearestPlaque = pm;
+			}
+		}
+
+		if (nearestNpc != null && nearestPlaque != null) {
+			String npcName = nearestNpc.getCustomName() != null ? nearestNpc.getCustomName().getString() : "Guía";
+			SparkySubtitleState.setProximityHint(
+				"💬 " + npcName + ": [B] Hablar · [↑] Escribir   |   🖼 Placa: [LT] Fotos y vídeo",
+				0xFFF5C85C
+			);
+		} else if (nearestPlaque != null) {
+			SparkySubtitleState.setProximityHint(
+				"🖼 " + nearestPlaque.title() + " · Pulsa [LT] sobre la placa para ver fotos y vídeo",
+				0xFFF5C85C
+			);
+		} else if (nearestNpc != null) {
+			String npcName = nearestNpc.getCustomName() != null ? nearestNpc.getCustomName().getString() : "Guía";
+			SparkySubtitleState.setProximityHint(
+				"💬 " + npcName + " · Pulsa [B] para hablar por voz o [↑] para escribir",
+				0xFF7CE8FF
+			);
+		} else {
+			SparkySubtitleState.setProximityHint("", 0xFFF5C85C);
+		}
 	}
 
 	private static void toggleVoiceCapture(Minecraft mc) {
