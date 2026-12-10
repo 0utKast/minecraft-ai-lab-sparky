@@ -39,6 +39,7 @@ __pycache__/
 .venv/
 venv/
 memoria/.cache/
+sparky_brain/paris_memory.json
 .env
 *.env
 *client_secret*.json

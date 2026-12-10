@@ -48,6 +48,7 @@ public final class SparkyMod implements ModInitializer {
 	private final SparkyMobility mobility = new SparkyMobility();
 	private final SparkyBrainClient brainClient = new SparkyBrainClient();
 	private final SparkyVillageSociety villageSociety = new SparkyVillageSociety(this.brainClient);
+	private final ParisChroniclesManager parisChronicles = new ParisChroniclesManager(this.brainClient);
 	private final SparkyMcpBridge mcpBridge = new SparkyMcpBridge(
 		this.advisor,
 		this.gatherer,
@@ -94,6 +95,7 @@ public final class SparkyMod implements ModInitializer {
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			this.mcpBridge.stop();
 			this.villageSociety.onServerStopping(server);
+			this.parisChronicles.onServerStopping(server);
 			this.companion.clearAll();
 			this.gatherer.clearAll();
 			this.farmer.clearAll();
@@ -109,6 +111,7 @@ public final class SparkyMod implements ModInitializer {
 			this.farmer.tick(server, this.depot);
 			this.orchestrator.tick(server, this.depot, this.shelterBuilder, this.gatherer, this.farmer, this.fleetMonitor, this.brainClient, this.advisor::isMuted);
 			this.villageSociety.tick(server, this.tickCounter);
+			this.parisChronicles.tick(server, this.tickCounter);
 
 			boolean runAdvisor = (this.tickCounter % 20L == 0L);
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
@@ -123,6 +126,9 @@ public final class SparkyMod implements ModInitializer {
 
 		ServerMessageEvents.CHAT_MESSAGE.register((message, sender, params) -> {
 			String text = message.signedContent().trim();
+			if (this.parisChronicles.tryHandlePlayerChat(sender, text)) {
+				return;
+			}
 			if (this.villageSociety.tryHandlePlayerChat(sender, text)) {
 				return;
 			}
@@ -142,9 +148,13 @@ public final class SparkyMod implements ModInitializer {
 				}
 				return InteractionResult.PASS;
 			}
-			if (player instanceof ServerPlayer sp && hand == InteractionHand.MAIN_HAND
-				&& entity.entityTags().contains(SparkyVillageSociety.CITIZEN_TAG)) {
-				if (this.villageSociety.onPlayerInteractCitizen(sp, entity)) {
+			if (player instanceof ServerPlayer sp && hand == InteractionHand.MAIN_HAND) {
+				if (entity.entityTags().contains(ParisChroniclesManager.PARIS_NPC_TAG)
+					&& this.parisChronicles.onPlayerInteractNpc(sp, entity)) {
+					return InteractionResult.SUCCESS;
+				}
+				if (entity.entityTags().contains(SparkyVillageSociety.CITIZEN_TAG)
+					&& this.villageSociety.onPlayerInteractCitizen(sp, entity)) {
 					return InteractionResult.SUCCESS;
 				}
 			}
@@ -153,6 +163,13 @@ public final class SparkyMod implements ModInitializer {
 
 		UseItemCallback.EVENT.register((player, level, hand) -> {
 			ItemStack stack = player.getItemInHand(hand);
+			if (ParisChroniclesManager.isJournal(stack)) {
+				if (level.isClientSide() || !(player instanceof ServerPlayer sp)) {
+					return InteractionResult.PASS;
+				}
+				this.parisChronicles.showJournal(sp);
+				return InteractionResult.SUCCESS;
+			}
 			if (!SparkyCommunicator.isCommunicator(stack)) {
 				return InteractionResult.PASS;
 			}
@@ -336,6 +353,28 @@ public final class SparkyMod implements ModInitializer {
 								StringArgumentType.getString(ctx, "ciudadano"),
 								StringArgumentType.getString(ctx, "mensaje")
 							))))))
+			);
+
+			dispatcher.register(Commands.literal("paris")
+				.executes(ctx -> withPlayer(ctx, this.parisChronicles::showJournal))
+				.then(Commands.literal("iniciar")
+					.executes(ctx -> withPlayer(ctx, player -> this.parisChronicles.startQuest(player, true))))
+				.then(Commands.literal("diario")
+					.executes(ctx -> withPlayer(ctx, this.parisChronicles::showJournal)))
+				.then(Commands.literal("pistas")
+					.executes(ctx -> withPlayer(ctx, this.parisChronicles::showJournal)))
+				.then(Commands.literal("reiniciar")
+					.executes(ctx -> withPlayer(ctx, this.parisChronicles::resetQuest)))
+				.then(Commands.literal("parar")
+					.executes(ctx -> withPlayer(ctx, player -> this.parisChronicles.stopQuest(player.level(), player))))
+				.then(Commands.literal("recargar")
+					.executes(ctx -> withPlayer(ctx, this.parisChronicles::reloadFromDisk)))
+				.then(Commands.literal("hablar")
+					.then(Commands.argument("mensaje", StringArgumentType.greedyString())
+						.executes(ctx -> withPlayer(ctx, player -> this.parisChronicles.handleCommandTalk(
+							player,
+							StringArgumentType.getString(ctx, "mensaje")
+						)))))
 			);
 		});
 	}

@@ -22,6 +22,13 @@ from fastapi import FastAPI
 from kokoro_onnx import Kokoro
 from pydantic import BaseModel, Field
 
+from sparky_brain.paris_chronicles_brain import (
+    get_player_state as get_paris_player_state,
+    handle_paris_npc_chat,
+    reload_chronicles as reload_paris_chronicles,
+    reset_player_state as reset_paris_player_state,
+)
+
 QWEN4_URL = os.environ.get("SPARKY_QWEN4_URL", "http://127.0.0.1:8080/v1/chat/completions")
 QWEN4_HEALTH_URL = os.environ.get("SPARKY_QWEN4_HEALTH_URL", "http://127.0.0.1:8080/health")
 QWEN4_MODEL = os.environ.get("SPARKY_QWEN4_MODEL", "qwen4")
@@ -305,6 +312,31 @@ class NpcChatResponse(BaseModel):
     spoke: bool = False
 
 
+class ParisNpcChatRequest(BaseModel):
+    player: str = Field(default="Jugador")
+    chronicle_id: str = Field(default="san_bartolome")
+    npc_id: str
+    message: str
+    location: str = ""
+    speak: bool = True
+
+
+class ParisNpcChatResponse(BaseModel):
+    ok: bool = True
+    reply: str
+    voice: str = "em_santa"
+    voice_speed: float = 0.96
+    unlock_clue: str = ""
+    clue_title: str = ""
+    clue_summary: str = ""
+    clue_item_name: str = ""
+    trigger_effect: str = ""
+    stage: str = "stage_0_start"
+    stage_objective: str = ""
+    unlocked_clues: list[str] = Field(default_factory=list)
+    memory_turns: int = 0
+
+
 def _split_sentences(text: str) -> list[str]:
     parts = [p.strip() for p in re.split(r"(?<=[.!?])\s+", text or "") if p.strip()]
     return parts if parts else ([text.strip()] if text.strip() else [])
@@ -314,8 +346,9 @@ class VoiceSpeaker:
     """Low-latency Kokoro ONNX speech queue using a persistent audio stream and sentence pipelining."""
 
     def __init__(self) -> None:
-        self._queue: queue.Queue[tuple[int, str] | None] = queue.Queue()
+        self._queue: queue.Queue[tuple[int, str, str, float] | None] = queue.Queue()
         self._kokoro: Kokoro | None = None
+        self._available_voices: set[str] = set()
         self._ready = False
         self._lock = threading.Lock()
         self._generation = 0
@@ -337,17 +370,30 @@ class VoiceSpeaker:
             if not KOKORO_ONNX.is_file() or not KOKORO_VOICES.is_file():
                 return False
             self._kokoro = Kokoro(str(KOKORO_ONNX), str(KOKORO_VOICES))
+            voices_obj = getattr(self._kokoro, "voices", None)
+            if isinstance(voices_obj, dict):
+                self._available_voices = set(voices_obj.keys())
+            elif hasattr(voices_obj, "files"):
+                self._available_voices = set(voices_obj.files)
             # Pre-warm ONNX runtime graph at startup so the first reply has zero cold-start lag
             self._kokoro.create("Listo.", voice=VOICE_NAME, speed=VOICE_SPEED, lang="es")
             self._ready = True
             return True
 
-    def speak_async(self, text: str) -> bool:
+    def _resolve_voice(self, voice: str | None) -> str:
+        cand = (voice or "").strip()
+        if cand and (not self._available_voices or cand in self._available_voices):
+            return cand
+        return VOICE_NAME
+
+    def speak_async(self, text: str, voice: str | None = None, speed: float | None = None) -> bool:
         cleaned = _clean_speech_text(text)
         if not cleaned or TTS_DISABLED:
             return False
         if not self._ready and not self.initialize():
             return False
+        v_name = self._resolve_voice(voice)
+        v_speed = max(0.7, min(1.35, float(speed))) if speed is not None else VOICE_SPEED
         with self._lock:
             self._generation += 1
             gen = self._generation
@@ -357,17 +403,19 @@ class VoiceSpeaker:
                     self._queue.task_done()
                 except queue.Empty:
                     break
-        self._queue.put((gen, cleaned))
+        self._queue.put((gen, cleaned, v_name, v_speed))
         return True
 
-    def synthesize_array(self, text: str) -> tuple[np.ndarray, int]:
+    def synthesize_array(self, text: str, voice: str | None = None, speed: float | None = None) -> tuple[np.ndarray, int]:
         if not self._ready and not self.initialize():
             raise RuntimeError("Kokoro ONNX model not available")
         assert self._kokoro is not None
+        v_name = self._resolve_voice(voice)
+        v_speed = max(0.7, min(1.35, float(speed))) if speed is not None else VOICE_SPEED
         samples, sample_rate = self._kokoro.create(
             _clean_speech_text(text),
-            voice=VOICE_NAME,
-            speed=VOICE_SPEED,
+            voice=v_name,
+            speed=v_speed,
             lang="es",
         )
         return np.asarray(samples, dtype=np.float32), int(sample_rate)
@@ -397,7 +445,7 @@ class VoiceSpeaker:
                 if stream is not None:
                     stream.close()
                 return
-            gen, text = item
+            gen, text, voice, speed = item
             try:
                 if gen != self._generation:
                     continue
@@ -409,14 +457,14 @@ class VoiceSpeaker:
 
                 # Pipeline synthesis of sentence i+1 while sentence i streams out
                 next_future: Future[tuple[np.ndarray, int]] | None = self._synth_pool.submit(
-                    self.synthesize_array, sentences[0]
+                    self.synthesize_array, sentences[0], voice, speed
                 )
                 for idx in range(len(sentences)):
                     if gen != self._generation or next_future is None:
                         break
                     samples, sr = next_future.result()
                     if idx + 1 < len(sentences) and gen == self._generation:
-                        next_future = self._synth_pool.submit(self.synthesize_array, sentences[idx + 1])
+                        next_future = self._synth_pool.submit(self.synthesize_array, sentences[idx + 1], voice, speed)
                     else:
                         next_future = None
 
@@ -1116,11 +1164,13 @@ def chat(req: ChatRequest) -> ChatResponse:
 
 class SpeakRequest(BaseModel):
     text: str
+    voice: str | None = None
+    speed: float | None = None
 
 
 @app.post("/speak")
 def speak(req: SpeakRequest) -> dict[str, bool]:
-    spoke = speaker.speak_async(req.text)
+    spoke = speaker.speak_async(req.text, voice=req.voice, speed=req.speed)
     return {"spoke": spoke}
 
 
@@ -1177,3 +1227,36 @@ def npc_chat(req: NpcChatRequest) -> NpcChatResponse:
     reply, move_to, social_event = decide_npc_reply(req)
     spoke = speaker.speak_async(reply) if req.speak else False
     return NpcChatResponse(reply=reply, move_to=move_to, social_event=social_event, spoke=spoke)
+
+
+@app.post("/paris/npc/chat", response_model=ParisNpcChatResponse)
+def paris_npc_chat(req: ParisNpcChatRequest) -> ParisNpcChatResponse:
+    res = handle_paris_npc_chat(
+        player=req.player,
+        chronicle_id=req.chronicle_id,
+        npc_id=req.npc_id,
+        message=req.message,
+        location=req.location,
+        query_qwen4_fn=_query_qwen4,
+        query_ollama_fn=_query_ollama,
+        clean_speech_fn=_clean_speech_text,
+    )
+    if req.speak and res.get("reply"):
+        speaker.speak_async(str(res["reply"]), voice=res.get("voice"), speed=res.get("voice_speed"))
+    return ParisNpcChatResponse(**res)
+
+
+@app.get("/paris/state/{player}")
+def paris_state(player: str, chronicle_id: str = "san_bartolome") -> dict[str, Any]:
+    return get_paris_player_state(player, chronicle_id=chronicle_id)
+
+
+@app.post("/paris/reset/{player}")
+def paris_reset(player: str, chronicle_id: str = "san_bartolome") -> dict[str, Any]:
+    return reset_paris_player_state(player, chronicle_id=chronicle_id)
+
+
+@app.post("/paris/reload")
+def paris_reload() -> dict[str, Any]:
+    loaded = reload_paris_chronicles()
+    return {"ok": True, "chronicles": sorted(loaded.keys())}

@@ -22,10 +22,13 @@ import java.util.concurrent.CompletableFuture;
 public final class SparkyBrainClient {
 	private static final URI CHAT_URI = URI.create("http://127.0.0.1:8765/chat");
 	private static final URI NPC_CHAT_URI = URI.create("http://127.0.0.1:8765/npc/chat");
+	private static final URI PARIS_NPC_CHAT_URI = URI.create("http://127.0.0.1:8765/paris/npc/chat");
+	private static final String PARIS_BASE_URL = "http://127.0.0.1:8765/paris";
 	private static final URI SPEAK_URI = URI.create("http://127.0.0.1:8765/speak");
 	private static final Duration CONNECT_TIMEOUT = Duration.ofMillis(1200);
 	private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(30);
 	private static final Duration NPC_REQUEST_TIMEOUT = Duration.ofSeconds(12);
+	private static final Duration PARIS_REQUEST_TIMEOUT = Duration.ofSeconds(24);
 
 	private final HttpClient httpClient = HttpClient.newBuilder()
 		.connectTimeout(CONNECT_TIMEOUT)
@@ -40,6 +43,25 @@ public final class SparkyBrainClient {
 	) {
 		public static NpcBrainResponse offline() {
 			return new NpcBrainResponse(false, "", "", "", false);
+		}
+	}
+
+	public record ParisBrainResponse(
+		boolean connected,
+		String reply,
+		String unlockClue,
+		String clueTitle,
+		String clueSummary,
+		String clueItemName,
+		String triggerEffect,
+		String stage,
+		String stageObjective,
+		List<String> unlockedClues,
+		boolean spoke,
+		int memoryTurns
+	) {
+		public static ParisBrainResponse offline() {
+			return new ParisBrainResponse(false, "", "", "", "", "", "", "", "", List.of(), false, 0);
 		}
 	}
 
@@ -138,15 +160,88 @@ public final class SparkyBrainClient {
 			.exceptionally(ex -> NpcBrainResponse.offline());
 	}
 
+	public CompletableFuture<ParisBrainResponse> sendParisNpcChatAsync(JsonObject payload) {
+		HttpRequest request = HttpRequest.newBuilder(PARIS_NPC_CHAT_URI)
+			.timeout(PARIS_REQUEST_TIMEOUT)
+			.header("Content-Type", "application/json; charset=utf-8")
+			.POST(HttpRequest.BodyPublishers.ofString(payload.toString(), StandardCharsets.UTF_8))
+			.build();
+
+		return this.httpClient.sendAsync(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8))
+			.thenApply(resp -> {
+				if (resp.statusCode() < 200 || resp.statusCode() >= 300) {
+					return ParisBrainResponse.offline();
+				}
+				JsonObject json = JsonParser.parseString(resp.body()).getAsJsonObject();
+				List<String> clues = new ArrayList<>();
+				if (json.has("unlocked_clues") && json.get("unlocked_clues").isJsonArray()) {
+					for (JsonElement el : json.getAsJsonArray("unlocked_clues")) {
+						if (el.isJsonPrimitive()) {
+							clues.add(el.getAsString());
+						}
+					}
+				}
+				boolean spoke = json.has("spoke") && !json.get("spoke").isJsonNull() && json.get("spoke").getAsBoolean();
+				return new ParisBrainResponse(
+					true,
+					getStr(json, "reply", ""),
+					getStr(json, "unlock_clue", ""),
+					getStr(json, "clue_title", ""),
+					getStr(json, "clue_summary", ""),
+					getStr(json, "clue_item_name", ""),
+					getStr(json, "trigger_effect", ""),
+					getStr(json, "stage", ""),
+					getStr(json, "stage_objective", ""),
+					clues,
+					spoke,
+					getInt(json, "memory_turns", 0)
+				);
+			})
+			.exceptionally(ex -> ParisBrainResponse.offline());
+	}
+
+	public CompletableFuture<Boolean> sendParisResetAsync(String playerName, String chronicleId) {
+		String encPlayer = java.net.URLEncoder.encode(playerName, StandardCharsets.UTF_8);
+		URI uri = URI.create(PARIS_BASE_URL + "/reset/" + encPlayer + "?chronicle_id=" + java.net.URLEncoder.encode(chronicleId, StandardCharsets.UTF_8));
+		HttpRequest request = HttpRequest.newBuilder(uri)
+			.timeout(Duration.ofSeconds(5))
+			.POST(HttpRequest.BodyPublishers.noBody())
+			.build();
+		return this.httpClient.sendAsync(request, HttpResponse.BodyHandlers.discarding())
+			.thenApply(resp -> resp.statusCode() >= 200 && resp.statusCode() < 300)
+			.exceptionally(ex -> false);
+	}
+
+	public CompletableFuture<Boolean> sendParisReloadAsync() {
+		URI uri = URI.create(PARIS_BASE_URL + "/reload");
+		HttpRequest request = HttpRequest.newBuilder(uri)
+			.timeout(Duration.ofSeconds(5))
+			.POST(HttpRequest.BodyPublishers.noBody())
+			.build();
+		return this.httpClient.sendAsync(request, HttpResponse.BodyHandlers.discarding())
+			.thenApply(resp -> resp.statusCode() >= 200 && resp.statusCode() < 300)
+			.exceptionally(ex -> false);
+	}
+
 	/**
 	 * Fire-and-forget spoken notification via the local Kokoro voice server.
 	 */
 	public void speakAsync(String text) {
+		speakAsync(text, "", 0.0);
+	}
+
+	public void speakAsync(String text, String voice, double speed) {
 		if (text == null || text.isBlank()) {
 			return;
 		}
 		JsonObject payload = new JsonObject();
 		payload.addProperty("text", text.trim());
+		if (voice != null && !voice.isBlank()) {
+			payload.addProperty("voice", voice.trim());
+		}
+		if (speed > 0.1) {
+			payload.addProperty("speed", speed);
+		}
 		HttpRequest request = HttpRequest.newBuilder(SPEAK_URI)
 			.timeout(Duration.ofSeconds(4))
 			.header("Content-Type", "application/json; charset=utf-8")
