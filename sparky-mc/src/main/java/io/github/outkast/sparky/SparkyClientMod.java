@@ -3,16 +3,19 @@ package io.github.outkast.sparky;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 
@@ -112,6 +115,23 @@ public final class SparkyClientMod implements ClientModInitializer {
 			return InteractionResult.SUCCESS;
 		});
 
+		UseBlockCallback.EVENT.register((player, level, hand, hitResult) -> {
+			if (!level.isClientSide() || hand != InteractionHand.MAIN_HAND || hitResult == null) {
+				return InteractionResult.PASS;
+			}
+			ParisMediaCatalog.PlaqueMedia plaque = ParisMediaCatalog.findByPelleBlock(hitResult.getBlockPos());
+			if (plaque == null) {
+				return InteractionResult.PASS;
+			}
+			Minecraft mc = Minecraft.getInstance();
+			mc.execute(() -> {
+				if (mc.player != null) {
+					mc.setScreenAndShow(new ParisMediaScreen(plaque));
+				}
+			});
+			return InteractionResult.SUCCESS;
+		});
+
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
 			dispatcher.register(ClientCommands.literal("panel").executes(ctx -> {
 				Minecraft mc = Minecraft.getInstance();
@@ -123,7 +143,38 @@ public final class SparkyClientMod implements ClientModInitializer {
 				mc.execute(() -> toggleVoiceCapture(mc));
 				return 1;
 			}));
+			dispatcher.register(ClientCommands.literal("visor")
+				.executes(ctx -> {
+					Minecraft mc = Minecraft.getInstance();
+					mc.execute(() -> openMediaViewer(mc, ""));
+					return 1;
+				})
+				.then(ClientCommands.argument("lugar", StringArgumentType.greedyString())
+					.executes(ctx -> {
+						String q = StringArgumentType.getString(ctx, "lugar");
+						Minecraft mc = Minecraft.getInstance();
+						mc.execute(() -> openMediaViewer(mc, q));
+						return 1;
+					})));
 		});
+	}
+
+	private static void openMediaViewer(Minecraft mc, String query) {
+		if (mc.player == null) {
+			return;
+		}
+		ParisMediaCatalog.PlaqueMedia plaque = (query == null || query.isBlank())
+			? ParisMediaCatalog.findNearest(mc.player.getX(), mc.player.getZ(), 45.0)
+			: ParisMediaCatalog.findByQuery(query);
+		if (plaque == null) {
+			SparkySubtitleState.showNotice(
+				"🖼 Acércate a una placa Pelle Starck (LT) o usa /visor chatelet / eclairage",
+				0xFFFFC857,
+				3800L
+			);
+			return;
+		}
+		mc.setScreenAndShow(new ParisMediaScreen(plaque));
 	}
 
 	private static void toggleVoiceCapture(Minecraft mc) {

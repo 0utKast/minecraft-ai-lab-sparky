@@ -22,6 +22,8 @@ paris_notre_dame/refs/*.mp4
 paris_notre_dame/refs/*.webm
 paris_notre_dame/refs/*.mkv
 paris_notre_dame/refs/frames/
+paris_notre_dame/media/*/clip_*/
+*.webm
 paris_notre_dame/data/osm_*.json
 paris_notre_dame/data/ign_*.geojson
 paris_notre_dame/data/paris_*.json
