@@ -2,7 +2,7 @@
   "quartier_code": 2,
   "quartier_name": "Halles",
   "arrondissement": "1er ARR.",
-  "audited_at": "2026-12-11T00:05:50",
+  "audited_at": "2026-12-11T00:21:12",
   "overworld_dir": "C:\\Users\\educa\\AppData\\Roaming\\PrismLauncher\\instances\\Minecraft 26.3\\minecraft\\saves\\Paris_monumental\\dimensions\\minecraft\\overworld",
   "bounds_mc": {
     "min_x": -1618.1,
@@ -19,16 +19,17 @@
     "built_chunks": 3708,
     "built_chunks_pct": 100.0,
     "breakdown": {
-      "street_plaza": 26522,
+      "street_plaza": 25957,
       "building": 30482,
-      "park": 905,
+      "park": 896,
+      "park_lawn": 574,
       "water": 3
     }
   },
   "unbuilt_clusters": [],
   "signs_and_entities_audit": {
-    "total_text_displays": 62,
-    "ok_text_displays": 62,
+    "total_text_displays": 114,
+    "ok_text_displays": 114,
     "issues_3d_count": 0,
     "clipped_count": 0,
     "front_occluded_count": 0,

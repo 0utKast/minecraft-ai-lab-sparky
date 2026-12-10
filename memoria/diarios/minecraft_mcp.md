@@ -170,7 +170,7 @@ Descubrimientos técnicos verificados y trampas semánticas del ámbito `minecra
 ---
 
 ## [MC-EP-023] Componentes SNBT nativos en MC 26.3 (`text` de `text_display` y `CustomName` como Compound NBT, nunca JSON string)
-- **Estado:** `PROVISIONAL`
+- **Estado:** `VERIFIED`
 - **Fecha:** `2026-12-11`
 - **Ámbito:** `minecraft_mcp`
 - **Entorno / Herramientas:** `Minecraft 26.3 (Java Edition, IntegratedServer, Paris_monumental) + Python SNBT generators`
@@ -180,4 +180,4 @@ Descubrimientos técnicos verificados y trampas semánticas del ámbito `minecra
 - **Trampa Semántica (Hipótesis Descartadas):** Se podría pensar en un fallo de escape en `_snbt_str` o de codificación UTF-8, pero `_snbt_str` escapaba correctamente un string válido; el error real era enviar un tipo STRING (`"{...}"`) en lugar de un COMPOUND SNBT (`{...}`).
 - **Causa Raíz:** Desde Minecraft 1.21.5+ / 26.3 los componentes de texto en entidades (`text` de `text_display` y `CustomName` de aldeanos/entidades) se almacenan y parsean como compuestos NBT/SNBT directos (`{text:"",extra:[...]}`), no como cadenas JSON serializadas (`"{...}"`), por lo que pasar `json.dumps()` envuelto entre comillas hace que el juego lo imprima literalmente como texto plano.
 - **Solución Determinista:** Emitir siempre compuestos SNBT nativos sin json.dumps ni comillas envolventes (`text:{text:"",extra:[{text:...,color:...,bold:1b}]}`, `CustomName:{text:...,color:"gold",bold:1b}`) e incluir `brightness:{block:15,sky:15}`. Blindar `audit_quartier.py` con flag `RAW_JSON_TEXT`, flag `raw_json_name` en aldeanos y ampliar `WORLD_BBOX` de `--all-paris-signs` a `z=-2500..400`.
-- **Evidencia de Verificación (Provenance):** audit_quartier.py --all-paris-signs detectó 52/535 [RAW_JSON_TEXT] en AnvilWorld; fix_snbt_and_q2_plaques.py --dry-run validado con exit=0, Q1=4 (+2 NPCs) 0 defectos y Q2=100 placas azul París SNBT (48 postes + 52 fachadas) con 0 defectos 3D/SNBT simulados.
+- **Evidencia de Verificación (Provenance):** audit_quartier.py --all-paris-signs detectó 52/535 [RAW_JSON_TEXT] en AnvilWorld; fix_snbt_and_q2_plaques.py --dry-run validado con exit=0, Q1=4 (+2 NPCs) 0 defectos y Q2=100 placas azul París SNBT (48 postes + 52 fachadas) con 0 defectos 3D/SNBT simulados. | Verificado (2026-12-11): Live fix_snbt_and_q2_plaques.py --live + post-live audit_quartier.py --quartier 1, --quartier 2, --all-paris-signs: Q1 197/197 OK (8/8 NPC=OK), Q2 114/114 OK (0 defects), Global 587/587 text_display OK (0 RAW_JSON_TEXT).

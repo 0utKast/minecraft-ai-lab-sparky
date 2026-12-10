@@ -2,7 +2,7 @@
   "quartier_code": 1,
   "quartier_name": "Saint-Germain-l'Auxerrois",
   "arrondissement": "1er ARR.",
-  "audited_at": "2026-12-10T23:40:00",
+  "audited_at": "2026-12-11T00:21:08",
   "overworld_dir": "C:\\Users\\educa\\AppData\\Roaming\\PrismLauncher\\instances\\Minecraft 26.3\\minecraft\\saves\\Paris_monumental\\dimensions\\minecraft\\overworld",
   "bounds_mc": {
     "min_x": -3457.8,
@@ -20,10 +20,10 @@
     "built_chunks_pct": 100.0,
     "breakdown": {
       "water": 26283,
-      "street_plaza": 75713,
+      "street_plaza": 75537,
       "building": 14524,
-      "park_lawn": 3160,
-      "park": 2337,
+      "park_lawn": 3198,
+      "park": 2475,
       "unbuilt": 20
     }
   },
@@ -94,6 +94,7 @@
         "ground_block": "minecraft:cut_sandstone",
         "ground_solid": true,
         "space_clear": true,
+        "raw_json_name": false,
         "ok": true
       },
       "media": {
@@ -149,6 +150,7 @@
         "ground_block": "minecraft:end_stone_bricks",
         "ground_solid": true,
         "space_clear": true,
+        "raw_json_name": false,
         "ok": true
       },
       "media": {
@@ -204,6 +206,7 @@
         "ground_block": "minecraft:gravel",
         "ground_solid": true,
         "space_clear": true,
+        "raw_json_name": false,
         "ok": true
       },
       "media": {
@@ -259,6 +262,7 @@
         "ground_block": "minecraft:polished_andesite",
         "ground_solid": true,
         "space_clear": true,
+        "raw_json_name": false,
         "ok": true
       },
       "media": {
@@ -314,6 +318,7 @@
         "ground_block": "minecraft:andesite",
         "ground_solid": true,
         "space_clear": true,
+        "raw_json_name": false,
         "ok": true
       },
       "media": {
@@ -369,6 +374,7 @@
         "ground_block": "minecraft:andesite",
         "ground_solid": true,
         "space_clear": true,
+        "raw_json_name": false,
         "ok": true
       },
       "media": {
@@ -424,6 +430,7 @@
         "ground_block": "minecraft:smooth_sandstone",
         "ground_solid": true,
         "space_clear": true,
+        "raw_json_name": false,
         "ok": true
       },
       "media": {
@@ -479,6 +486,7 @@
         "ground_block": "minecraft:cobblestone",
         "ground_solid": true,
         "space_clear": true,
+        "raw_json_name": false,
         "ok": true
       },
       "media": {
