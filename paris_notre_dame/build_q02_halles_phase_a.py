@@ -294,7 +294,7 @@ def _pelle_sign_nbt(arr: str, title: str, subtitle: str, yaw_deg: float, scale: 
     return (
         f"{{text:{_snbt_str(raw_json)},billboard:\"fixed\",alignment:\"center\","
         f"line_width:185,background:{STARCK_BG},shadow:0b,see_through:0b,"
-        f"view_range:0.80f,Rotation:[{yaw_deg:.1f}f,0.0f],"
+        f"view_range:0.80f,Rotation:[{yaw_deg:.1f}f,0.0f],Tags:[\"paris_plaque\"],"
         f"transformation:{{left_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],"
         f"right_rotation:[0f,0f,0f,1f],scale:[{scale:.2f}f,{scale:.2f}f,{scale:.2f}f]}}}}"
     )
@@ -362,8 +362,8 @@ class Q2HallesPhaseABuilder:
                     if self.xmin <= nx <= self.xmax and self.zmin <= nz <= self.zmax:
                         self.q2_cells.add((nx, nz))
 
-        # 2) Columnas existentes protegidas en franja sur (Z >= -930) + carteles Q2 existentes
-        for ent in self.world.iter_entities_in_bbox(self.xmin, self.xmax, self.zmin, self.zmax):
+        # 2) Columnas existentes protegidas en franja sur (Z >= -930) + 14 carteles base Q2 existentes (Z >= -900)
+        for ent in self.world.iter_entities_in_bbox(self.xmin, self.xmax, -900.0, self.zmax):
             if ent.get("id") == "minecraft:text_display" and aq.point_in_polygon(
                 float(ent["Pos"][0]), float(ent["Pos"][2]), self.poly
             ):
@@ -1206,33 +1206,53 @@ def inject_live(builder: Q2HallesPhaseABuilder, tile_start: int = 0, tile_end: i
         if idx % 2 == 1:
             mc_bridge.request_json("/mcp/save", {})
 
-    # Summon carteles callejeros enrasados
+    # Summon carteles callejeros enrasados (re-asegurando el poste sólido y aire despejado)
+    post_payload: list[dict[str, Any]] = []
     for px, pz, title, subtitle, axis in builder.plaque_posts:
         mc_bridge.request_json("/mcp/command", {"command": "forceload remove all"})
         mc_bridge.request_json("/mcp/command", {"command": f"forceload add {px - 8} {pz - 8} {px + 8} {pz + 8}"})
         time.sleep(0.15)
+        r_clean = 6 if pz >= -920 else 15
         try:
             mc_bridge.request_json(
                 "/mcp/command",
-                {"command": f"execute positioned {px} 67 {pz} if entity @e[tag=paris_plaque,distance=..3] run kill @e[tag=paris_plaque,distance=..3]"},
+                {"command": f"execute positioned {px} 67 {pz} if entity @e[type=minecraft:text_display,distance=..{r_clean}] run kill @e[type=minecraft:text_display,distance=..{r_clean}]"},
             )
         except mc_bridge.BridgeConnectionError:
             pass
+        post_blocks: list[dict[str, Any]] = []
+        for dx in (-2, -1, 0, 1, 2):
+            for dz in (-2, -1, 0, 1, 2):
+                if (px + dx, pz + dz) in builder.protected_cells:
+                    continue
+                if dx == 0 and dz == 0:
+                    continue
+                for yy in range(64, 70):
+                    post_blocks.append({"x": px + dx, "y": yy, "z": pz + dz, "block": "minecraft:air"})
+        post_blocks.extend(
+            [
+                {"x": px, "y": 63, "z": pz, "block": "minecraft:polished_andesite"},
+                {"x": px, "y": 64, "z": pz, "block": "minecraft:polished_deepslate"},
+                {"x": px, "y": 65, "z": pz, "block": "minecraft:deepslate_brick_wall"},
+                {"x": px, "y": 66, "z": pz, "block": "minecraft:deepslate_brick_wall"},
+                {"x": px, "y": 67, "z": pz, "block": "minecraft:dark_prismarine"},
+                {"x": px, "y": 68, "z": pz, "block": "minecraft:smooth_stone_slab"},
+            ]
+        )
+        mc_bridge.request_json("/mcp/set_blocks", {"blocks": post_blocks}, timeout=30.0)
+        post_payload.extend(post_blocks)
 
     for s in builder.new_signs:
         sx, sz = int(math.floor(s["x"])), int(math.floor(s["z"]))
         mc_bridge.request_json("/mcp/command", {"command": "forceload remove all"})
         mc_bridge.request_json("/mcp/command", {"command": f"forceload add {sx - 8} {sz - 8} {sx + 8} {sz + 8}"})
+        time.sleep(0.12)
         res = mc_bridge.request_json(
             "/mcp/command",
             {"command": f"summon minecraft:text_display {s['x']:.2f} {s['y']:.2f} {s['z']:.2f} {s['nbt']}"},
         )
         if not res.get("ok"):
             raise RuntimeError(f"Error al crear cartel {s['title']}: {res}")
-        mc_bridge.request_json(
-            "/mcp/command",
-            {"command": f"execute positioned {s['x']:.2f} {s['y']:.2f} {s['z']:.2f} run tag @e[type=minecraft:text_display,distance=..0.5] add paris_plaque"},
-        )
 
     mc_bridge.request_json("/mcp/command", {"command": "forceload remove all"})
     save_res = mc_bridge.request_json("/mcp/save", {})
