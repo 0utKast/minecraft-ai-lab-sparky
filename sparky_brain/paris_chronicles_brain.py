@@ -337,9 +337,9 @@ def handle_paris_npc_chat(
     notes_txt = "; ".join(notes[-5:]) if notes else "Primera indagación."
     clues_txt = ", ".join(unlocked) if unlocked else "ninguna todavía"
     if message == "__RETURN__":
-        effective_user_msg = f"(El jugador {player} regresa tras alejarse un rato a otro barrio. Salúdalo brevemente recordando el hilo de nuestra charla.)"
+        effective_user_msg = "(El forastero regresa tras alejarse un rato a otro barrio. Salúdalo brevemente recordando el hilo de nuestra charla.)"
     elif message == "__GREET__":
-        effective_user_msg = f"(El jugador {player} te saluda de nuevo. Responde con naturalidad retomando vuestra charla sin decir 'volvéis'.)"
+        effective_user_msg = "(El forastero te saluda de nuevo. Responde con naturalidad retomando vuestra charla sin decir 'volvéis'.)"
     else:
         effective_user_msg = message
 
@@ -348,9 +348,9 @@ def handle_paris_npc_chat(
         f"Ubicación actual en París: {location or 'Frente a Saint-Germain-l’Auxerrois'}.\n\n"
         f"DOSSIER HISTÓRICO REAL (NO INVENTES DATOS FUERA DE ESTE RIGOR):\n{dossier_lines}\n\n"
         f"ACTITUD Y SECRETO:\n{npc.get('secrecy_instructions', '')}\n\n"
-        f"ESTADO ACTUAL CON {player}:\n"
+        "ESTADO ACTUAL CON EL FORASTERO:\n"
         f"- Etapa: {stage_now}\n"
-        f"- Pistas ya descubiertas por {player}: {clues_txt}\n"
+        f"- Pistas ya descubiertas por el forastero: {clues_txt}\n"
         f"- Notas de memoria persistente de charlas pasadas: {notes_txt}\n"
         f"- Pistas aún desbloqueables contigo: {json.dumps(unlockable_list, ensure_ascii=False)}\n\n"
         "REGLAS OBLIGATORIAS:\n"

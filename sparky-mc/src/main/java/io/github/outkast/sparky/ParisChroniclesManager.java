@@ -486,6 +486,17 @@ public final class ParisChroniclesManager {
 		}
 	}
 
+	private static void clearCluePapers(ServerPlayer player) {
+		Inventory inv = player.getInventory();
+		for (int i = 0; i < inv.getContainerSize(); i++) {
+			ItemStack st = inv.getItem(i);
+			CustomData cd = st.get(DataComponents.CUSTOM_DATA);
+			if (cd != null && !cd.copyTag().getStringOr(CLUE_TAG, "").isBlank()) {
+				inv.setItem(i, ItemStack.EMPTY);
+			}
+		}
+	}
+
 	// =========================================================================
 	// CICLO DE VIDA, SINCRONIZACIÓN Y COMANDOS (/paris ...)
 	// =========================================================================
@@ -600,11 +611,23 @@ public final class ParisChroniclesManager {
 		this.bellSequences.clear();
 		this.pendingReveals.clear();
 		this.sessions.remove(player.getUUID());
+		clearCluePapers(player);
+		UUID playerUuid = player.getUUID();
+		String playerName = player.getName().getString();
+		MinecraftServer server = level.getServer();
 		if (this.chronicle != null) {
-			this.brainClient.sendParisResetAsync(player.getName().getString(), this.chronicle.id());
+			this.brainClient.sendParisResetAsync(playerName, this.chronicle.id()).whenComplete((ok, err) -> server.execute(() -> {
+				synchronized (ParisChroniclesManager.this) {
+					ServerPlayer live = server.getPlayerList().getPlayer(playerUuid);
+					if (live != null) {
+						startQuest(live, true);
+						sendChronicleBanner(live, "Crónica reiniciada desde cero (memoria persistente y pistas limpias).", ChatFormatting.YELLOW);
+					}
+				}
+			}));
+			return;
 		}
 		startQuest(player, true);
-		sendChronicleBanner(player, "Crónica reiniciada (memoria persistente de NPCs limpia para " + player.getName().getString() + ").", ChatFormatting.YELLOW);
 	}
 
 	public synchronized void stopQuest(ServerLevel level, ServerPlayer requester) {
