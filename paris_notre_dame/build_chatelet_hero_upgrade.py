@@ -1309,47 +1309,64 @@ def inject_live(builder: ChateletHeroBuilder, batch_size: int = 12288) -> None:
     print(f"[Live OK] Minecraft {health.get('mc_version')} | Jugadores: {health.get('players')}")
 
     mc_bridge.request_json("/mcp/command", {"command": "forceload remove all"})
-    mc_bridge.request_json("/mcp/command", {"command": "forceload add -640 -620 -300 -310"})
-    time.sleep(0.45)
-
-    # Limpiar rótulos arquitectónicos previos (nunca toca Pelles Starck `paris_history_plaque`)
-    try:
-        mc_bridge.request_json("/mcp/command", {"command": "kill @e[tag=paris_chatelet_hero]"})
-    except mc_bridge.BridgeConnectionError:
-        pass
-
-    # Fase 1: limpieza exacta mediante /fill boxes (incluyendo aire de los viejos volúmenes y lámina del río)
-    for idx, (x0, y0, z0, x1, y1, z1, blk) in enumerate(builder.fill_boxes, start=1):
-        mc_bridge.request_json("/mcp/command", {"command": f"fill {x0} {y0} {z0} {x1} {y1} {z1} {blk}"})
-        if idx % 200 == 0:
-            print(f"  [Fill limpieza] {idx}/{len(builder.fill_boxes)} cajas...", flush=True)
-    print(f"  [Fill limpieza] {len(builder.fill_boxes)}/{len(builder.fill_boxes)} cajas OK.", flush=True)
-
-    # Fase 2: inyección de olas arquitectónicas ordenadas
-    total_sent = 0
-    for wname in (
+    strips = [(-640, -525), (-524, -415), (-414, -300)]
+    wave_order = (
         "Wave1_Pont_au_Change_Hero",
         "Wave2_Fontaine_du_Palmier_Hero",
         "Wave3a_Theatre_du_Chatelet_Hero",
         "Wave3b_Theatre_de_la_Ville_Hero",
         "Wave4_Plaza_Chatelet_y_Arbolado",
-    ):
-        wmap = builder.waves.get(wname, {})
-        items = sorted(wmap.items(), key=lambda kv: (kv[0][1], kv[0][0], kv[0][2]))
-        if not items:
-            continue
-        payload = [{"x": x, "y": y, "z": z, "block": blk} for (x, y, z), blk in items]
-        for i in range(0, len(payload), batch_size):
-            mc_bridge.request_json("/mcp/set_blocks", {"blocks": payload[i : i + batch_size]}, timeout=45.0)
-        total_sent += len(payload)
-        print(f"  [Live] {wname:34s}: {len(payload):,} bloques OK", flush=True)
-        time.sleep(0.15)
+    )
+    total_sent = 0
+    for sx0, sx1 in strips:
+        mc_bridge.request_json("/mcp/command", {"command": "forceload remove all"})
+        mc_bridge.request_json("/mcp/command", {"command": f"forceload add {sx0} -620 {sx1} -310"})
+        time.sleep(0.45)
 
-    # Fase 3: TextDisplays arquitectónicos (frisos de ambos teatros + 4 medallones imperiales 'N')
-    for dx, dy, dz, nbt in builder.displays:
-        res = mc_bridge.request_json("/mcp/command", {"command": f"summon minecraft:text_display {dx:.2f} {dy:.2f} {dz:.2f} {nbt}"})
-        if not res.get("ok"):
-            raise RuntimeError(f"Error al crear TextDisplay arquitectónico: {res}")
+        # Limpiar rótulos arquitectónicos previos en esta franja (nunca toca Pelles Starck `paris_history_plaque`)
+        try:
+            mc_bridge.request_json("/mcp/command", {"command": "kill @e[tag=paris_chatelet_hero]"})
+        except mc_bridge.BridgeConnectionError:
+            pass
+
+        # Fase 1: limpieza exacta mediante /fill boxes recortadas a la franja cargada
+        strip_fills = [
+            (max(sx0, x0), y0, z0, min(sx1, x1), y1, z1, blk)
+            for (x0, y0, z0, x1, y1, z1, blk) in builder.fill_boxes
+            if x1 >= sx0 and x0 <= sx1
+        ]
+        for x0, y0, z0, x1, y1, z1, blk in strip_fills:
+            try:
+                mc_bridge.request_json("/mcp/command", {"command": f"fill {x0} {y0} {z0} {x1} {y1} {z1} {blk}"})
+            except mc_bridge.BridgeConnectionError as exc:
+                msg = str(exc).lower()
+                if "no se han rellenado" in msg or "no blocks were filled" in msg:
+                    continue
+                raise
+        print(f"  [Live Franja {sx0}..{sx1}] Limpieza {len(strip_fills)} cajas OK.", flush=True)
+
+        # Fase 2: inyección de olas arquitectónicas ordenadas dentro de la franja
+        for wname in wave_order:
+            wmap = builder.waves.get(wname, {})
+            items = sorted(
+                ((pos, blk) for pos, blk in wmap.items() if sx0 <= pos[0] <= sx1),
+                key=lambda kv: (kv[0][1], kv[0][0], kv[0][2]),
+            )
+            if not items:
+                continue
+            payload = [{"x": x, "y": y, "z": z, "block": blk} for (x, y, z), blk in items]
+            for i in range(0, len(payload), batch_size):
+                mc_bridge.request_json("/mcp/set_blocks", {"blocks": payload[i : i + batch_size]}, timeout=45.0)
+            total_sent += len(payload)
+            print(f"  [Live Franja {sx0}..{sx1}] {wname:32s}: {len(payload):,} bloques OK", flush=True)
+            time.sleep(0.12)
+
+        # Fase 3: TextDisplays arquitectónicos dentro de esta franja
+        for dx, dy, dz, nbt in builder.displays:
+            if sx0 <= dx <= sx1:
+                res = mc_bridge.request_json("/mcp/command", {"command": f"summon minecraft:text_display {dx:.2f} {dy:.2f} {dz:.2f} {nbt}"})
+                if not res.get("ok"):
+                    raise RuntimeError(f"Error al crear TextDisplay arquitectónico: {res}")
 
     mc_bridge.request_json("/mcp/command", {"command": "forceload remove all"})
     save_res = mc_bridge.request_json("/mcp/save", {})
