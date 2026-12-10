@@ -1522,9 +1522,17 @@ public final class ParisChroniclesManager {
 	}
 
 	private void sendSpeakingActionBar(ServerPlayer player, NpcRuntime rt, long serverTick) {
-		String active = truncateWords(rt.activeSentenceAt(serverTick), 95);
+		String active = truncateWords(rt.activeSentenceAt(serverTick), 44);
+		String shortName = rt.def.displayName();
+		int spIdx = shortName.indexOf(' ');
+		if (spIdx > 0) {
+			shortName = shortName.substring(0, spIdx);
+		}
+		if (shortName.length() > 12) {
+			shortName = shortName.substring(0, 12);
+		}
 		player.sendSystemMessage(
-			Component.literal(rt.def.displayName() + ": ").withStyle(rt.def.color(), ChatFormatting.BOLD)
+			Component.literal(shortName + ": ").withStyle(rt.def.color(), ChatFormatting.BOLD)
 				.append(Component.literal(active).withStyle(ChatFormatting.WHITE)),
 			true
 		);
@@ -1537,8 +1545,22 @@ public final class ParisChroniclesManager {
 		}
 		for (String part : text.trim().split("(?<=[.!?])\\s+")) {
 			String t = part.trim();
-			if (!t.isEmpty()) {
-				out.add(t);
+			if (t.isEmpty()) {
+				continue;
+			}
+			// Dividir frases largas en bloques cortos tipo subtítulo (<= 44 caracteres) para no desbordar el HUD
+			StringBuilder line = new StringBuilder();
+			for (String word : t.split("\\s+")) {
+				if (line.length() > 0 && line.length() + word.length() + 1 > 44) {
+					out.add(line.toString());
+					line.setLength(0);
+				} else if (line.length() > 0) {
+					line.append(' ');
+				}
+				line.append(word);
+			}
+			if (line.length() > 0) {
+				out.add(line.toString());
 			}
 		}
 		if (out.isEmpty()) {
@@ -1657,7 +1679,7 @@ public final class ParisChroniclesManager {
 			NpcRuntime near = findNearestNpc(player.position(), 14.0);
 			if (near != null) {
 				player.sendSystemMessage(
-					Component.literal("💬 Habla con " + near.def.displayName() + " (pulsa LT o escribe en el chat)")
+					Component.literal("💬 " + near.def.displayName() + " (LT / chat)")
 						.withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
 					true
 				);
@@ -1668,7 +1690,7 @@ public final class ParisChroniclesManager {
 		if (t == null) {
 			player.sendSystemMessage(
 				Component.literal("📜 ").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
-					.append(Component.literal(currentObjectiveText(session)).withStyle(ChatFormatting.YELLOW)),
+					.append(Component.literal(truncateWords(currentObjectiveText(session), 38)).withStyle(ChatFormatting.YELLOW)),
 				true
 			);
 			return;
@@ -1690,32 +1712,38 @@ public final class ParisChroniclesManager {
 			ChatFormatting arrowCol;
 			double absDeg = Math.abs(relDeg);
 			if (absDeg <= 22.5) {
-				arrowLabel = "⬆ RECTO";
+				arrowLabel = "⬆";
 				arrowCol = ChatFormatting.GREEN;
 			} else if (relDeg > 22.5 && relDeg <= 67.5) {
-				arrowLabel = "⬈ ADELANTE-DER";
+				arrowLabel = "⬈ DER";
 				arrowCol = ChatFormatting.YELLOW;
 			} else if (relDeg > 67.5 && relDeg <= 112.5) {
-				arrowLabel = "➡ DERECHA";
+				arrowLabel = "➡ DER";
 				arrowCol = ChatFormatting.GOLD;
 			} else if (relDeg > 112.5 && relDeg <= 157.5) {
-				arrowLabel = "⬊ ATRÁS-DER";
+				arrowLabel = "⬊ ATRÁS";
 				arrowCol = ChatFormatting.GOLD;
 			} else if (relDeg < -22.5 && relDeg >= -67.5) {
-				arrowLabel = "⬉ ADELANTE-IZQ";
+				arrowLabel = "⬉ IZQ";
 				arrowCol = ChatFormatting.YELLOW;
 			} else if (relDeg < -67.5 && relDeg >= -112.5) {
-				arrowLabel = "⬅ IZQUIERDA";
+				arrowLabel = "⬅ IZQ";
 				arrowCol = ChatFormatting.GOLD;
 			} else if (relDeg < -112.5 && relDeg >= -157.5) {
-				arrowLabel = "⬋ ATRÁS-IZQ";
+				arrowLabel = "⬋ ATRÁS";
 				arrowCol = ChatFormatting.GOLD;
 			} else {
-				arrowLabel = "⬇ DETRÁS";
+				arrowLabel = "⬇ ATRÁS";
 				arrowCol = ChatFormatting.RED;
 			}
 
-			String rest = String.format(Locale.ROOT, " | %s (%.0f m) · /paris ir", t.label(), dist);
+			String shortLabel = t.label();
+			int parIdx = shortLabel.indexOf(" (");
+			if (parIdx > 0) {
+				shortLabel = shortLabel.substring(0, parIdx);
+			}
+			shortLabel = truncateWords(shortLabel, 24);
+			String rest = String.format(Locale.ROOT, " · %s (%.0fm)", shortLabel, dist);
 			player.sendSystemMessage(
 				Component.literal(arrowLabel).withStyle(arrowCol, ChatFormatting.BOLD)
 					.append(Component.literal(rest).withStyle(ChatFormatting.AQUA)),
@@ -1725,7 +1753,7 @@ public final class ParisChroniclesManager {
 			NpcRuntime targetNpc = this.npcs.get(t.npcId());
 			String npcName = targetNpc != null ? targetNpc.def.displayName() : "el testigo";
 			player.sendSystemMessage(
-				Component.literal("💬 Habla con " + npcName + " (pulsa LT o escribe en el chat)")
+				Component.literal("💬 " + npcName + " (LT / chat)")
 					.withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
 				true
 			);
