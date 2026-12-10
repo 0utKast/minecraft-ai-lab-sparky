@@ -2,7 +2,7 @@
   "quartier_code": 2,
   "quartier_name": "Halles",
   "arrondissement": "1er ARR.",
-  "audited_at": "2026-12-11T00:39:17",
+  "audited_at": "2026-12-11T00:41:31",
   "overworld_dir": "C:\\Users\\educa\\AppData\\Roaming\\PrismLauncher\\instances\\Minecraft 26.3\\minecraft\\saves\\Paris_monumental\\dimensions\\minecraft\\overworld",
   "bounds_mc": {
     "min_x": -1618.1,
@@ -19,17 +19,17 @@
     "built_chunks": 3708,
     "built_chunks_pct": 100.0,
     "breakdown": {
-      "street_plaza": 25423,
-      "building": 30482,
-      "park": 893,
-      "park_lawn": 1111,
+      "street_plaza": 25333,
+      "building": 30579,
+      "park": 892,
+      "park_lawn": 1105,
       "water": 3
     }
   },
   "unbuilt_clusters": [],
   "signs_and_entities_audit": {
-    "total_text_displays": 114,
-    "ok_text_displays": 114,
+    "total_text_displays": 116,
+    "ok_text_displays": 116,
     "issues_3d_count": 0,
     "clipped_count": 0,
     "front_occluded_count": 0,
@@ -40,7 +40,7 @@
     "sign_issues_3d": [],
     "embedded_signs": [],
     "floating_signs": [],
-    "villager_count": 0
+    "villager_count": 1
   },
   "proximity_warnings": [],
   "licenses_section_ok": true,
@@ -179,25 +179,32 @@
           64,
           -1303
         ],
-        "ground_block": "minecraft:smooth_sandstone",
+        "ground_block": "minecraft:polished_andesite",
         "ground_solid": true,
         "post_blocks": [
-          "minecraft:air",
-          "minecraft:air",
-          "minecraft:air"
+          "minecraft:deepslate_brick_wall",
+          "minecraft:iron_bars",
+          "minecraft:deepslate_brick_wall"
         ],
-        "structure_built": false,
+        "structure_built": true,
         "clear_sides": 4,
-        "ok": false
+        "ok": true
       },
       "npc": {
         "configured": true,
-        "spawned": false,
-        "expected_pos": [
+        "spawned": true,
+        "name": "Maître Pierre Lemercier",
+        "pos": [
           -1120.5,
           64.0,
           -1301.5
-        ]
+        ],
+        "distance_from_target": 0.0,
+        "ground_block": "minecraft:smooth_sandstone",
+        "ground_solid": true,
+        "space_clear": true,
+        "raw_json_name": false,
+        "ok": true
       },
       "media": {
         "in_catalog": true,
@@ -207,7 +214,7 @@
         "issues": [],
         "ok": true
       },
-      "hero_3d_status": "pending",
+      "hero_3d_status": "complete",
       "aprobada_usuario": false
     },
     {
