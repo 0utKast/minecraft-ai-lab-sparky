@@ -2,7 +2,7 @@
   "quartier_code": 1,
   "quartier_name": "Saint-Germain-l'Auxerrois",
   "arrondissement": "1er ARR.",
-  "audited_at": "2026-12-10T21:25:46",
+  "audited_at": "2026-12-10T21:37:20",
   "overworld_dir": "C:\\Users\\educa\\AppData\\Roaming\\PrismLauncher\\instances\\Minecraft 26.3\\minecraft\\saves\\Paris_monumental\\dimensions\\minecraft\\overworld",
   "bounds_mc": {
     "min_x": -3457.8,
@@ -19,11 +19,11 @@
     "built_chunks": 7793,
     "built_chunks_pct": 99.78,
     "breakdown": {
-      "water": 25228,
-      "street_plaza": 75441,
-      "building": 14422,
+      "water": 25455,
+      "street_plaza": 74898,
+      "building": 14517,
       "park_lawn": 3575,
-      "park": 2109,
+      "park": 2330,
       "unbuilt": 1262
     }
   },
@@ -228,9 +228,9 @@
   ],
   "signs_and_entities_audit": {
     "total_text_displays": 188,
-    "ok_text_displays": 155,
-    "embedded_count": 2,
-    "floating_count": 31,
+    "ok_text_displays": 176,
+    "embedded_count": 6,
+    "floating_count": 6,
     "embedded_signs": [
       {
         "pos": [
@@ -243,130 +243,11 @@
       },
       {
         "pos": [
-          -464.44,
-          67.45,
-          -664.5
-        ],
-        "block": "minecraft:gray_concrete",
-        "text": "HISTOIRE DE PARIS · 1er ARR. | L'ÉCLAIRAGE PUBLIC AU XIXe SIÈCLE | 2 rue Saint-Denis · 180"
-      }
-    ],
-    "floating_signs": [
-      {
-        "pos": [
-          -2353.95,
-          68.5,
-          -241.5
-        ],
-        "block": "minecraft:air",
-        "text": "1er / 7e ARR. | PONT ROYAL | Entrée Rive Droite"
-      },
-      {
-        "pos": [
-          -2355.05,
-          68.5,
-          -241.5
-        ],
-        "block": "minecraft:air",
-        "text": "1er / 7e ARR. | PONT ROYAL | Entrée Rive Droite"
-      },
-      {
-        "pos": [
-          -1116.94,
-          59.45,
-          -213.5
-        ],
-        "block": "minecraft:air",
-        "text": "HISTOIRE DE PARIS · 1er ARR. | SQUARE DU VERT-GALANT | Île de la Cité · 1314–1884"
-      },
-      {
-        "pos": [
-          -1118.06,
-          59.45,
-          -213.5
-        ],
-        "block": "minecraft:air",
-        "text": "HISTOIRE DE PARIS · 1er ARR. | SQUARE DU VERT-GALANT | Île de la Cité · 1314–1884"
-      },
-      {
-        "pos": [
-          -1059.5,
-          67.5,
-          -460.05
-        ],
-        "block": "minecraft:air",
-        "text": "1er ARR. | QUAI DU LOUVRE | Rive Droite"
-      },
-      {
-        "pos": [
-          -1059.5,
-          67.5,
-          -458.95
-        ],
-        "block": "minecraft:air",
-        "text": "1er ARR. | QUAI DU LOUVRE | Rive Droite"
-      },
-      {
-        "pos": [
-          -1015.5,
-          67.45,
-          -462.06
-        ],
-        "block": "minecraft:air",
-        "text": "HISTOIRE DE PARIS · 1er ARR. | LES BOUQUINISTES DE LA SEINE | Quai du Louvre · Vert wagon"
-      },
-      {
-        "pos": [
-          -1015.5,
-          67.45,
-          -460.94
-        ],
-        "block": "minecraft:air",
-        "text": "HISTOIRE DE PARIS · 1er ARR. | LES BOUQUINISTES DE LA SEINE | Quai du Louvre · Vert wagon"
-      },
-      {
-        "pos": [
-          -778.5,
-          68.5,
-          -303.05
-        ],
-        "block": "minecraft:air",
-        "text": "1er ARR. | QUAI DE L'HORLOGE | Tour du Palais"
-      },
-      {
-        "pos": [
-          -778.5,
-          68.5,
-          -301.95
-        ],
-        "block": "minecraft:air",
-        "text": "1er ARR. | QUAI DE L'HORLOGE | Tour du Palais"
-      },
-      {
-        "pos": [
-          -584.5,
-          67.5,
-          -322.05
-        ],
-        "block": "minecraft:air",
-        "text": "1er ARR. | QUAI DE L'HORLOGE | Île de la Cité"
-      },
-      {
-        "pos": [
-          -584.5,
-          67.5,
-          -320.95
-        ],
-        "block": "minecraft:air",
-        "text": "1er ARR. | QUAI DE L'HORLOGE | Île de la Cité"
-      },
-      {
-        "pos": [
           -480.44,
           67.0,
           -537.5
         ],
-        "block": "minecraft:air",
+        "block": "minecraft:green_concrete",
         "text": "THÉÂTRE DU CHÂTELET | BALLETS RUSSES | STRAVINSKI · PICASSO"
       },
       {
@@ -375,7 +256,7 @@
           67.0,
           -536.44
         ],
-        "block": "minecraft:air",
+        "block": "minecraft:green_concrete",
         "text": "SAISON LYRIQUE | G. DAVIOUD · 1862 | MAHLER · DEBUSSY"
       },
       {
@@ -384,27 +265,29 @@
           67.0,
           -537.5
         ],
-        "block": "minecraft:air",
+        "block": "minecraft:green_concrete",
         "text": "BALLETS RUSSES | PETROUCHKA · 1911 | NIJINSKY · PARADE"
       },
       {
         "pos": [
-          -467.85,
-          67.6,
-          -674.5
+          -464.44,
+          67.45,
+          -664.5
         ],
-        "block": "minecraft:air",
-        "text": "1889–1914 · ÉLECTRICITÉ | Secteurs & CPDE · Clarté moderne"
+        "block": "minecraft:gray_concrete",
+        "text": "HISTOIRE DE PARIS · 1er ARR. | L'ÉCLAIRAGE PUBLIC AU XIXe SIÈCLE | 2 rue Saint-Denis · 180"
       },
       {
         "pos": [
-          -464.85,
-          67.4,
-          -660.5
+          -438.0,
+          91.8,
+          -629.35
         ],
-        "block": "minecraft:air",
-        "text": "1857 · CANDÉLABRE OUDRY | Bec de gaz · Grands Boulevards"
-      },
+        "block": "minecraft:smooth_sandstone",
+        "text": "CHAMBRE DES NOTAIRES DE PARIS"
+      }
+    ],
+    "floating_signs": [
       {
         "pos": [
           -461.0,
@@ -422,78 +305,6 @@
         ],
         "block": "minecraft:air",
         "text": "1er ARR. | RUE SAINT-DENIS"
-      },
-      {
-        "pos": [
-          -449.5,
-          68.2,
-          -629.35
-        ],
-        "block": "minecraft:air",
-        "text": "1er ARR. | AVENUE VICTORIA"
-      },
-      {
-        "pos": [
-          -448.05,
-          67.5,
-          -59.5
-        ],
-        "block": "minecraft:air",
-        "text": "1er / 4e ARR. | BOULEVARD DU PALAIS"
-      },
-      {
-        "pos": [
-          -438.0,
-          91.8,
-          -629.35
-        ],
-        "block": "minecraft:air",
-        "text": "CHAMBRE DES NOTAIRES DE PARIS"
-      },
-      {
-        "pos": [
-          -433.5,
-          67.5,
-          -568.05
-        ],
-        "block": "minecraft:air",
-        "text": "4e / 1er ARR. | PLACE DU CHÂTELET | Fontaine du Palmier"
-      },
-      {
-        "pos": [
-          -433.5,
-          67.5,
-          -566.95
-        ],
-        "block": "minecraft:air",
-        "text": "4e / 1er ARR. | PLACE DU CHÂTELET | Fontaine du Palmier"
-      },
-      {
-        "pos": [
-          -443.95,
-          67.5,
-          -305.5
-        ],
-        "block": "minecraft:air",
-        "text": "1er ARR. | TOUR DE L'HORLOGE | Horloge Royale • 1370"
-      },
-      {
-        "pos": [
-          -445.05,
-          67.5,
-          -305.5
-        ],
-        "block": "minecraft:air",
-        "text": "1er ARR. | TOUR DE L'HORLOGE | Horloge Royale • 1370"
-      },
-      {
-        "pos": [
-          -446.95,
-          67.5,
-          -59.5
-        ],
-        "block": "minecraft:air",
-        "text": "1er / 4e ARR. | BOULEVARD DU PALAIS"
       },
       {
         "pos": [
@@ -619,16 +430,16 @@
           56,
           -214
         ],
-        "ground_block": "minecraft:air",
-        "ground_solid": false,
+        "ground_block": "minecraft:grass_block",
+        "ground_solid": true,
         "post_blocks": [
-          "minecraft:air",
-          "minecraft:air",
-          "minecraft:air"
+          "minecraft:deepslate_brick_wall",
+          "minecraft:iron_bars",
+          "minecraft:deepslate_brick_wall"
         ],
-        "structure_built": false,
+        "structure_built": true,
         "clear_sides": 4,
-        "ok": false
+        "ok": true
       },
       "npc": {
         "configured": true,
@@ -784,13 +595,13 @@
         "ground_block": "minecraft:smooth_sandstone",
         "ground_solid": true,
         "post_blocks": [
-          "minecraft:air",
-          "minecraft:air",
-          "minecraft:air"
+          "minecraft:deepslate_brick_wall",
+          "minecraft:iron_bars",
+          "minecraft:deepslate_brick_wall"
         ],
-        "structure_built": false,
+        "structure_built": true,
         "clear_sides": 4,
-        "ok": false
+        "ok": true
       },
       "npc": {
         "configured": true,

@@ -201,7 +201,7 @@ def _palette_name(entry: Any) -> str:
     if isinstance(entry, str):
         return entry
     if isinstance(entry, dict):
-        return str(entry.get("Name", "minecraft:air"))
+        return str(entry.get("id") or entry.get("Name") or entry.get("") or "minecraft:air")
     return "minecraft:air"
 
 

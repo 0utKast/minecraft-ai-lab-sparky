@@ -45,6 +45,6 @@ El orden es estricto para evitar que remodelaciones 3D posteriores entierren, ta
      - El usuario pruebe la escena en Minecraft y la dé por válida.
 
 ## 4. Higiene Técnica del World Save y GitHub
-- **Lectura Anvil en Minecraft 26.3:** Los datos de región y entidades residen en `dimensions/minecraft/overworld/region/` y `dimensions/minecraft/overworld/entities/`. En `sections[*].block_states.palette`, los bloques sin propiedades aparecen como `str` y los bloques con propiedades como `dict` (`Name`), por lo que cualquier lector debe soportar ambos tipos.
+- **Lectura Anvil en Minecraft 26.3:** Los datos de región y entidades residen en `dimensions/minecraft/overworld/region/` y `dimensions/minecraft/overworld/entities/`. En `sections[*].block_states.palette`, Minecraft 26.3 utiliza listas heterogéneas NBT con tres posibles formatos: `str` (p. ej. `'minecraft:stone'`), `dict` con clave vacía `""` (`{'': 'minecraft:air'}`) y `dict` con clave `"id"` y `"properties"` (`{'id': 'minecraft:lantern', 'properties': {...}}`, o `"Name"` en formatos clásicos), por lo que cualquier lector debe soportar los tres (`entry.get("id") or entry.get("Name") or entry.get("")`).
 - **Estado del juego:** Ejecutar escrituras e inspecciones consistentes de `.mca` con `javaw.exe` cerrado.
 - **Sincronización GitHub obligatoria:** Todo avance verificado de protocolo, scripts, catálogos, expedientes `paris_notre_dame/quartiers/q*.json` y `sparky-mc` debe quedar confirmado con `HEAD == origin/main`.
