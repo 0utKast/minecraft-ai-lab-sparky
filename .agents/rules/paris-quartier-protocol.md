@@ -40,7 +40,7 @@ El orden es estricto para evitar que remodelaciones 3D posteriores entierren, ta
    - Ejecutar `python paris_notre_dame/audit_quartier.py --quartier <N> --save-dossier --render-map`.
    - Ninguna placa puede pasar a `aprobada_usuario: true` hasta que:
      - Todas las *Pelle Starck* y NPCs del alcance tengan apoyo sólido y acceso despejado.
-     - No queden carteles `EMBEDDED` o `FLOATING` en el entorno intervenido.
+     - No queden carteles con defectos 3D (`CLIPPED`, `FRONT_OCCLUDED`, `NO_BACKING`, `CORNER_OVERHANG` = `0`) en el entorno intervenido ni en el barrio.
      - Todas las fotos existan y cada clip `video_frames` tenga `>= 40` fotogramas verificados con crédito registrado.
      - El usuario pruebe la escena en Minecraft y la dé por válida.
 

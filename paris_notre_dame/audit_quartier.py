@@ -593,6 +593,161 @@ def group_unbuilt_clusters(
 # Auditoría física de placas, NPCs y rótulos + Multimedia
 # ---------------------------------------------------------------------------
 
+def is_occluding_sign_block(block_id: str) -> bool:
+    return block_id not in {
+        "minecraft:air",
+        "minecraft:cave_air",
+        "minecraft:void_air",
+        "minecraft:light",
+        "minecraft:water",
+    }
+
+
+POST_OR_FIXTURE_BLOCKS = {
+    "minecraft:dark_prismarine",
+    "minecraft:gray_concrete",
+    "minecraft:green_concrete",
+    "minecraft:iron_bars",
+    "minecraft:lantern",
+    "minecraft:soul_lantern",
+    "minecraft:sea_lantern",
+    "minecraft:chain",
+}
+
+
+def _is_post_head(block_id: str) -> bool:
+    return (
+        block_id in POST_OR_FIXTURE_BLOCKS
+        or "_wall" in block_id
+        or "_fence" in block_id
+        or "_slab" in block_id
+    )
+
+
+def audit_single_text_display_3d(world: AnvilWorld, ent: dict[str, Any]) -> dict[str, Any]:
+    """Audita en 3D la superficie, oclusión frontal, soporte trasero y voladizo de un text_display."""
+    pos = ent.get("Pos", [0.0, 0.0, 0.0])
+    ex, ey, ez = float(pos[0]), float(pos[1]), float(pos[2])
+    txt_raw = extract_plain_text(ent.get("text", ent.get("Text", "")))
+    lines = [ln for ln in txt_raw.splitlines() if ln.strip()] or ["X"]
+    txt_clean = txt_raw.replace("\n", " | ").strip()
+
+    tags = [str(t) for t in (ent.get("Tags") or [])]
+    billboard = str(ent.get("billboard", "fixed")).lower()
+    rot = ent.get("Rotation", [0.0, 0.0])
+    yaw = float(rot[0]) if rot else 0.0
+
+    # Ignorar burbujas flotantes dinámicas de NPCs (ej. billboard center/vertical o tag de diálogo)
+    if billboard != "fixed" or any("bubble" in t or "dialogue" in t or "speech" in t for t in tags) or "En el atrio de Notre-Dame" in txt_clean:
+        return {
+            "pos": [round(ex, 2), round(ey, 2), round(ez, 2)],
+            "yaw": round(yaw, 1),
+            "text": txt_clean[:90],
+            "flags": [],
+            "skipped_bubble": True,
+        }
+
+    tr = ent.get("transformation")
+    sc = tr.get("scale", [1.0, 1.0, 1.0]) if isinstance(tr, dict) else [1.0, 1.0, 1.0]
+    sx, sy = float(sc[0]), float(sc[1])
+
+    max_ch = max(len(ln) for ln in lines)
+    half_w = max(0.30, min(1.80, (max_ch * 6.0 * 0.025 * sx) * 0.5))
+    h_blk = max(0.35, min(1.80, len(lines) * 10.0 * 0.025 * sy))
+
+    rad = math.radians(yaw)
+    nx, nz = -math.sin(rad), math.cos(rad)
+    lx, lz = -nz, nx
+
+    # 1. CLIPPED: cualquier punto del rectángulo 2D de la placa intercepta un bloque sólido/opaco
+    clipped_blocks: set[str] = set()
+    n_u = max(3, int(round((2.0 * half_w) / 0.25)) + 1)
+    n_v = max(2, int(round(h_blk / 0.30)) + 1)
+    for iu in range(n_u):
+        u = -half_w + (2.0 * half_w) * (iu / max(1, n_u - 1))
+        for iv in range(n_v):
+            v = 0.08 + max(0.05, h_blk - 0.12) * (iv / max(1, n_v - 1))
+            b = world.get_block(math.floor(ex + u * lx), math.floor(ey + v), math.floor(ez + u * lz))
+            if is_occluding_sign_block(b):
+                clipped_blocks.add(b.removeprefix("minecraft:"))
+
+    # 2. FRONT_OCCLUDED: cualquier punto a 0.40, 0.95 y 1.50 m delante bloqueado
+    front_blocks: set[str] = set()
+    for d in (0.40, 0.95, 1.50):
+        for u in (-half_w * 0.72, 0.0, half_w * 0.72):
+            b = world.get_block(
+                math.floor(ex + u * lx + d * nx),
+                math.floor(ey + h_blk * 0.45),
+                math.floor(ez + u * lz + d * nz),
+            )
+            if is_occluding_sign_block(b):
+                front_blocks.add(b.removeprefix("minecraft:"))
+
+    # 3. NO_BACKING: soporte detrás del centro (-0.12..-0.40 en -normal) o farol colgante encima
+    back_blocks_center: list[str] = []
+    for d in (0.12, 0.25, 0.40):
+        for dv in (0.0, 0.30, -0.30):
+            b = world.get_block(math.floor(ex - d * nx), math.floor(ey + dv), math.floor(ez - d * nz))
+            if is_support_block(b):
+                back_blocks_center.append(b)
+    if not back_blocks_center:
+        above_b = world.get_block(math.floor(ex), math.floor(ey + 1.0), math.floor(ez))
+        if above_b in {"minecraft:lantern", "minecraft:soul_lantern", "minecraft:iron_bars", "minecraft:chain"}:
+            back_blocks_center.append(above_b)
+
+    has_back = bool(back_blocks_center)
+
+    # 4. CORNER_OVERHANG: en placas montadas sobre muro de edificio, verificar que ningún extremo sobresalga al vacío
+    overhang_side: str | None = None
+    if has_back and half_w >= 0.45 and not any(_is_post_head(b) for b in back_blocks_center):
+        # Confirmar que detrás es un muro continuo (al menos 2 puntos contiguos) y no un poste aislado
+        mid_l = any(
+            is_support_block(world.get_block(math.floor(ex - 0.30 * lx - d * nx), math.floor(ey + 0.15), math.floor(ez - 0.30 * lz - d * nz)))
+            for d in (0.12, 0.28, 0.42)
+        )
+        mid_r = any(
+            is_support_block(world.get_block(math.floor(ex + 0.30 * lx - d * nx), math.floor(ey + 0.15), math.floor(ez + 0.30 * lz - d * nz)))
+            for d in (0.12, 0.28, 0.42)
+        )
+        if mid_l or mid_r:
+            wing_u = max(0.25, half_w - 0.15)
+            wing_l_ok = any(
+                is_support_block(world.get_block(math.floor(ex - wing_u * lx - d * nx), math.floor(ey + 0.15), math.floor(ez - wing_u * lz - d * nz)))
+                for d in (0.12, 0.28, 0.45)
+            )
+            wing_r_ok = any(
+                is_support_block(world.get_block(math.floor(ex + wing_u * lx - d * nx), math.floor(ey + 0.15), math.floor(ez + wing_u * lz - d * nz)))
+                for d in (0.12, 0.28, 0.45)
+            )
+            if not wing_l_ok and not wing_r_ok:
+                overhang_side = "both"
+            elif not wing_l_ok:
+                overhang_side = "left"
+            elif not wing_r_ok:
+                overhang_side = "right"
+
+    flags: list[str] = []
+    if clipped_blocks:
+        flags.append("CLIPPED:" + ",".join(sorted(clipped_blocks)))
+    if front_blocks:
+        flags.append("FRONT_OCCLUDED:" + ",".join(sorted(front_blocks)))
+    if not has_back:
+        flags.append("NO_BACKING")
+    if overhang_side:
+        flags.append(f"CORNER_OVERHANG:{overhang_side}")
+
+    return {
+        "pos": [round(ex, 2), round(ey, 2), round(ez, 2)],
+        "yaw": round(yaw, 1),
+        "half_w": round(half_w, 2),
+        "h_blk": round(h_blk, 2),
+        "text": txt_clean[:90],
+        "flags": flags,
+        "clipped_blocks": sorted(clipped_blocks),
+        "front_blocks": sorted(front_blocks),
+    }
+
+
 def audit_entities_and_signs(
     world: AnvilWorld, quartier: dict[str, Any]
 ) -> dict[str, Any]:
@@ -601,7 +756,7 @@ def audit_entities_and_signs(
     min_z, max_z = float(quartier["min_z"]) - 4, float(quartier["max_z"]) + 4
     entities = world.iter_entities_in_bbox(min_x, max_x, min_z, max_z)
 
-    text_displays: list[dict[str, Any]] = []
+    text_entities: list[dict[str, Any]] = []
     villagers: list[dict[str, Any]] = []
 
     for ent in entities:
@@ -611,71 +766,53 @@ def audit_entities_and_signs(
         if not point_in_polygon(ex, ez, poly):
             continue
         if eid == "minecraft:text_display":
-            txt = extract_plain_text(ent.get("text", ent.get("Text", ""))).replace("\n", " | ").strip()
-            text_displays.append({"x": ex, "y": ey, "z": ez, "text": txt})
+            text_entities.append(ent)
         elif eid == "minecraft:villager":
             cname = extract_plain_text(ent.get("CustomName", "")).strip()
             villagers.append({"x": ex, "y": ey, "z": ez, "name": cname})
 
+    issues_3d: list[dict[str, Any]] = []
     embedded: list[dict[str, Any]] = []
     floating: list[dict[str, Any]] = []
+    clipped_count = 0
+    front_occluded_count = 0
+    no_backing_count = 0
+    overhang_count = 0
     ok_count = 0
 
-    for td in text_displays:
-        bx = math.floor(td["x"])
-        by = math.floor(td["y"])
-        bz = math.floor(td["z"])
-        fx = td["x"] - bx
-        fz = td["z"] - bz
-        inside_block = world.get_block(bx, by, bz)
-        if is_solid_blocking_sign(inside_block):
-            # Comprobar si está adosado a ras de fachada/panel (ej. +0.06 desde un bloque de aire vecino)
-            flush_mounted = (
-                (fx <= 0.15 and not is_solid_blocking_sign(world.get_block(bx - 1, by, bz)))
-                or (fx >= 0.85 and not is_solid_blocking_sign(world.get_block(bx + 1, by, bz)))
-                or (fz <= 0.15 and not is_solid_blocking_sign(world.get_block(bx, by, bz - 1)))
-                or (fz >= 0.85 and not is_solid_blocking_sign(world.get_block(bx, by, bz + 1)))
-            )
-            if flush_mounted:
-                ok_count += 1
-                continue
-            embedded.append(
-                {
-                    "pos": [round(td["x"], 2), round(td["y"], 2), round(td["z"], 2)],
-                    "block": inside_block,
-                    "text": td["text"][:90],
-                }
-            )
-            continue
-
-        # Buscar soporte en un volumen compacto alrededor del cartel
-        has_support = False
-        for dx in (-1, 0, 1):
-            if has_support:
-                break
-            for dz in (-1, 0, 1):
-                if has_support:
-                    break
-                for dy in (-2, -1, 0, 1):
-                    if is_support_block(world.get_block(bx + dx, by + dy, bz + dz)):
-                        has_support = True
-                        break
-        if not has_support:
-            floating.append(
-                {
-                    "pos": [round(td["x"], 2), round(td["y"], 2), round(td["z"], 2)],
-                    "block": inside_block,
-                    "text": td["text"][:90],
-                }
-            )
-        else:
+    for ent in text_entities:
+        res = audit_single_text_display_3d(world, ent)
+        flags = res["flags"]
+        if not flags:
             ok_count += 1
+            continue
+        issues_3d.append(res)
+        has_clip = any(f.startswith("CLIPPED") for f in flags)
+        has_front = any(f.startswith("FRONT_OCCLUDED") for f in flags)
+        has_noback = "NO_BACKING" in flags
+        has_overhang = any(f.startswith("CORNER_OVERHANG") for f in flags)
+        if has_clip:
+            clipped_count += 1
+            embedded.append({"pos": res["pos"], "block": ",".join(res["clipped_blocks"]), "text": res["text"]})
+        if has_front:
+            front_occluded_count += 1
+        if has_noback:
+            no_backing_count += 1
+            floating.append({"pos": res["pos"], "block": "no_backing", "text": res["text"]})
+        if has_overhang:
+            overhang_count += 1
 
     return {
-        "total_text_displays": len(text_displays),
+        "total_text_displays": len(text_entities),
         "ok_text_displays": ok_count,
+        "issues_3d_count": len(issues_3d),
+        "clipped_count": clipped_count,
+        "front_occluded_count": front_occluded_count,
+        "no_backing_count": no_backing_count,
+        "overhang_count": overhang_count,
         "embedded_count": len(embedded),
         "floating_count": len(floating),
+        "sign_issues_3d": issues_3d,
         "embedded_signs": embedded,
         "floating_signs": floating,
         "villagers_in_quartier": villagers,
@@ -908,15 +1045,12 @@ def render_coverage_map(
     if len(poly_pts) >= 3:
         draw.line(poly_pts + [poly_pts[0]], fill=(255, 224, 92), width=3)
 
-    # Anomalías de carteles (EMBEDDED naranja, FLOATING magenta)
-    for emb in signs_audit["embedded_signs"]:
-        ex, ez = emb["pos"][0], emb["pos"][2]
-        px, py = mc_to_px(ex, ez)
-        draw.rectangle([px - 2, py - 2, px + 2, py + 2], fill=(255, 140, 0))
-    for flt in signs_audit["floating_signs"]:
-        fx, fz = flt["pos"][0], flt["pos"][2]
-        px, py = mc_to_px(fx, fz)
-        draw.rectangle([px - 2, py - 2, px + 2, py + 2], fill=(255, 64, 214))
+    # Anomalías 3D de carteles (CLIPPED/FRONT_OCCLUDED naranja, NO_BACKING/CORNER_OVERHANG magenta)
+    for iss in signs_audit.get("sign_issues_3d", []):
+        sx, sz = iss["pos"][0], iss["pos"][2]
+        px, py = mc_to_px(sx, sz)
+        col = (255, 140, 0) if any(f.startswith(("CLIPPED", "FRONT_OCCLUDED")) for f in iss["flags"]) else (255, 64, 214)
+        draw.rectangle([px - 2, py - 2, px + 2, py + 2], fill=col)
 
     try:
         font_title = ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf", 22)
@@ -1107,8 +1241,14 @@ def run_audit(quartier_code: int, overworld_dir: Path, save_dossier: bool, rende
         "signs_and_entities_audit": {
             "total_text_displays": signs_audit["total_text_displays"],
             "ok_text_displays": signs_audit["ok_text_displays"],
+            "issues_3d_count": signs_audit["issues_3d_count"],
+            "clipped_count": signs_audit["clipped_count"],
+            "front_occluded_count": signs_audit["front_occluded_count"],
+            "no_backing_count": signs_audit["no_backing_count"],
+            "overhang_count": signs_audit["overhang_count"],
             "embedded_count": signs_audit["embedded_count"],
             "floating_count": signs_audit["floating_count"],
+            "sign_issues_3d": signs_audit["sign_issues_3d"],
             "embedded_signs": signs_audit["embedded_signs"],
             "floating_signs": signs_audit["floating_signs"],
             "villager_count": len(signs_audit["villagers_in_quartier"]),
@@ -1139,13 +1279,13 @@ def run_audit(quartier_code: int, overworld_dir: Path, save_dossier: bool, rende
             f"OSM={', '.join(cl['nearby_osm_streets']) or '-'}"
         )
     print(
-        f"Carteles (text_display): {signs_audit['total_text_displays']} totales | "
-        f"OK={signs_audit['ok_text_displays']} | EMBEDDED={signs_audit['embedded_count']} | FLOATING={signs_audit['floating_count']}"
+        f"Carteles 3D (text_display): {signs_audit['total_text_displays']} totales | "
+        f"OK={signs_audit['ok_text_displays']} | Defectos_3D={signs_audit['issues_3d_count']} "
+        f"(Clipped={signs_audit['clipped_count']}, Front={signs_audit['front_occluded_count']}, "
+        f"NoBack={signs_audit['no_backing_count']}, Overhang={signs_audit['overhang_count']})"
     )
-    for emb in signs_audit["embedded_signs"][:15]:
-        print(f"  [EMBEDDED] {emb['pos']} en {emb['block']} -> {emb['text']}")
-    for flt in signs_audit["floating_signs"][:15]:
-        print(f"  [FLOATING] {flt['pos']} -> {flt['text']}")
+    for iss in signs_audit["sign_issues_3d"][:25]:
+        print(f"  [{','.join(iss['flags'])}] {iss['pos']} yaw={iss['yaw']} -> {iss['text']}")
     if proximity_warnings:
         print("Avisos de proximidad (< 20 bloques):")
         for pw in proximity_warnings:
@@ -1168,13 +1308,36 @@ def run_audit(quartier_code: int, overworld_dir: Path, save_dossier: bool, rende
     return dossier
 
 
+def run_all_paris_signs_audit(overworld_dir: Path) -> list[dict[str, Any]]:
+    world = AnvilWorld(overworld_dir)
+    ents = world.iter_entities_in_bbox(-3850, 600, -1000, 300)
+    tds = [e for e in ents if e.get("id") == "minecraft:text_display"]
+    issues: list[dict[str, Any]] = []
+    for e in tds:
+        res = audit_single_text_display_3d(world, e)
+        if res["flags"]:
+            issues.append(res)
+    print(f"=== AUDITORÍA 3D GLOBAL DE PLACAS EN TODO PARÍS ({len(tds)} text_display) ===")
+    print(f"OK={len(tds) - len(issues)} | Con defectos 3D={len(issues)}")
+    for iss in issues:
+        print(f"  [{','.join(iss['flags'])}] {iss['pos']} yaw={iss['yaw']} -> {iss['text']}")
+    return issues
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Auditor de barrios (quartiers) de París Monumental")
-    ap.add_argument("--quartier", type=int, required=True, help="Código numérico del quartier (1 = Saint-Germain-l'Auxerrois)")
+    ap.add_argument("--quartier", type=int, default=None, help="Código numérico del quartier (1 = Saint-Germain-l'Auxerrois)")
+    ap.add_argument("--all-paris-signs", action="store_true", help="Auditar en 3D todos los text_display del mundo construido")
     ap.add_argument("--world", type=Path, default=DEFAULT_OVERWORLD_DIR, help="Ruta a dimensions/minecraft/overworld")
     ap.add_argument("--save-dossier", action="store_true", help="Guardar expediente JSON en paris_notre_dame/quartiers/")
     ap.add_argument("--render-map", action="store_true", help="Generar mapa PNG de cobertura en paris_notre_dame/quartiers/")
     args = ap.parse_args()
+    if args.all_paris_signs:
+        run_all_paris_signs_audit(args.world)
+        if args.quartier is None:
+            return
+    if args.quartier is None:
+        ap.error("Indica --quartier N o --all-paris-signs")
     run_audit(args.quartier, args.world, args.save_dossier, args.render_map)
 
 

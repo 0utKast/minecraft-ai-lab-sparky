@@ -2,7 +2,7 @@
   "quartier_code": 1,
   "quartier_name": "Saint-Germain-l'Auxerrois",
   "arrondissement": "1er ARR.",
-  "audited_at": "2026-12-10T21:45:17",
+  "audited_at": "2026-12-10T21:51:30",
   "overworld_dir": "C:\\Users\\educa\\AppData\\Roaming\\PrismLauncher\\instances\\Minecraft 26.3\\minecraft\\saves\\Paris_monumental\\dimensions\\minecraft\\overworld",
   "bounds_mc": {
     "min_x": -3457.8,
@@ -30,11 +30,208 @@
   "unbuilt_clusters": [],
   "signs_and_entities_audit": {
     "total_text_displays": 188,
-    "ok_text_displays": 188,
-    "embedded_count": 0,
-    "floating_count": 0,
-    "embedded_signs": [],
-    "floating_signs": [],
+    "ok_text_displays": 181,
+    "issues_3d_count": 7,
+    "clipped_count": 4,
+    "front_occluded_count": 4,
+    "no_backing_count": 2,
+    "overhang_count": 1,
+    "embedded_count": 4,
+    "floating_count": 2,
+    "sign_issues_3d": [
+      {
+        "pos": [
+          -1195.5,
+          67.5,
+          -733.95
+        ],
+        "yaw": 0.0,
+        "half_w": 1.17,
+        "h_blk": 0.9,
+        "text": "1er ARR. | RUE PERRAULT | Mairie du 1er",
+        "flags": [
+          "CLIPPED:light_blue_stained_glass",
+          "FRONT_OCCLUDED:cut_sandstone,light_blue_stained_glass"
+        ],
+        "clipped_blocks": [
+          "light_blue_stained_glass"
+        ],
+        "front_blocks": [
+          "cut_sandstone",
+          "light_blue_stained_glass"
+        ]
+      },
+      {
+        "pos": [
+          -919.5,
+          67.5,
+          -465.05
+        ],
+        "yaw": 180.0,
+        "half_w": 1.8,
+        "h_blk": 0.94,
+        "text": "1er ARR. | QUAI DE LA MÉGISSERIE | Pont Neuf",
+        "flags": [
+          "CLIPPED:deepslate_brick_wall,sea_lantern",
+          "FRONT_OCCLUDED:sea_lantern"
+        ],
+        "clipped_blocks": [
+          "deepslate_brick_wall",
+          "sea_lantern"
+        ],
+        "front_blocks": [
+          "sea_lantern"
+        ]
+      },
+      {
+        "pos": [
+          -770.05,
+          67.5,
+          -609.5
+        ],
+        "yaw": 90.0,
+        "half_w": 1.53,
+        "h_blk": 0.6,
+        "text": "1er ARR. | RUE BERTIN-POIRÉE",
+        "flags": [
+          "FRONT_OCCLUDED:cut_sandstone"
+        ],
+        "clipped_blocks": [],
+        "front_blocks": [
+          "cut_sandstone"
+        ]
+      },
+      {
+        "pos": [
+          -481.5,
+          67.0,
+          -535.94
+        ],
+        "yaw": 0.0,
+        "half_w": 0.71,
+        "h_blk": 0.42,
+        "text": "SAISON LYRIQUE | G. DAVIOUD · 1862 | MAHLER · DEBUSSY",
+        "flags": [
+          "CLIPPED:sea_lantern",
+          "FRONT_OCCLUDED:sea_lantern"
+        ],
+        "clipped_blocks": [
+          "sea_lantern"
+        ],
+        "front_blocks": [
+          "sea_lantern"
+        ]
+      },
+      {
+        "pos": [
+          -465.56,
+          67.45,
+          -664.5
+        ],
+        "yaw": 90.0,
+        "half_w": 1.8,
+        "h_blk": 0.64,
+        "text": "HISTOIRE DE PARIS · 1er ARR. | L'ÉCLAIRAGE PUBLIC AU XIXe SIÈCLE | 2 rue Saint-Denis · 180",
+        "flags": [
+          "NO_BACKING"
+        ],
+        "clipped_blocks": [],
+        "front_blocks": []
+      },
+      {
+        "pos": [
+          -450.06,
+          68.2,
+          -630.5
+        ],
+        "yaw": 90.0,
+        "half_w": 0.81,
+        "h_blk": 0.36,
+        "text": "1er ARR. | RUE SAINT-DENIS",
+        "flags": [
+          "CORNER_OVERHANG:left"
+        ],
+        "clipped_blocks": [],
+        "front_blocks": []
+      },
+      {
+        "pos": [
+          -449.5,
+          68.2,
+          -629.35
+        ],
+        "yaw": 0.0,
+        "half_w": 0.81,
+        "h_blk": 0.36,
+        "text": "1er ARR. | AVENUE VICTORIA",
+        "flags": [
+          "CLIPPED:end_stone_bricks",
+          "NO_BACKING"
+        ],
+        "clipped_blocks": [
+          "end_stone_bricks"
+        ],
+        "front_blocks": []
+      }
+    ],
+    "embedded_signs": [
+      {
+        "pos": [
+          -1195.5,
+          67.5,
+          -733.95
+        ],
+        "block": "light_blue_stained_glass",
+        "text": "1er ARR. | RUE PERRAULT | Mairie du 1er"
+      },
+      {
+        "pos": [
+          -919.5,
+          67.5,
+          -465.05
+        ],
+        "block": "deepslate_brick_wall,sea_lantern",
+        "text": "1er ARR. | QUAI DE LA MÉGISSERIE | Pont Neuf"
+      },
+      {
+        "pos": [
+          -481.5,
+          67.0,
+          -535.94
+        ],
+        "block": "sea_lantern",
+        "text": "SAISON LYRIQUE | G. DAVIOUD · 1862 | MAHLER · DEBUSSY"
+      },
+      {
+        "pos": [
+          -449.5,
+          68.2,
+          -629.35
+        ],
+        "block": "end_stone_bricks",
+        "text": "1er ARR. | AVENUE VICTORIA"
+      }
+    ],
+    "floating_signs": [
+      {
+        "pos": [
+          -465.56,
+          67.45,
+          -664.5
+        ],
+        "block": "no_backing",
+        "text": "HISTOIRE DE PARIS · 1er ARR. | L'ÉCLAIRAGE PUBLIC AU XIXe SIÈCLE | 2 rue Saint-Denis · 180"
+      },
+      {
+        "pos": [
+          -449.5,
+          68.2,
+          -629.35
+        ],
+        "block": "no_backing",
+        "text": "1er ARR. | AVENUE VICTORIA"
+      }
+    ],
     "villager_count": 6
   },
   "proximity_warnings": [
