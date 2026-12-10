@@ -473,7 +473,13 @@ def classify_cell(world: AnvilWorld, gx: int, gz: int, chunk_has_built: bool) ->
             continue
 
         for b in col_64_66:
-            if b not in {"minecraft:air", "minecraft:cave_air", "minecraft:light"}:
+            if b not in {
+                "minecraft:air",
+                "minecraft:cave_air",
+                "minecraft:light",
+                "minecraft:short_grass",
+                "minecraft:tall_grass",
+            }:
                 only_superflat = False
                 if is_tree_or_park_block(b):
                     has_park = True
@@ -487,6 +493,16 @@ def classify_cell(world: AnvilWorld, gx: int, gz: int, chunk_has_built: bool) ->
                     has_park = True
                 else:
                     has_urban_surface = True
+            elif col_63 == "minecraft:air":
+                # Terrazas fluviales hundidas junto al Sena (p.ej. Square du Vert-Galant en y=55..58)
+                for sy_low in (58, 56, 55):
+                    blow = world.get_block(sx, sy_low, sz)
+                    if blow not in {"minecraft:air", "minecraft:cave_air", "minecraft:void_air", "minecraft:water", "minecraft:light"}:
+                        if blow == "minecraft:grass_block" or is_tree_or_park_block(blow):
+                            has_park = True
+                        else:
+                            has_urban_surface = True
+                        break
 
     if has_building:
         return "building"
@@ -498,7 +514,7 @@ def classify_cell(world: AnvilWorld, gx: int, gz: int, chunk_has_built: bool) ->
         return "street_plaza"
     if only_superflat:
         return "park_lawn" if chunk_has_built else "unbuilt"
-    return "street_plaza"
+    return "unbuilt"
 
 
 def _load_osm_road_index() -> list[tuple[float, float, str]]:

@@ -1,0 +1,1197 @@
+{
+  "quartier_code": 2,
+  "quartier_name": "Halles",
+  "arrondissement": "1er ARR.",
+  "audited_at": "2026-12-10T23:55:05",
+  "overworld_dir": "C:\\Users\\educa\\AppData\\Roaming\\PrismLauncher\\instances\\Minecraft 26.3\\minecraft\\saves\\Paris_monumental\\dimensions\\minecraft\\overworld",
+  "bounds_mc": {
+    "min_x": -1618.1,
+    "max_x": -410.5,
+    "min_z": -1616.1,
+    "max_z": -750.0
+  },
+  "phase_a_coverage": {
+    "total_cells": 57912,
+    "built_cells": 22807,
+    "unbuilt_cells": 35105,
+    "built_pct": 39.38,
+    "total_chunks": 3708,
+    "built_chunks": 1504,
+    "built_chunks_pct": 40.56,
+    "breakdown": {
+      "unbuilt": 35105,
+      "street_plaza": 19581,
+      "building": 2615,
+      "park_lawn": 549,
+      "park": 62
+    }
+  },
+  "unbuilt_clusters": [
+    {
+      "cells": 34478,
+      "approx_area_blocks2": 551648,
+      "min_x": -1620,
+      "max_x": -437,
+      "min_z": -1616,
+      "max_z": -1009,
+      "center_mc": [
+        -1028.5,
+        -1312.5
+      ],
+      "center_latlon": [
+        48.863125,
+        2.345227
+      ],
+      "nearby_osm_streets": [
+        "Place René Cassin",
+        "Rue Rambuteau",
+        "Allée Saint-John Perse",
+        "Rue de Turbigo",
+        "Rue Montmartre"
+      ]
+    },
+    {
+      "cells": 83,
+      "approx_area_blocks2": 1328,
+      "min_x": -1072,
+      "max_x": -989,
+      "min_z": -896,
+      "max_z": -865,
+      "center_mc": [
+        -1030.5,
+        -880.5
+      ],
+      "center_latlon": [
+        48.860771,
+        2.343581
+      ],
+      "nearby_osm_streets": [
+        "Village Saint-Honoré",
+        "Rue du Roule",
+        "Rue Saint-Honoré",
+        "Rue Vauvilliers",
+        "Rue de Rivoli"
+      ]
+    },
+    {
+      "cells": 51,
+      "approx_area_blocks2": 816,
+      "min_x": -1424,
+      "max_x": -1373,
+      "min_z": -900,
+      "max_z": -865,
+      "center_mc": [
+        -1398.5,
+        -882.5
+      ],
+      "center_latlon": [
+        48.861698,
+        2.340544
+      ],
+      "nearby_osm_streets": [
+        "Rue Saint-Honoré",
+        "Rue du Louvre",
+        "Rue de l'Oratoire",
+        "Rue de Rivoli",
+        "Rue Bailleul"
+      ]
+    },
+    {
+      "cells": 25,
+      "approx_area_blocks2": 400,
+      "min_x": -464,
+      "max_x": -425,
+      "min_z": -880,
+      "max_z": -865,
+      "center_mc": [
+        -444.5,
+        -872.5
+      ],
+      "center_latlon": [
+        48.85927,
+        2.348401
+      ],
+      "nearby_osm_streets": [
+        "Boulevard de Sébastopol",
+        "Rue des Lombards",
+        "Rue Saint-Denis",
+        "Rue Courtalon",
+        "Rue de Rivoli"
+      ]
+    },
+    {
+      "cells": 11,
+      "approx_area_blocks2": 176,
+      "min_x": -1032,
+      "max_x": -1013,
+      "min_z": -896,
+      "max_z": -885,
+      "center_mc": [
+        -1022.5,
+        -890.5
+      ],
+      "center_latlon": [
+        48.860806,
+        2.343685
+      ],
+      "nearby_osm_streets": [
+        "Village Saint-Honoré",
+        "Rue du Roule",
+        "Rue Saint-Honoré",
+        "Rue Vauvilliers",
+        "Rue de Rivoli"
+      ]
+    },
+    {
+      "cells": 10,
+      "approx_area_blocks2": 160,
+      "min_x": -1108,
+      "max_x": -1093,
+      "min_z": -896,
+      "max_z": -881,
+      "center_mc": [
+        -1100.5,
+        -888.5
+      ],
+      "center_latlon": [
+        48.860989,
+        2.343032
+      ],
+      "nearby_osm_streets": [
+        "Village Saint-Honoré",
+        "Rue Saint-Honoré",
+        "Rue de l'Arbre Sec",
+        "Rue Vauvilliers",
+        "Place Paul et Marcelle Vergara"
+      ]
+    },
+    {
+      "cells": 10,
+      "approx_area_blocks2": 160,
+      "min_x": -936,
+      "max_x": -921,
+      "min_z": -888,
+      "max_z": -869,
+      "center_mc": [
+        -928.5,
+        -878.5
+      ],
+      "center_latlon": [
+        48.860507,
+        2.344418
+      ],
+      "nearby_osm_streets": [
+        "Impasse des Bourdonnais",
+        "Rue du Pont Neuf",
+        "Rue Saint-Honoré",
+        "Rue de Rivoli",
+        "Rue des Bourdonnais"
+      ]
+    },
+    {
+      "cells": 9,
+      "approx_area_blocks2": 144,
+      "min_x": -1456,
+      "max_x": -1437,
+      "min_z": -884,
+      "max_z": -865,
+      "center_mc": [
+        -1446.5,
+        -874.5
+      ],
+      "center_latlon": [
+        48.861774,
+        2.340116
+      ],
+      "nearby_osm_streets": [
+        "Rue Saint-Honoré",
+        "Rue de l'Oratoire",
+        "Rue de Rivoli",
+        "Rue de Marengo",
+        "Rue du Pélican"
+      ]
+    },
+    {
+      "cells": 9,
+      "approx_area_blocks2": 144,
+      "min_x": -1408,
+      "max_x": -1389,
+      "min_z": -912,
+      "max_z": -897,
+      "center_mc": [
+        -1398.5,
+        -904.5
+      ],
+      "center_latlon": [
+        48.861818,
+        2.340627
+      ],
+      "nearby_osm_streets": [
+        "Rue Saint-Honoré",
+        "Rue du Louvre",
+        "Rue du Pélican",
+        "Rue de l'Oratoire",
+        "Rue de Rivoli"
+      ]
+    },
+    {
+      "cells": 9,
+      "approx_area_blocks2": 144,
+      "min_x": -448,
+      "max_x": -429,
+      "min_z": -908,
+      "max_z": -897,
+      "center_mc": [
+        -438.5,
+        -902.5
+      ],
+      "center_latlon": [
+        48.859419,
+        2.348563
+      ],
+      "nearby_osm_streets": [
+        "Boulevard de Sébastopol",
+        "Rue des Lombards",
+        "Rue Saint-Denis",
+        "Rue Courtalon",
+        "Rue de la Reynie"
+      ]
+    },
+    {
+      "cells": 8,
+      "approx_area_blocks2": 128,
+      "min_x": -1424,
+      "max_x": -1413,
+      "min_z": -916,
+      "max_z": -897,
+      "center_mc": [
+        -1418.5,
+        -906.5
+      ],
+      "center_latlon": [
+        48.861879,
+        2.340469
+      ],
+      "nearby_osm_streets": [
+        "Rue Saint-Honoré",
+        "Rue du Pélican",
+        "Rue de l'Oratoire",
+        "Rue du Louvre",
+        "Rue de Rivoli"
+      ]
+    },
+    {
+      "cells": 8,
+      "approx_area_blocks2": 128,
+      "min_x": -980,
+      "max_x": -957,
+      "min_z": -876,
+      "max_z": -865,
+      "center_mc": [
+        -968.5,
+        -870.5
+      ],
+      "center_latlon": [
+        48.860563,
+        2.344057
+      ],
+      "nearby_osm_streets": [
+        "Rue du Roule",
+        "Rue de Rivoli",
+        "Rue du Pont Neuf",
+        "Village Saint-Honoré",
+        "Rue de la Monnaie"
+      ]
+    },
+    {
+      "cells": 8,
+      "approx_area_blocks2": 128,
+      "min_x": -464,
+      "max_x": -453,
+      "min_z": -916,
+      "max_z": -901,
+      "center_mc": [
+        -458.5,
+        -908.5
+      ],
+      "center_latlon": [
+        48.859501,
+        2.34842
+      ],
+      "nearby_osm_streets": [
+        "Rue des Lombards",
+        "Boulevard de Sébastopol",
+        "Rue Saint-Denis",
+        "Rue Courtalon",
+        "Rue de la Reynie"
+      ]
+    },
+    {
+      "cells": 7,
+      "approx_area_blocks2": 112,
+      "min_x": -1364,
+      "max_x": -1345,
+      "min_z": -876,
+      "max_z": -865,
+      "center_mc": [
+        -1354.5,
+        -870.5
+      ],
+      "center_latlon": [
+        48.861523,
+        2.340863
+      ],
+      "nearby_osm_streets": [
+        "Rue du Louvre",
+        "Rue Saint-Honoré",
+        "Rue Bailleul",
+        "Rue de Rivoli",
+        "Rue de l'Amiral de Coligny"
+      ]
+    },
+    {
+      "cells": 6,
+      "approx_area_blocks2": 96,
+      "min_x": -1112,
+      "max_x": -1097,
+      "min_z": -872,
+      "max_z": -865,
+      "center_mc": [
+        -1104.5,
+        -868.5
+      ],
+      "center_latlon": [
+        48.86089,
+        2.342924
+      ],
+      "nearby_osm_streets": [
+        "Village Saint-Honoré",
+        "Rue de l'Arbre Sec",
+        "Rue Saint-Honoré",
+        "Rue Vauvilliers",
+        "Rue de Rivoli"
+      ]
+    },
+    {
+      "cells": 6,
+      "approx_area_blocks2": 96,
+      "min_x": -984,
+      "max_x": -973,
+      "min_z": -888,
+      "max_z": -873,
+      "center_mc": [
+        -978.5,
+        -880.5
+      ],
+      "center_latlon": [
+        48.860642,
+        2.344012
+      ],
+      "nearby_osm_streets": [
+        "Rue du Roule",
+        "Village Saint-Honoré",
+        "Rue de Rivoli",
+        "Rue du Pont Neuf",
+        "Rue Saint-Honoré"
+      ]
+    },
+    {
+      "cells": 6,
+      "approx_area_blocks2": 96,
+      "min_x": -968,
+      "max_x": -953,
+      "min_z": -880,
+      "max_z": -873,
+      "center_mc": [
+        -960.5,
+        -876.5
+      ],
+      "center_latlon": [
+        48.860575,
+        2.344146
+      ],
+      "nearby_osm_streets": [
+        "Rue du Roule",
+        "Rue du Pont Neuf",
+        "Rue de Rivoli",
+        "Rue Saint-Honoré",
+        "Impasse des Bourdonnais"
+      ]
+    },
+    {
+      "cells": 5,
+      "approx_area_blocks2": 80,
+      "min_x": -1364,
+      "max_x": -1353,
+      "min_z": -884,
+      "max_z": -873,
+      "center_mc": [
+        -1358.5,
+        -878.5
+      ],
+      "center_latlon": [
+        48.861576,
+        2.34086
+      ],
+      "nearby_osm_streets": [
+        "Rue Saint-Honoré",
+        "Rue du Louvre",
+        "Rue Bailleul",
+        "Rue de Rivoli",
+        "Rue de l'Oratoire"
+      ]
+    },
+    {
+      "cells": 5,
+      "approx_area_blocks2": 80,
+      "min_x": -1352,
+      "max_x": -1345,
+      "min_z": -900,
+      "max_z": -889,
+      "center_mc": [
+        -1348.5,
+        -894.5
+      ],
+      "center_latlon": [
+        48.861639,
+        2.341003
+      ],
+      "nearby_osm_streets": [
+        "Rue Saint-Honoré",
+        "Rue du Louvre",
+        "Rue Bailleul",
+        "Rue de Rivoli",
+        "Rue Jean Tison"
+      ]
+    },
+    {
+      "cells": 5,
+      "approx_area_blocks2": 80,
+      "min_x": -956,
+      "max_x": -945,
+      "min_z": -896,
+      "max_z": -885,
+      "center_mc": [
+        -950.5,
+        -890.5
+      ],
+      "center_latlon": [
+        48.860627,
+        2.344281
+      ],
+      "nearby_osm_streets": [
+        "Rue du Pont Neuf",
+        "Rue Saint-Honoré",
+        "Rue du Roule",
+        "Impasse des Bourdonnais",
+        "Village Saint-Honoré"
+      ]
+    },
+    {
+      "cells": 5,
+      "approx_area_blocks2": 80,
+      "min_x": -924,
+      "max_x": -913,
+      "min_z": -892,
+      "max_z": -885,
+      "center_mc": [
+        -918.5,
+        -888.5
+      ],
+      "center_latlon": [
+        48.860536,
+        2.344538
+      ],
+      "nearby_osm_streets": [
+        "Impasse des Bourdonnais",
+        "Rue du Pont Neuf",
+        "Rue Saint-Honoré",
+        "Rue des Bourdonnais",
+        "Rue de Rivoli"
+      ]
+    },
+    {
+      "cells": 5,
+      "approx_area_blocks2": 80,
+      "min_x": -904,
+      "max_x": -893,
+      "min_z": -892,
+      "max_z": -881,
+      "center_mc": [
+        -898.5,
+        -886.5
+      ],
+      "center_latlon": [
+        48.860476,
+        2.344696
+      ],
+      "nearby_osm_streets": [
+        "Impasse des Bourdonnais",
+        "Rue des Bourdonnais",
+        "Rue du Pont Neuf",
+        "Rue Saint-Honoré",
+        "Rue de Rivoli"
+      ]
+    },
+    {
+      "cells": 5,
+      "approx_area_blocks2": 80,
+      "min_x": -900,
+      "max_x": -889,
+      "min_z": -880,
+      "max_z": -869,
+      "center_mc": [
+        -894.5,
+        -874.5
+      ],
+      "center_latlon": [
+        48.8604,
+        2.344684
+      ],
+      "nearby_osm_streets": [
+        "Impasse des Bourdonnais",
+        "Rue des Bourdonnais",
+        "Rue du Pont Neuf",
+        "Rue de Rivoli",
+        "Rue Saint-Honoré"
+      ]
+    },
+    {
+      "cells": 5,
+      "approx_area_blocks2": 80,
+      "min_x": -448,
+      "max_x": -437,
+      "min_z": -924,
+      "max_z": -913,
+      "center_mc": [
+        -442.5,
+        -918.5
+      ],
+      "center_latlon": [
+        48.859516,
+        2.348591
+      ],
+      "nearby_osm_streets": [
+        "Rue des Lombards",
+        "Boulevard de Sébastopol",
+        "Rue Saint-Denis",
+        "Rue Courtalon",
+        "Rue de la Reynie"
+      ]
+    },
+    {
+      "cells": 5,
+      "approx_area_blocks2": 80,
+      "min_x": -432,
+      "max_x": -421,
+      "min_z": -896,
+      "max_z": -889,
+      "center_mc": [
+        -426.5,
+        -892.5
+      ],
+      "center_latlon": [
+        48.859334,
+        2.348625
+      ],
+      "nearby_osm_streets": [
+        "Boulevard de Sébastopol",
+        "Rue des Lombards",
+        "Rue Saint-Denis",
+        "Rue Courtalon",
+        "Rue de la Reynie"
+      ]
+    },
+    {
+      "cells": 4,
+      "approx_area_blocks2": 64,
+      "min_x": -1536,
+      "max_x": -1525,
+      "min_z": -904,
+      "max_z": -897,
+      "center_mc": [
+        -1530.5,
+        -900.5
+      ],
+      "center_latlon": [
+        48.862124,
+        2.339519
+      ],
+      "nearby_osm_streets": [
+        "Rue Saint-Honoré",
+        "Rue de Marengo",
+        "Rue Croix des Petits Champs",
+        "Rue du Pélican",
+        "Rue de l'Oratoire"
+      ]
+    },
+    {
+      "cells": 4,
+      "approx_area_blocks2": 64,
+      "min_x": -1456,
+      "max_x": -1445,
+      "min_z": -912,
+      "max_z": -905,
+      "center_mc": [
+        -1450.5,
+        -908.5
+      ],
+      "center_latlon": [
+        48.861969,
+        2.340211
+      ],
+      "nearby_osm_streets": [
+        "Rue Saint-Honoré",
+        "Rue du Pélican",
+        "Rue de Marengo",
+        "Rue de l'Oratoire",
+        "Rue de Rivoli"
+      ]
+    },
+    {
+      "cells": 4,
+      "approx_area_blocks2": 64,
+      "min_x": -1436,
+      "max_x": -1425,
+      "min_z": -904,
+      "max_z": -897,
+      "center_mc": [
+        -1430.5,
+        -900.5
+      ],
+      "center_latlon": [
+        48.861876,
+        2.340347
+      ],
+      "nearby_osm_streets": [
+        "Rue Saint-Honoré",
+        "Rue du Pélican",
+        "Rue de l'Oratoire",
+        "Rue de Marengo",
+        "Rue de Rivoli"
+      ]
+    },
+    {
+      "cells": 4,
+      "approx_area_blocks2": 64,
+      "min_x": -1392,
+      "max_x": -1381,
+      "min_z": -912,
+      "max_z": -905,
+      "center_mc": [
+        -1386.5,
+        -908.5
+      ],
+      "center_latlon": [
+        48.86181,
+        2.340741
+      ],
+      "nearby_osm_streets": [
+        "Rue Saint-Honoré",
+        "Rue du Louvre",
+        "Rue du Pélican",
+        "Rue de l'Oratoire",
+        "Rue Bailleul"
+      ]
+    },
+    {
+      "cells": 4,
+      "approx_area_blocks2": 64,
+      "min_x": -1368,
+      "max_x": -1361,
+      "min_z": -896,
+      "max_z": -885,
+      "center_mc": [
+        -1364.5,
+        -890.5
+      ],
+      "center_latlon": [
+        48.861657,
+        2.340855
+      ],
+      "nearby_osm_streets": [
+        "Rue Saint-Honoré",
+        "Rue du Louvre",
+        "Rue Bailleul",
+        "Rue de l'Oratoire",
+        "Rue de Rivoli"
+      ]
+    },
+    {
+      "cells": 4,
+      "approx_area_blocks2": 64,
+      "min_x": -1364,
+      "max_x": -1357,
+      "min_z": -912,
+      "max_z": -901,
+      "center_mc": [
+        -1360.5,
+        -906.5
+      ],
+      "center_latlon": [
+        48.861734,
+        2.340949
+      ],
+      "nearby_osm_streets": [
+        "Rue Saint-Honoré",
+        "Rue du Louvre",
+        "Rue Bailleul",
+        "Rue de l'Oratoire",
+        "Rue de Rivoli"
+      ]
+    },
+    {
+      "cells": 4,
+      "approx_area_blocks2": 64,
+      "min_x": -1120,
+      "max_x": -1109,
+      "min_z": -884,
+      "max_z": -877,
+      "center_mc": [
+        -1114.5,
+        -880.5
+      ],
+      "center_latlon": [
+        48.86098,
+        2.342886
+      ],
+      "nearby_osm_streets": [
+        "Village Saint-Honoré",
+        "Rue de l'Arbre Sec",
+        "Rue Saint-Honoré",
+        "Rue Vauvilliers",
+        "Place Paul et Marcelle Vergara"
+      ]
+    },
+    {
+      "cells": 4,
+      "approx_area_blocks2": 64,
+      "min_x": -1088,
+      "max_x": -1081,
+      "min_z": -880,
+      "max_z": -869,
+      "center_mc": [
+        -1084.5,
+        -874.5
+      ],
+      "center_latlon": [
+        48.860873,
+        2.343112
+      ],
+      "nearby_osm_streets": [
+        "Village Saint-Honoré",
+        "Rue de l'Arbre Sec",
+        "Rue Saint-Honoré",
+        "Rue Vauvilliers",
+        "Rue de Rivoli"
+      ]
+    },
+    {
+      "cells": 4,
+      "approx_area_blocks2": 64,
+      "min_x": -468,
+      "max_x": -457,
+      "min_z": -892,
+      "max_z": -885,
+      "center_mc": [
+        -462.5,
+        -888.5
+      ],
+      "center_latlon": [
+        48.859402,
+        2.348312
+      ],
+      "nearby_osm_streets": [
+        "Boulevard de Sébastopol",
+        "Rue des Lombards",
+        "Rue Saint-Denis",
+        "Rue Courtalon",
+        "Rue de la Reynie"
+      ]
+    },
+    {
+      "cells": 4,
+      "approx_area_blocks2": 64,
+      "min_x": -448,
+      "max_x": -437,
+      "min_z": -940,
+      "max_z": -933,
+      "center_mc": [
+        -442.5,
+        -936.5
+      ],
+      "center_latlon": [
+        48.859614,
+        2.348658
+      ],
+      "nearby_osm_streets": [
+        "Rue des Lombards",
+        "Boulevard de Sébastopol",
+        "Rue Saint-Denis",
+        "Rue de la Reynie",
+        "Rue Courtalon"
+      ]
+    },
+    {
+      "cells": 4,
+      "approx_area_blocks2": 64,
+      "min_x": -436,
+      "max_x": -429,
+      "min_z": -924,
+      "max_z": -917,
+      "center_mc": [
+        -432.5,
+        -920.5
+      ],
+      "center_latlon": [
+        48.859502,
+        2.348681
+      ],
+      "nearby_osm_streets": [
+        "Boulevard de Sébastopol",
+        "Rue des Lombards",
+        "Rue Saint-Denis",
+        "Rue Courtalon",
+        "Rue de la Reynie"
+      ]
+    }
+  ],
+  "signs_and_entities_audit": {
+    "total_text_displays": 14,
+    "ok_text_displays": 14,
+    "issues_3d_count": 0,
+    "clipped_count": 0,
+    "front_occluded_count": 0,
+    "no_backing_count": 0,
+    "overhang_count": 0,
+    "embedded_count": 0,
+    "floating_count": 0,
+    "sign_issues_3d": [],
+    "embedded_signs": [],
+    "floating_signs": [],
+    "villager_count": 0
+  },
+  "proximity_warnings": [],
+  "licenses_section_ok": true,
+  "plaques": [
+    {
+      "index": 1,
+      "numero": "7",
+      "title": "Rue Saint-Honoré",
+      "location": "65 rue Saint-Honoré",
+      "mc_pos": [
+        -943.1,
+        -969.5
+      ],
+      "wiki_fr": "Rue Saint-Honoré",
+      "catalog_id": null,
+      "pelle_starck": {
+        "present": false
+      },
+      "npc": {
+        "configured": false,
+        "spawned": false
+      },
+      "media": {
+        "in_catalog": false,
+        "photos": 0,
+        "videos": 0,
+        "valid_videos": 0,
+        "issues": [],
+        "ok": false
+      },
+      "hero_3d_status": "pending",
+      "aprobada_usuario": false
+    },
+    {
+      "index": 2,
+      "numero": "9",
+      "title": "Église Saint-Leu-Saint-Gilles",
+      "location": "Rue Saint-Denis, angle rue du Cygne",
+      "mc_pos": [
+        -565.4,
+        -1506.2
+      ],
+      "wiki_fr": "Église Saint-Leu-Saint-Gilles de Paris",
+      "catalog_id": null,
+      "pelle_starck": {
+        "present": false
+      },
+      "npc": {
+        "configured": false,
+        "spawned": false
+      },
+      "media": {
+        "in_catalog": false,
+        "photos": 0,
+        "videos": 0,
+        "valid_videos": 0,
+        "issues": [],
+        "ok": false
+      },
+      "hero_3d_status": "pending",
+      "aprobada_usuario": false
+    },
+    {
+      "index": 3,
+      "numero": "11",
+      "title": "Les Halles",
+      "location": "Anciennement : angle rue Coquillière et rue du Jour. Depuis installé dans le jardin Nelson-Mandela",
+      "mc_pos": [
+        -1168.3,
+        -1275.4
+      ],
+      "wiki_fr": "Halles de Paris",
+      "catalog_id": null,
+      "pelle_starck": {
+        "present": false
+      },
+      "npc": {
+        "configured": false,
+        "spawned": false
+      },
+      "media": {
+        "in_catalog": false,
+        "photos": 0,
+        "videos": 0,
+        "valid_videos": 0,
+        "issues": [],
+        "ok": false
+      },
+      "hero_3d_status": "pending",
+      "aprobada_usuario": false
+    },
+    {
+      "index": 4,
+      "numero": "12",
+      "title": "Fontaine des Innocents",
+      "location": "Angle rue Saint-Denis et rue Berger",
+      "mc_pos": [
+        -520.4,
+        -1099.9
+      ],
+      "wiki_fr": "Fontaine des Innocents",
+      "catalog_id": null,
+      "pelle_starck": {
+        "present": false
+      },
+      "npc": {
+        "configured": false,
+        "spawned": false
+      },
+      "media": {
+        "in_catalog": false,
+        "photos": 0,
+        "videos": 0,
+        "valid_videos": 0,
+        "issues": [],
+        "ok": false
+      },
+      "hero_3d_status": "pending",
+      "aprobada_usuario": false
+    },
+    {
+      "index": 5,
+      "numero": "13",
+      "title": "Église Saint-Eustache",
+      "location": "Rue Rambuteau, angle rue du Jour",
+      "mc_pos": [
+        -1124.1,
+        -1302.9
+      ],
+      "wiki_fr": "Église Saint-Eustache de Paris",
+      "catalog_id": null,
+      "pelle_starck": {
+        "present": false
+      },
+      "npc": {
+        "configured": false,
+        "spawned": false
+      },
+      "media": {
+        "in_catalog": false,
+        "photos": 0,
+        "videos": 0,
+        "valid_videos": 0,
+        "issues": [],
+        "ok": false
+      },
+      "hero_3d_status": "pending",
+      "aprobada_usuario": false
+    },
+    {
+      "index": 6,
+      "numero": "14",
+      "title": "Colonne Astrologique",
+      "location": "Rue de Viarmes",
+      "mc_pos": [
+        -1217.9,
+        -1113.6
+      ],
+      "wiki_fr": "Colonne Médicis",
+      "catalog_id": null,
+      "pelle_starck": {
+        "present": false
+      },
+      "npc": {
+        "configured": false,
+        "spawned": false
+      },
+      "media": {
+        "in_catalog": false,
+        "photos": 0,
+        "videos": 0,
+        "valid_videos": 0,
+        "issues": [],
+        "ok": false
+      },
+      "hero_3d_status": "pending",
+      "aprobada_usuario": false
+    },
+    {
+      "index": 7,
+      "numero": "15",
+      "title": "Bourse de Commerce",
+      "location": "Rue de Viarmes",
+      "mc_pos": [
+        -1299.5,
+        -1168.0
+      ],
+      "wiki_fr": "Bourse de commerce de Paris",
+      "catalog_id": null,
+      "pelle_starck": {
+        "present": false
+      },
+      "npc": {
+        "configured": false,
+        "spawned": false
+      },
+      "media": {
+        "in_catalog": false,
+        "photos": 0,
+        "videos": 0,
+        "valid_videos": 0,
+        "issues": [],
+        "ok": false
+      },
+      "hero_3d_status": "pending",
+      "aprobada_usuario": false
+    },
+    {
+      "index": 8,
+      "numero": "23",
+      "title": "Caisse d'Épargne de Paris",
+      "location": "19 rue du Louvre",
+      "mc_pos": [
+        -1395.2,
+        -1452.3
+      ],
+      "wiki_fr": "Groupe Caisse d'épargne",
+      "catalog_id": null,
+      "pelle_starck": {
+        "present": false
+      },
+      "npc": {
+        "configured": false,
+        "spawned": false
+      },
+      "media": {
+        "in_catalog": false,
+        "photos": 0,
+        "videos": 0,
+        "valid_videos": 0,
+        "issues": [],
+        "ok": false
+      },
+      "hero_3d_status": "pending",
+      "aprobada_usuario": false
+    },
+    {
+      "index": 9,
+      "numero": "24",
+      "title": "Galerie Véro-Dodat",
+      "location": "2 rue du Bouloi",
+      "mc_pos": [
+        -1566.4,
+        -1053.7
+      ],
+      "wiki_fr": "Galerie Véro-Dodat",
+      "catalog_id": null,
+      "pelle_starck": {
+        "present": false
+      },
+      "npc": {
+        "configured": false,
+        "spawned": false
+      },
+      "media": {
+        "in_catalog": false,
+        "photos": 0,
+        "videos": 0,
+        "valid_videos": 0,
+        "issues": [],
+        "ok": false
+      },
+      "hero_3d_status": "pending",
+      "aprobada_usuario": false
+    },
+    {
+      "index": 10,
+      "numero": "28",
+      "title": "Rue de la Ferronnerie",
+      "location": "6 rue de la Ferronnerie",
+      "mc_pos": [
+        -628.6,
+        -984.6
+      ],
+      "wiki_fr": "Rue de la Ferronnerie",
+      "catalog_id": null,
+      "pelle_starck": {
+        "present": false
+      },
+      "npc": {
+        "configured": false,
+        "spawned": false
+      },
+      "media": {
+        "in_catalog": false,
+        "photos": 0,
+        "videos": 0,
+        "valid_videos": 0,
+        "issues": [],
+        "ok": false
+      },
+      "hero_3d_status": "pending",
+      "aprobada_usuario": false
+    },
+    {
+      "index": 11,
+      "numero": "37",
+      "title": "Oratoire du Louvre",
+      "location": "147 rue Saint-Honoré",
+      "mc_pos": [
+        -1460.3,
+        -895.1
+      ],
+      "wiki_fr": "Temple protestant de l'Oratoire du Louvre",
+      "catalog_id": null,
+      "pelle_starck": {
+        "present": false
+      },
+      "npc": {
+        "configured": false,
+        "spawned": false
+      },
+      "media": {
+        "in_catalog": false,
+        "photos": 0,
+        "videos": 0,
+        "valid_videos": 0,
+        "issues": [],
+        "ok": false
+      },
+      "hero_3d_status": "pending",
+      "aprobada_usuario": false
+    }
+  ]
+}
