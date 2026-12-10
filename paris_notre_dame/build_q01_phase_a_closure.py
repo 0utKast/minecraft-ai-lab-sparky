@@ -418,7 +418,9 @@ def inject_live(plan: PhaseAClosurePlan, npc_cmds: list[tuple[str, str, str]], b
     zones = [
         ("Hueco2_Sena_Megisserie", -736, -624, -480, -320, lambda x, z: -722 <= x <= -638 and -466 <= z <= -334),
         ("PortLouvre_PontDesArts", -1344, -1248, -656, -208, lambda x, z: -1331 <= x <= -1256 and -645 <= z <= -222),
-        ("Patios_Palais_Justice", -656, -416, -496, 32, lambda x, z: -642 <= x <= -416 and -496 <= z <= 18),
+        ("Patios_Cour_Depot", -656, -608, -272, -192, lambda x, z: -642 <= x <= -624 and -258 <= z <= -206),
+        ("Patios_Sainte_Chapelle", -608, -448, -160, 32, lambda x, z: -596 <= x <= -462 and -148 <= z <= 18),
+        ("PontAuChange_Postes", -448, -416, -496, -304, lambda x, z: -432 <= x <= -420 and -480 <= z <= -318),
     ]
     total_sent = 0
     for zname, fx0, fx1, fz0, fz1, pred in zones:
