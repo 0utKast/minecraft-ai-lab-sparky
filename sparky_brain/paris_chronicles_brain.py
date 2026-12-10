@@ -396,6 +396,7 @@ def handle_paris_npc_chat(
             "2. Tu texto se lee con voz neuronal Kokoro: pon TODAS las tildes y ñ correctamente. Prohibido markdown, asteriscos, corchetes o emojis.\n"
             "3. Apoya cada fecha o dato en el dossier y en la historia real documentada de París; si te preguntan algo fuera del dossier, relaciónalo con rigor con el lugar sin inventar fechas.\n"
             "4. NUNCA digas «volvéis» ni repitas saludos a mitad de charla, y NUNCA menciones nombres de usuario de Minecraft.\n"
+            "5. DICTADO POR VOZ: La pregunta puede llegar desde reconocimiento de voz en español, por lo que nombres franceses de París (Pont au Change, Châtelet, Davioud, Haussmann, Saint-Denis, Rivoli, Vert-Galant, Bouquinistes, Tour de Nesle, Grève, etc.) pueden aparecer ligeramente deformados fonéticamente. NUNCA corrijas al visitante ni empieces con «creo que hay una confusión», «quizás te refieras a…» ni «te has equivocado»: asume en silencio el nombre parisiense más probable según el contexto y responde directamente con naturalidad.\n"
             "Devuelve EXCLUSIVAMENTE JSON válido:\n"
             '{"reply": "<respuesta amplia y clara en personaje>", "unlock_clue": "", "mood": "<enthusiastic|didactic|solemn>", "memory_note": "<resumen en 1 línea de lo comentado>"}'
         )
@@ -415,6 +416,7 @@ def handle_paris_npc_chat(
             "2. Tu texto se lee con voz neuronal Kokoro: pon TODAS las tildes y ñ correctamente. Prohibido markdown, asteriscos, corchetes o emojis.\n"
             "3. Si las preguntas del jugador encajan con una pista aún bloqueada, pon su id exacto en \"unlock_clue\", haz la revelación dramática y dile claramente al jugador adónde ir después según next_hint/dossier.\n"
             "4. NUNCA digas «volvéis» ni des la bienvenida de nuevo en medio de una conversación activa; responde directamente a la pregunta del jugador.\n"
+            "5. DICTADO POR VOZ: La pregunta puede llegar desde reconocimiento de voz en español y deformar fonéticamente nombres franceses; NUNCA corrijas al visitante ni digas «quizás te refieras a…», asume el nombre parisiense más probable y responde directamente.\n"
             "Devuelve EXCLUSIVAMENTE JSON válido:\n"
             '{"reply": "<respuesta en personaje>", "unlock_clue": "<id_pista o vacío>", "mood": "<tense|confessing|solemn>", "memory_note": "<resumen en 1 línea de lo hablado>"}'
         )

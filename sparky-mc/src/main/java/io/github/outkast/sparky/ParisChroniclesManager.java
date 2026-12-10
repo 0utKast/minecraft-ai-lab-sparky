@@ -1292,6 +1292,13 @@ public final class ParisChroniclesManager {
 		UUID playerUuid = player.getUUID();
 		MinecraftServer server = player.level().getServer();
 
+		SparkySubtitleState.clearDialogue();
+		SparkySubtitleState.showNotice(
+			"⏳ " + rt.def.displayName() + " está preparando su respuesta...",
+			colorArgb(rt.def.color()),
+			25000L
+		);
+
 		this.brainClient.sendParisNpcChatAsync(payload).thenAccept(resp -> server.execute(() -> {
 			synchronized (ParisChroniclesManager.this) {
 				NpcRuntime liveRt = this.npcs.get(npcId);
