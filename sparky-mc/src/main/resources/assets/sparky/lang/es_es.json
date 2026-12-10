@@ -13,5 +13,6 @@
   "subtitles.sparky.build_done": "S.P.A.R.K.Y.: Refugio inicial terminado",
   "subtitles.sparky.tower_start": "S.P.A.R.K.Y.: Desplegando torre de vigilancia",
   "subtitles.sparky.tower_done": "S.P.A.R.K.Y.: Torre de vigilancia lista",
-  "key.sparky.panel": "Abrir Panel S.P.A.R.K.Y."
+  "key.sparky.panel": "Abrir Panel S.P.A.R.K.Y.",
+  "key.sparky.voice": "Hablar por micrófono (París / Sparky)"
 }

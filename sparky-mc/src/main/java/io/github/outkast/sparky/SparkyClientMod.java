@@ -29,7 +29,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Client entrypoint registering the 1-Click S.P.A.R.K.Y. Command Panel (key K, LT with Communicator, or /panel),
- * push-to-talk Spanish voice capture (key V or /voz), clean cinema subtitles HUD,
+ * push-to-talk Spanish voice capture (Xbox B / key V or /voz), clean cinema subtitles HUD,
  * and the live viewport screenshot handler for the MCP bridge.
  */
 public final class SparkyClientMod implements ClientModInitializer {
@@ -180,7 +180,7 @@ public final class SparkyClientMod implements ClientModInitializer {
 			switch (state) {
 				case "listening" -> {
 					SparkySubtitleState.clearDialogue();
-					SparkySubtitleState.showNotice("🎙 Escuchando... habla en español (pulsa V o haz pausa)", 0xFFFF4D4D, 20000L);
+					SparkySubtitleState.showNotice("🎙 Escuchando... habla en español (pulsa B / V o haz pausa)", 0xFFFF4D4D, 20000L);
 				}
 				case "transcribing" -> {
 					SparkySubtitleState.clearDialogue();
@@ -204,7 +204,7 @@ public final class SparkyClientMod implements ClientModInitializer {
 								}
 							});
 						} else {
-							SparkySubtitleState.showNotice("🎙 No te he oído bien; pulsa V para intentarlo de nuevo.", 0xFFFFC857, 2500L);
+							SparkySubtitleState.showNotice("🎙 No te he oído bien; pulsa B o V para intentarlo de nuevo.", 0xFFFFC857, 2500L);
 						}
 					}
 				}

@@ -13,5 +13,6 @@
   "subtitles.sparky.build_done": "S.P.A.R.K.Y.: Starter shelter complete",
   "subtitles.sparky.tower_start": "S.P.A.R.K.Y.: Deploying watchtower",
   "subtitles.sparky.tower_done": "S.P.A.R.K.Y.: Watchtower complete",
-  "key.sparky.panel": "Open S.P.A.R.K.Y. Panel"
+  "key.sparky.panel": "Open S.P.A.R.K.Y. Panel",
+  "key.sparky.voice": "Talk with Microphone (Paris / Sparky)"
 }
