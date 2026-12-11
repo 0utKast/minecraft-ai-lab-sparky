@@ -2,7 +2,7 @@
   "quartier_code": 2,
   "quartier_name": "Halles",
   "arrondissement": "1er ARR.",
-  "audited_at": "2026-12-11T01:57:58",
+  "audited_at": "2026-12-11T02:01:39",
   "overworld_dir": "C:\\Users\\educa\\AppData\\Roaming\\PrismLauncher\\instances\\Minecraft 26.3\\minecraft\\saves\\Paris_monumental\\dimensions\\minecraft\\overworld",
   "bounds_mc": {
     "min_x": -1618.1,
@@ -19,8 +19,8 @@
     "built_chunks": 3708,
     "built_chunks_pct": 100.0,
     "breakdown": {
-      "street_plaza": 25625,
-      "building": 30069,
+      "street_plaza": 25631,
+      "building": 30063,
       "park": 864,
       "park_lawn": 1296,
       "water": 58
@@ -28,8 +28,8 @@
   },
   "unbuilt_clusters": [],
   "signs_and_entities_audit": {
-    "total_text_displays": 125,
-    "ok_text_displays": 125,
+    "total_text_displays": 127,
+    "ok_text_displays": 127,
     "issues_3d_count": 0,
     "clipped_count": 0,
     "front_occluded_count": 0,
@@ -40,7 +40,7 @@
     "sign_issues_3d": [],
     "embedded_signs": [],
     "floating_signs": [],
-    "villager_count": 5
+    "villager_count": 6
   },
   "proximity_warnings": [],
   "licenses_section_ok": true,
@@ -92,25 +92,32 @@
           64,
           -1506
         ],
-        "ground_block": "minecraft:gravel",
+        "ground_block": "minecraft:polished_andesite",
         "ground_solid": true,
         "post_blocks": [
-          "minecraft:air",
-          "minecraft:air",
-          "minecraft:air"
+          "minecraft:deepslate_brick_wall",
+          "minecraft:iron_bars",
+          "minecraft:deepslate_brick_wall"
         ],
-        "structure_built": false,
+        "structure_built": true,
         "clear_sides": 4,
-        "ok": false
+        "ok": true
       },
       "npc": {
         "configured": true,
-        "spawned": false,
-        "expected_pos": [
+        "spawned": true,
+        "name": "Victor Baltard",
+        "pos": [
           -569.5,
           64.0,
           -1503.5
-        ]
+        ],
+        "distance_from_target": 0.0,
+        "ground_block": "minecraft:polished_andesite",
+        "ground_solid": true,
+        "space_clear": true,
+        "raw_json_name": false,
+        "ok": true
       },
       "media": {
         "in_catalog": true,
@@ -120,7 +127,7 @@
         "issues": [],
         "ok": true
       },
-      "hero_3d_status": "pending",
+      "hero_3d_status": "complete",
       "aprobada_usuario": false
     },
     {
