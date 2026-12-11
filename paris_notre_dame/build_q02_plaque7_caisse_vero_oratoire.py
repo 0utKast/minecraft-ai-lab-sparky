@@ -91,6 +91,13 @@ VALID_BLOCKS = VALID_BASE_BLOCKS | {
     "minecraft:copper_block",
     "minecraft:gold_block",
     "minecraft:waxed_oxidized_copper",
+    "minecraft:crimson_planks",
+    "minecraft:red_nether_bricks",
+    "minecraft:blue_concrete",
+    "minecraft:white_concrete",
+    "minecraft:red_concrete",
+    "minecraft:quartz_stairs",
+    "minecraft:deepslate_tile_stairs",
     "minecraft:light_blue_stained_glass",
     "minecraft:cyan_stained_glass",
     "minecraft:white_stained_glass",
@@ -124,6 +131,13 @@ BLOCK_RGB.update(
         "minecraft:copper_block": (186, 106, 74),
         "minecraft:gold_block": (236, 196, 62),
         "minecraft:waxed_oxidized_copper": (82, 154, 132),
+        "minecraft:crimson_planks": (114, 46, 62),
+        "minecraft:red_nether_bricks": (94, 28, 34),
+        "minecraft:blue_concrete": (44, 46, 143),
+        "minecraft:white_concrete": (207, 213, 214),
+        "minecraft:red_concrete": (142, 33, 33),
+        "minecraft:quartz_stairs": (236, 232, 224),
+        "minecraft:deepslate_tile_stairs": (54, 57, 63),
         "minecraft:light_blue_stained_glass": (142, 192, 224),
         "minecraft:cyan_stained_glass": (96, 154, 172),
         "minecraft:white_stained_glass": (232, 238, 244),
@@ -201,7 +215,7 @@ class CaisseVeroOratoireBuilder:
             tz = bz + (off if face in ("east", "west") else 0)
             self.set_block(tx, 64, tz, f"minecraft:dark_oak_stairs[facing={face}]")
 
-    def _add_pelle(self, px: int, py: int, pz: int, yaw: float, title: str, subtitle: str) -> None:
+    def _add_pelle(self, px: int, py: int, pz: int, yaw: float, title: str, subtitle: str, scope: str = "other") -> None:
         p_blocks: dict[tuple[int, int, int], str] = {}
         add_pelle_blocks(p_blocks, px, py, pz)
         for pt, blk in p_blocks.items():
@@ -220,6 +234,7 @@ class CaisseVeroOratoireBuilder:
         self.display_entities.append(
             {
                 "kind": "pelle",
+                "scope": scope,
                 "title": title,
                 "full_text": f"HISTOIRE DE PARIS · 1er ARR.\n{title}\n{subtitle}",
                 "x": ex,
@@ -235,15 +250,16 @@ class CaisseVeroOratoireBuilder:
     # WAVE 0: Despeje selectivo respetando las trazas vecinas y carteles
     # ------------------------------------------------------------------
     def build_wave0_clear(self) -> None:
-        self.current_wave = "Wave0_Clear_Caisse_Vero_Oratoire"
-        # 1) Caisse d'Épargne: edificio (-1421..-1399, -1466..-1438) y parvis (-1398..-1389)
-        for x in range(-1421, -1388):
-            for z in range(-1466, -1437):
+        # 1) Caisse d'Épargne: edificio (-1421..-1399, -1466..-1438) y parvis (-1398..-1388)
+        self.current_wave = "Wave0_Clear_Caisse"
+        for x in range(-1421, -1387):
+            for z in range(-1467, -1437):
                 ymax = 97 if x <= -1399 else 75
                 for y in range(64, ymax):
                     if self.world.get_block(x, y, z) != "minecraft:air":
                         self.set_block(x, y, z, "minecraft:air")
 
+        self.current_wave = "Wave0_Clear_Caisse_Vero_Oratoire"
         # 2) Galerie Véro-Dodat: cuerpo completo (-1562..-1512, -1061..-1045) y parvis (-1574..-1563)
         for x in range(-1574, -1508):
             for z in range(-1062, -1044):
@@ -261,91 +277,162 @@ class CaisseVeroOratoireBuilder:
                         self.set_block(x, y, z, "minecraft:air")
 
     # ------------------------------------------------------------------
-    # WAVE 1: #8 Caisse d'Épargne de Paris (19 rue du Louvre · Hôtel Bullion)
+    # WAVE 1: #8 Caisse d'Épargne de Paris (Hôtel Bullion · Mur-Écran 1880)
     # ------------------------------------------------------------------
     def build_wave1_caisse_epargne(self) -> None:
         self.current_wave = "Wave1_Caisse_Epargne"
 
-        # 1) Acera y calzada de Rue du Louvre (x=-1420..-1388, z=-1466..-1438)
+        # 1) Acera de Rue du Louvre y pavimento clásico de la Cour d'Honneur abierta
         for x in range(-1420, -1387):
             for z in range(-1466, -1437):
-                blk = "minecraft:polished_andesite" if (x + z) % 2 == 0 else "minecraft:smooth_sandstone"
-                if -1418 <= x <= -1401 and -1459 <= z <= -1445:
-                    blk = "minecraft:smooth_quartz" if (x + z) % 2 == 0 else "minecraft:polished_deepslate"
+                if -1413 <= x <= -1401 and -1458 <= z <= -1446:
+                    blk = "minecraft:smooth_quartz" if (x + z) % 2 == 0 else "minecraft:polished_andesite"
+                else:
+                    blk = "minecraft:polished_andesite" if (x + z) % 2 == 0 else "minecraft:smooth_sandstone"
                 self.set_block(x, 63, z, blk)
 
-        # 2) Volumen palaciego Beaux-Arts & Hôtel Bullion (x=-1420..-1400, z=-1465..-1439, Y=64..92)
-        for x in range(-1420, -1399):
-            for z in range(-1465, -1438):
-                is_front = x == -1400
-                is_shell = x in (-1420, -1400) or z in (-1465, -1439)
-                is_central = -1456 <= z <= -1448
-                if not is_shell:
-                    self.set_block(x, 73, z, "minecraft:white_stained_glass" if (-1416 <= x <= -1403 and -1457 <= z <= -1447) else "minecraft:smooth_sandstone")
-                    self.set_block(x, 86, z, "minecraft:deepslate_tiles")
-                    continue
-                is_bay = ((z - (-1464)) % 3 != 0) and (-1464 <= z <= -1440)
-                for y in range(64, 87):
-                    ry = y - 64
-                    if ry in (0, 6, 12, 18, 22):
-                        self.set_block(x, y, z, "minecraft:chiseled_sandstone" if ry == 22 else "minecraft:cut_sandstone")
-                    elif 1 <= ry <= 5:
-                        if is_front and -1454 <= z <= -1450:
-                            # Gran arco carruajero de entrada al vestíbulo bancario
-                            if y == 69 and z in (-1454, -1450):
-                                self.set_block(x, y, z, "minecraft:smooth_sandstone_stairs[facing=north,half=top]" if z == -1454 else "minecraft:smooth_sandstone_stairs[facing=south,half=top]")
+        # 2) Dos alas laterales de 2 plantas + mansarda de pizarra con buhardillas (Norte z=-1466..-1459, Sur z=-1445..-1438)
+        for wing_z0, wing_z1 in ((-1466, -1459), (-1445, -1438)):
+            for x in range(-1420, -1399):
+                for z in range(wing_z0, wing_z1 + 1):
+                    is_front = x == -1400
+                    is_shell = x in (-1420, -1400) or z in (wing_z0, wing_z1)
+                    is_door_col = (wing_z0 == -1466 and z == -1460) or (wing_z0 == -1445 and z == -1444)
+                    is_win_col = (
+                        (wing_z0 == -1466 and z in (-1465, -1464, -1462))
+                        or (wing_z0 == -1445 and z in (-1442,))
+                    )
+                    if not is_shell:
+                        self.set_block(x, 71, z, "minecraft:smooth_sandstone")
+                        self.set_block(x, 77, z, "minecraft:deepslate_tiles")
+                        continue
+                    for y in range(64, 78):
+                        if y in (64, 71, 77):
+                            self.set_block(x, y, z, "minecraft:chiseled_sandstone" if y == 77 else "minecraft:cut_sandstone")
+                        elif 65 <= y <= 70:
+                            if is_front and is_door_col:
+                                # Puertas laterales rojo burdeos con luneta de reja
+                                self.set_block(x, y, z, "minecraft:iron_bars" if y == 69 else "minecraft:crimson_planks")
+                            elif is_front and is_win_col:
+                                self.set_block(x, y, z, "minecraft:cyan_stained_glass")
                             else:
-                                self.set_block(x, y, z, "minecraft:air")
-                        elif is_front and is_bay:
-                            self.set_block(x, y, z, "minecraft:light_blue_stained_glass" if ry >= 2 else "minecraft:cut_sandstone")
+                                self.set_block(x, y, z, "minecraft:cut_sandstone" if (z in (wing_z0, wing_z1)) else "minecraft:smooth_sandstone")
                         else:
+                            # Planta noble (Y=72..76) con ventanales rectangulares altos
+                            if is_front and (is_door_col or is_win_col) and 73 <= y <= 75:
+                                self.set_block(x, y, z, "minecraft:white_stained_glass")
+                            elif is_front and z in (wing_z0, wing_z1):
+                                self.set_block(x, y, z, "minecraft:cut_sandstone")
+                            else:
+                                self.set_block(x, y, z, "minecraft:smooth_sandstone")
+
+                    # Balcones forjados finos y rejas en ventanas bajas del ala norte
+                    if is_front and (is_door_col or is_win_col):
+                        self.set_block(-1399, 72, z, "minecraft:iron_bars")
+                    if is_front and is_win_col and wing_z0 == -1466:
+                        self.set_block(-1399, 66, z, "minecraft:iron_bars")
+                        self.set_block(-1399, 67, z, "minecraft:iron_bars")
+
+                    # Cubierta en mansarda empinada de pizarra + lucarnes (Y=78..83)
+                    step = min(max(0, x - (-1416)) if x < -1410 else max(0, (-1400) - x), 4)
+                    wing_top = min(83, 78 + step)
+                    for y in range(78, wing_top + 1):
+                        blk = "minecraft:waxed_oxidized_copper" if (y == 83 and -1413 <= x <= -1404) else "minecraft:deepslate_tiles"
+                        if is_front and (is_door_col or is_win_col) and y in (79, 80):
+                            blk = "minecraft:white_stained_glass" if y == 79 else "minecraft:smooth_sandstone"
+                        self.set_block(x, y, z, blk)
+
+        # 3) Cuerpo principal interior del Hôtel Bullion al fondo de la Cour d'Honneur abierta (x=-1420..-1414, z=-1458..-1446)
+        for x in range(-1420, -1413):
+            for z in range(-1458, -1445):
+                is_cour_face = x == -1414
+                is_inner = not (is_cour_face or x == -1420)
+                if not is_inner:
+                    is_arc_win = ((z - (-1457)) % 3 in (1, 2)) and (-1457 <= z <= -1447)
+                    for y in range(64, 79):
+                        if y in (64, 71, 77, 78):
                             self.set_block(x, y, z, "minecraft:cut_sandstone")
-                    elif 7 <= ry <= 21:
-                        if is_front and is_bay and ry in (8, 9, 10, 14, 15, 16, 19, 20):
-                            self.set_block(x, y, z, "minecraft:cyan_stained_glass")
-                        elif is_front and not is_bay:
+                        elif is_cour_face and is_arc_win and (65 <= y <= 69 or 73 <= y <= 75):
+                            self.set_block(x, y, z, "minecraft:white_stained_glass")
+                        elif is_cour_face and not is_arc_win:
                             self.set_block(x, y, z, "minecraft:quartz_pillar")
                         else:
                             self.set_block(x, y, z, "minecraft:smooth_sandstone")
+                # Balaustrada superior en x=-1414 y tejado de pizarra con buhardillas
+                if is_cour_face:
+                    self.set_block(x, 79, z, "minecraft:iron_bars")
+                roof_h = min(84, 79 + min(abs(x - (-1420)), abs(x - (-1414))))
+                for y in range(79, roof_h + 1):
+                    if not (is_cour_face and y == 79):
+                        self.set_block(x, y, z, "minecraft:waxed_oxidized_copper" if y == 84 else "minecraft:deepslate_tiles")
+
+        # Faroles bajos en la Cour d'Honneur al aire libre
+        for lx, lz in ((-1411, -1456), (-1411, -1448), (-1403, -1456), (-1403, -1448)):
+            self.set_block(lx, 64, lz, "minecraft:polished_deepslate")
+            self.set_block(lx, 65, lz, "minecraft:deepslate_brick_wall")
+            self.set_block(lx, 66, lz, "minecraft:lantern")
+
+        # 4) Muro-pantalla central bajo y cóncavo (Mur-Écran, z=-1458..-1446, Y=64..72, ABIERTO AL CIELO)
+        for z in (-1458, -1457, -1456, -1448, -1447, -1446):
+            for y in range(64, 73):
+                if y == 72:
+                    self.set_block(-1401, y, z, "minecraft:cut_sandstone")
+                    self.set_block(-1401, 73, z, "minecraft:smooth_sandstone_slab[type=bottom]")
+                elif z in (-1457, -1456, -1448, -1447) and 65 <= y <= 70:
+                    # Lápidas blancas arqueadas «CAISSE D'ÉPARGNE · FONDÉE EN MDCCCXVIII»
+                    if y == 70:
+                        self.set_block(-1401, y, z, "minecraft:smooth_sandstone_stairs[facing=north,half=top]" if z in (-1457, -1448) else "minecraft:smooth_sandstone_stairs[facing=south,half=top]")
                     else:
-                        self.set_block(x, y, z, "minecraft:deepslate_tiles")
+                        self.set_block(-1401, y, z, "minecraft:smooth_quartz")
+                else:
+                    self.set_block(-1401, y, z, "minecraft:smooth_sandstone" if y != 71 else "minecraft:cut_sandstone")
+            # Reja baja negra al pie de ambas lápidas
+            if z in (-1457, -1456, -1448, -1447):
+                self.set_block(-1400, 64, z, "minecraft:iron_bars")
+            self.set_block(-1401, 71, -1456 if z in (-1457, -1456) else -1447, "minecraft:chiseled_sandstone")
 
-                # Balcones forjados (omitiendo z=-1448..-1446 donde va la placa de fachada)
-                if is_front and is_bay and not (-1449 <= z <= -1445):
-                    self.set_block(-1399, 71, z, "minecraft:iron_bars")
-                    self.set_block(-1399, 77, z, "minecraft:iron_bars")
+        # 5) Gran Portón Monumental semicircular en z=-1455..-1449 (sobresaliendo en x=-1400..-1399)
+        for z_pier in (-1455, -1449):
+            for y in range(64, 73):
+                blk = "minecraft:chiseled_sandstone" if y == 71 else "minecraft:cut_sandstone"
+                self.set_block(-1400, y, z_pier, blk)
+                self.set_block(-1399, y, z_pier, blk)
 
-                # Cubierta en mansarda de pizarra + pabellón cupulado central con reloj dorado
-                dist_edge = min(abs(x - (-1420)), abs(x - (-1400)), abs(z - (-1465)), abs(z - (-1439)))
-                roof_top = 92 if is_central else 89
-                top_y = min(roof_top, 86 + dist_edge)
-                for y in range(86, top_y + 1):
-                    blk = "minecraft:waxed_oxidized_copper" if (is_central and y >= 91) else "minecraft:deepslate_tiles"
-                    self.set_block(x, y, z, blk)
-
-        # Frontón clásico y reloj monumental sobre la entrada (x=-1399..-1400, z=-1455..-1449)
+        # Arco semicircular monumental en piedra (Y=71..75) + cartela esculpida + hojas rojo burdeos & verja
+        self.fill_box(-1400, 64, -1454, -1399, 71, -1450, "minecraft:air")
         for z in range(-1455, -1448):
-            h_ped = 89 - abs(z - (-1452))
-            for y in range(87, h_ped + 1):
-                self.set_block(-1400, y, z, "minecraft:gold_block" if (z == -1452 and y == 88) else "minecraft:smooth_sandstone")
-        self.set_block(-1400, 90, -1452, "minecraft:waxed_oxidized_copper")
-        self.set_block(-1400, 91, -1452, "minecraft:gold_block")
+            arch_h = 75 - (abs(z - (-1452)) ** 2) // 3
+            for y in range(71, arch_h + 1):
+                blk = "minecraft:cut_sandstone" if y == arch_h else "minecraft:smooth_sandstone"
+                self.set_block(-1400, y, z, blk)
+                if 72 <= y <= arch_h:
+                    self.set_block(-1399, y, z, blk)
+        self.set_block(-1399, 73, -1452, "minecraft:gold_block")
+        self.set_block(-1399, 74, -1452, "minecraft:chiseled_sandstone")
+        # Tímpano rojo burdeos bajo el arco + hoja derecha entreabierta + hoja izquierda de verja negra
+        for z in range(-1454, -1449):
+            self.set_block(-1400, 70, z, "minecraft:crimson_planks")
+            if z in (-1453, -1452, -1451):
+                self.set_block(-1399, 71, z, "minecraft:smooth_sandstone")
+        for y in range(64, 70):
+            self.set_block(-1400, y, -1454, "minecraft:iron_bars")
+            self.set_block(-1400, y, -1450, "minecraft:crimson_planks")
+        self.set_block(-1400, 70, -1452, "minecraft:red_nether_bricks")
 
-        # Columnata interior del vestíbulo bancario (Hôtel Bullion / Cajero) + faroles
-        for cx in (-1416, -1409, -1403):
-            for cz in (-1457, -1447):
-                for y in range(64, 73):
-                    self.set_block(cx, y, cz, "minecraft:quartz_pillar")
-            self.set_block(cx, 72, -1452, "minecraft:lantern[hanging=true]")
-        self.fill_box(-1400, 64, -1454, -1400, 68, -1450, "minecraft:air")
+        # Bandera tricolor francesa tras la portada (x=-1403, z=-1452, Y=71..78)
+        for y in range(71, 79):
+            self.set_block(-1403, y, -1452, "minecraft:iron_bars")
+        for z, col in ((-1451, "minecraft:blue_concrete"), (-1450, "minecraft:white_concrete"), (-1449, "minecraft:red_concrete")):
+            self.set_block(-1403, 77, z, col)
+            self.set_block(-1403, 78, z, col)
 
-        # 3) Mobiliario urbano (lejos del cartel protegido en -1395, -1452)
+        # 6) Mobiliario urbano (lejos del cartel protegido en -1395, -1452)
         for lx, lz in [(-1393, -1462), (-1393, -1456), (-1393, -1442), (-1398, -1441)]:
             self._place_oudry_lamp(lx, lz)
         self._place_davioud_bench(-1392, -1460, "east")
         self._place_davioud_bench(-1392, -1444, "east")
 
-        # 4) Pelle Starck #8 mirando al Este (-1395, 64, -1447, yaw=-90) + Placa de fachada (-1398.94, 67.15, -1446.50)
+        # 7) Pelle Starck #8 (-1395, 64, -1447, yaw=-90) + Placa sobre pilar sur (-1398.94, 67.15, -1440.50)
         self._add_pelle(
             -1395,
             64,
@@ -353,17 +440,19 @@ class CaisseVeroOratoireBuilder:
             -90.0,
             "CAISSE D'ÉPARGNE DE PARIS",
             "19 rue du Louvre · Hôtel Bullion (1639–1844)",
+            scope="caisse",
         )
-        self.fill_box(-1400, 64, -1448, -1400, 70, -1446, "minecraft:smooth_sandstone")
-        self.fill_box(-1399, 64, -1448, -1398, 70, -1446, "minecraft:air")
+        self.fill_box(-1400, 64, -1442, -1400, 70, -1438, "minecraft:smooth_sandstone")
+        self.fill_box(-1399, 64, -1442, -1398, 70, -1438, "minecraft:air")
         self.display_entities.append(
             {
                 "kind": "facade",
+                "scope": "caisse",
                 "title": "HÔTEL BULLION · 1844",
                 "full_text": "CAISSE D'ÉPARGNE · 1818\nHÔTEL BULLION (1639–1844)\n19 Rue du Louvre · Ahorro Popular",
                 "x": -1398.94,
                 "y": 67.15,
-                "z": -1446.50,
+                "z": -1440.00,
                 "yaw": -90.0,
                 "scale": 0.45,
                 "nbt": _native_plaque_nbt(
@@ -912,23 +1001,29 @@ def _summon_npc_cmds() -> list[tuple[str, str]]:
     return out
 
 
-def inject_live(builder: CaisseVeroOratoireBuilder, batch_size: int = 12288) -> None:
+def inject_live(builder: CaisseVeroOratoireBuilder, batch_size: int = 12288, only_caisse: bool = False) -> None:
     health = mc_bridge.request_json("/mcp/health")
     print(f"[Live OK] Minecraft {health.get('mc_version')} | Jugadores: {health.get('players')}")
 
-    regions = [
-        (
-            "Wave0_Clear_Caisse_Vero_Oratoire",
-            [
-                "forceload add -1424 -1472 -1376 -1424",
-                "forceload add -1584 -1072 -1504 -1040",
-                "forceload add -1488 -912 -1424 -800",
-            ],
-        ),
-        ("Wave1_Caisse_Epargne", ["forceload add -1424 -1472 -1376 -1424"]),
-        ("Wave2_Galerie_Vero_Dodat", ["forceload add -1584 -1072 -1504 -1040"]),
-        ("Wave3_Oratoire_du_Louvre", ["forceload add -1488 -912 -1424 -800"]),
-    ]
+    if only_caisse:
+        regions = [
+            ("Wave0_Clear_Caisse", ["forceload add -1424 -1472 -1376 -1424"]),
+            ("Wave1_Caisse_Epargne", ["forceload add -1424 -1472 -1376 -1424"]),
+        ]
+    else:
+        regions = [
+            ("Wave0_Clear_Caisse", ["forceload add -1424 -1472 -1376 -1424"]),
+            (
+                "Wave0_Clear_Caisse_Vero_Oratoire",
+                [
+                    "forceload add -1584 -1072 -1504 -1040",
+                    "forceload add -1488 -912 -1424 -800",
+                ],
+            ),
+            ("Wave1_Caisse_Epargne", ["forceload add -1424 -1472 -1376 -1424"]),
+            ("Wave2_Galerie_Vero_Dodat", ["forceload add -1584 -1072 -1504 -1040"]),
+            ("Wave3_Oratoire_du_Louvre", ["forceload add -1488 -912 -1424 -800"]),
+        ]
     total_sent = 0
     for wname, fls in regions:
         wmap = builder.waves.get(wname, {})
@@ -945,39 +1040,53 @@ def inject_live(builder: CaisseVeroOratoireBuilder, batch_size: int = 12288) -> 
         total_sent += len(payload)
         print(f"  [Live] {wname:36s}: {len(payload):,} bloques OK", flush=True)
 
-    mc_bridge.request_json("/mcp/command", {"command": "forceload remove all"})
-    for fcmd in (
-        "forceload add -1424 -1472 -1376 -1424",
-        "forceload add -1584 -1072 -1504 -1040",
-        "forceload add -1488 -912 -1424 -800",
-    ):
-        mc_bridge.request_json("/mcp/command", {"command": fcmd})
-    time.sleep(0.25)
+    if not only_caisse:
+        mc_bridge.request_json("/mcp/command", {"command": "forceload remove all"})
+        for fcmd in (
+            "forceload add -1424 -1472 -1376 -1424",
+            "forceload add -1584 -1072 -1504 -1040",
+            "forceload add -1488 -912 -1424 -800",
+        ):
+            mc_bridge.request_json("/mcp/command", {"command": fcmd})
+    time.sleep(1.5)
 
-    for cleanup in (
-        "kill @e[tag=paris_q02_bloque7_hero]",
-        "kill @e[tag=paris_npc_id_caisse_epargne]",
-        "kill @e[tag=paris_npc_id_galerie_vero_dodat]",
-        "kill @e[tag=paris_npc_id_oratoire_du_louvre]",
-        "execute positioned -1395 64 -1447 if entity @e[tag=paris_history_plaque,distance=..8] run kill @e[tag=paris_history_plaque,distance=..8]",
-        "execute positioned -1565 64 -1058 if entity @e[tag=paris_history_plaque,distance=..8] run kill @e[tag=paris_history_plaque,distance=..8]",
-        "execute positioned -1460 64 -897 if entity @e[tag=paris_history_plaque,distance=..8] run kill @e[tag=paris_history_plaque,distance=..8]",
-    ):
+    cleanups = (
+        [
+            "kill @e[type=minecraft:text_display,tag=paris_q02_bloque7_hero,x=-1415,y=60,z=-1465,dx=30,dy=20,dz=35]",
+            "kill @e[type=minecraft:text_display,tag=paris_history_plaque,x=-1415,y=60,z=-1465,dx=30,dy=20,dz=35]",
+        ]
+        if only_caisse
+        else [
+            "kill @e[tag=paris_q02_bloque7_hero]",
+            "kill @e[tag=paris_npc_id_caisse_epargne]",
+            "kill @e[tag=paris_npc_id_galerie_vero_dodat]",
+            "kill @e[tag=paris_npc_id_oratoire_du_louvre]",
+            "execute positioned -1395 64 -1447 if entity @e[tag=paris_history_plaque,distance=..8] run kill @e[tag=paris_history_plaque,distance=..8]",
+            "execute positioned -1565 64 -1058 if entity @e[tag=paris_history_plaque,distance=..8] run kill @e[tag=paris_history_plaque,distance=..8]",
+            "execute positioned -1460 64 -897 if entity @e[tag=paris_history_plaque,distance=..8] run kill @e[tag=paris_history_plaque,distance=..8]",
+        ]
+    )
+    for cleanup in cleanups:
         try:
-            mc_bridge.request_json("/mcp/command", {"command": cleanup})
-        except mc_bridge.BridgeConnectionError:
-            pass
+            res_c = mc_bridge.request_json("/mcp/command", {"command": cleanup})
+            print(f"  [Live] Cleanup: {cleanup[:55]}... -> ok={res_c.get('ok')} res={res_c.get('result')}", flush=True)
+        except mc_bridge.BridgeConnectionError as exc:
+            print(f"  [Live] Cleanup err: {exc}", flush=True)
 
-    for d in builder.display_entities:
+    target_displays = [d for d in builder.display_entities if (not only_caisse or d.get("scope") == "caisse")]
+    for d in target_displays:
         res = mc_bridge.request_json(
             "/mcp/command",
             {"command": f"summon minecraft:text_display {d['x']:.2f} {d['y']:.2f} {d['z']:.2f} {d['nbt']}"},
         )
         if not res.get("ok"):
             raise RuntimeError(f"Error al crear cartel {d['title']}: {res}")
-    print(f"  [Live] Carteles Pelles + Fachadas creados: {len(builder.display_entities)}", flush=True)
+    print(f"  [Live] Carteles Pelles + Fachadas creados: {len(target_displays)}", flush=True)
 
-    for npc_name, cmd in _summon_npc_cmds():
+    npcs = _summon_npc_cmds()
+    if only_caisse:
+        npcs = [n for n in npcs if "Delessert" in n[0]]
+    for npc_name, cmd in npcs:
         res_npc = mc_bridge.request_json("/mcp/command", {"command": cmd})
         print(f"  [Live] Guía NPC {npc_name}: ok={res_npc.get('ok')}", flush=True)
 
@@ -991,7 +1100,8 @@ def inject_live(builder: CaisseVeroOratoireBuilder, batch_size: int = 12288) -> 
     save_res = mc_bridge.request_json("/mcp/save", {})
     if not save_res.get("saved"):
         raise RuntimeError(f"Error en /mcp/save: {save_res}")
-    print(f"=== FASE B BLOQUE 7 · CAISSE, VÉRO-DODAT & ORATOIRE EN VIVO ({total_sent:,} bloques + /mcp/save OK) ===")
+    mode_tag = "SOLO CAISSE D'ÉPARGNE" if only_caisse else "CAISSE, VÉRO-DODAT & ORATOIRE"
+    print(f"=== FASE B BLOQUE 7 · {mode_tag} EN VIVO ({total_sent:,} bloques + /mcp/save OK) ===")
 
 
 def main() -> None:
@@ -999,6 +1109,7 @@ def main() -> None:
     grp = ap.add_mutually_exclusive_group()
     grp.add_argument("--dry-run", action="store_true", help="Valida BFS 3D, auditoría 3D y genera vistas previas.")
     grp.add_argument("--live", action="store_true", help="Inyecta en Minecraft y guarda con /mcp/save.")
+    ap.add_argument("--only-caisse", action="store_true", help="Con --live, actualiza únicamente #8 Caisse d'Épargne.")
     args = ap.parse_args()
 
     world = aq.AnvilWorld(aq.DEFAULT_OVERWORLD_DIR)
@@ -1032,7 +1143,7 @@ def main() -> None:
     if not args.live:
         print("[Dry-Run OK] CERO bloques modificados en Minecraft. Bloque 7 verificado al 100%.")
         return
-    inject_live(builder)
+    inject_live(builder, only_caisse=args.only_caisse)
 
 
 if __name__ == "__main__":
