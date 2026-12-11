@@ -927,7 +927,10 @@ class Q3PalaisRoyalBuilder:
             mc_bridge.request_json("/mcp/command", {"command": "forceload remove all"}, timeout=15)
             mc_bridge.request_json("/mcp/command", {"command": f"forceload add {sx-8} {sz-8} {sx+8} {sz+8}"}, timeout=15)
             cmd_del = f"kill @e[type=minecraft:text_display,x={sx-1},y={sy-1},z={sz-1},dx=2,dy=3,dz=2]"
-            mc_bridge.request_json("/mcp/command", {"command": cmd_del}, timeout=15)
+            try:
+                mc_bridge.request_json("/mcp/command", {"command": cmd_del}, timeout=15)
+            except mc_bridge.BridgeConnectionError:
+                pass
             faces = (
                 [(sx + 1.06, sz + 0.50, -90.0), (sx - 0.06, sz + 0.50, 90.0)]
                 if sp["orient"] == "ew"

@@ -1,0 +1,440 @@
+{
+  "quartier_code": 3,
+  "quartier_name": "Palais-Royal",
+  "arrondissement": "1er ARR.",
+  "audited_at": "2026-12-11T03:29:53",
+  "overworld_dir": "C:\\Users\\educa\\AppData\\Roaming\\PrismLauncher\\instances\\Minecraft 26.3\\minecraft\\saves\\Paris_monumental\\dimensions\\minecraft\\overworld",
+  "bounds_mc": {
+    "min_x": -2488.0,
+    "max_x": -1525.4,
+    "min_z": -1526.1,
+    "max_z": -784.4
+  },
+  "phase_a_coverage": {
+    "total_cells": 38446,
+    "built_cells": 38446,
+    "unbuilt_cells": 0,
+    "built_pct": 100.0,
+    "total_chunks": 2481,
+    "built_chunks": 2481,
+    "built_chunks_pct": 100.0,
+    "breakdown": {
+      "street_plaza": 17949,
+      "building": 19127,
+      "park": 1310,
+      "water": 60
+    }
+  },
+  "unbuilt_clusters": [],
+  "signs_and_entities_audit": {
+    "total_text_displays": 58,
+    "ok_text_displays": 58,
+    "issues_3d_count": 0,
+    "clipped_count": 0,
+    "front_occluded_count": 0,
+    "no_backing_count": 0,
+    "overhang_count": 0,
+    "embedded_count": 0,
+    "floating_count": 0,
+    "sign_issues_3d": [],
+    "embedded_signs": [],
+    "floating_signs": [],
+    "villager_count": 7
+  },
+  "proximity_warnings": [],
+  "licenses_section_ok": true,
+  "plaques": [
+    {
+      "index": 1,
+      "numero": "16",
+      "title": "Hospice des Quinze-Vingts",
+      "location": "159 rue Saint-Honoré",
+      "mc_pos": [
+        -2045.3,
+        -879.4
+      ],
+      "wiki_fr": "Hôpital des Quinze-Vingts",
+      "catalog_id": "hospice_quinze_vingts",
+      "pelle_starck": {
+        "present": true,
+        "pos": [
+          -2045,
+          64,
+          -887
+        ],
+        "ground_block": "minecraft:polished_andesite",
+        "ground_solid": true,
+        "post_blocks": [
+          "minecraft:polished_deepslate",
+          "minecraft:deepslate_brick_wall",
+          "minecraft:polished_blackstone_wall"
+        ],
+        "structure_built": true,
+        "clear_sides": 4,
+        "ok": true
+      },
+      "npc": {
+        "configured": true,
+        "spawned": true,
+        "name": "Frère Guillaume",
+        "pos": [
+          -2042.5,
+          64.0,
+          -887.5
+        ],
+        "distance_from_target": 0.0,
+        "ground_block": "minecraft:polished_andesite",
+        "ground_solid": true,
+        "space_clear": true,
+        "raw_json_name": false,
+        "ok": true
+      },
+      "media": {
+        "in_catalog": true,
+        "photos": 6,
+        "videos": 1,
+        "valid_videos": 1,
+        "issues": [],
+        "ok": true
+      },
+      "hero_3d_status": "complete",
+      "aprobada_usuario": false
+    },
+    {
+      "index": 2,
+      "numero": "17",
+      "title": "Banque de France",
+      "location": "31 rue Croix-des-Petits-Champs",
+      "mc_pos": [
+        -1625.2,
+        -1259.6
+      ],
+      "wiki_fr": "Hôtel de Toulouse",
+      "catalog_id": "banque_de_france",
+      "pelle_starck": {
+        "present": true,
+        "pos": [
+          -1622,
+          64,
+          -1260
+        ],
+        "ground_block": "minecraft:polished_andesite",
+        "ground_solid": true,
+        "post_blocks": [
+          "minecraft:polished_deepslate",
+          "minecraft:deepslate_brick_wall",
+          "minecraft:polished_blackstone_wall"
+        ],
+        "structure_built": true,
+        "clear_sides": 4,
+        "ok": true
+      },
+      "npc": {
+        "configured": true,
+        "spawned": true,
+        "name": "Jean-Frédéric Perregaux",
+        "pos": [
+          -1620.5,
+          64.0,
+          -1257.5
+        ],
+        "distance_from_target": 0.0,
+        "ground_block": "minecraft:polished_andesite",
+        "ground_solid": true,
+        "space_clear": true,
+        "raw_json_name": false,
+        "ok": true
+      },
+      "media": {
+        "in_catalog": true,
+        "photos": 6,
+        "videos": 1,
+        "valid_videos": 1,
+        "issues": [],
+        "ok": true
+      },
+      "hero_3d_status": "complete",
+      "aprobada_usuario": false
+    },
+    {
+      "index": 3,
+      "numero": "18",
+      "title": "Hôtel Lully",
+      "location": "Rue des Petits-Champs, angle rue Sainte-Anne",
+      "mc_pos": [
+        -2237.6,
+        -1465.9
+      ],
+      "wiki_fr": "Hôtel Lully",
+      "catalog_id": "hotel_lully",
+      "pelle_starck": {
+        "present": true,
+        "pos": [
+          -2237,
+          64,
+          -1466
+        ],
+        "ground_block": "minecraft:polished_andesite",
+        "ground_solid": true,
+        "post_blocks": [
+          "minecraft:polished_deepslate",
+          "minecraft:deepslate_brick_wall",
+          "minecraft:polished_blackstone_wall"
+        ],
+        "structure_built": true,
+        "clear_sides": 4,
+        "ok": true
+      },
+      "npc": {
+        "configured": true,
+        "spawned": true,
+        "name": "Jean-Baptiste Lully",
+        "pos": [
+          -2234.5,
+          64.0,
+          -1466.5
+        ],
+        "distance_from_target": 0.0,
+        "ground_block": "minecraft:polished_andesite",
+        "ground_solid": true,
+        "space_clear": true,
+        "raw_json_name": false,
+        "ok": true
+      },
+      "media": {
+        "in_catalog": true,
+        "photos": 6,
+        "videos": 1,
+        "valid_videos": 1,
+        "issues": [],
+        "ok": true
+      },
+      "hero_3d_status": "complete",
+      "aprobada_usuario": false
+    },
+    {
+      "index": 4,
+      "numero": "21",
+      "title": "Porte Saint-Honoré",
+      "location": "163 rue Saint-Honoré",
+      "mc_pos": [
+        -2077.6,
+        -886.7
+      ],
+      "wiki_fr": "Porte Saint-Honoré",
+      "catalog_id": "porte_saint_honore",
+      "pelle_starck": {
+        "present": true,
+        "pos": [
+          -2077,
+          64,
+          -892
+        ],
+        "ground_block": "minecraft:polished_andesite",
+        "ground_solid": true,
+        "post_blocks": [
+          "minecraft:polished_deepslate",
+          "minecraft:deepslate_brick_wall",
+          "minecraft:polished_blackstone_wall"
+        ],
+        "structure_built": true,
+        "clear_sides": 4,
+        "ok": true
+      },
+      "npc": {
+        "configured": true,
+        "spawned": true,
+        "name": "Jeanne d'Arc",
+        "pos": [
+          -2074.5,
+          64.0,
+          -892.5
+        ],
+        "distance_from_target": 0.0,
+        "ground_block": "minecraft:deepslate_bricks",
+        "ground_solid": true,
+        "space_clear": true,
+        "raw_json_name": false,
+        "ok": true
+      },
+      "media": {
+        "in_catalog": true,
+        "photos": 6,
+        "videos": 1,
+        "valid_videos": 1,
+        "issues": [],
+        "ok": true
+      },
+      "hero_3d_status": "complete",
+      "aprobada_usuario": false
+    },
+    {
+      "index": 5,
+      "numero": "26",
+      "title": "Église Saint-Roch",
+      "location": "Rue Saint-Honoré, angle passage Saint-Roch",
+      "mc_pos": [
+        -2437.9,
+        -982.6
+      ],
+      "wiki_fr": "Église Saint-Roch de Paris",
+      "catalog_id": "eglise_saint_roch",
+      "pelle_starck": {
+        "present": true,
+        "pos": [
+          -2438,
+          64,
+          -980
+        ],
+        "ground_block": "minecraft:polished_andesite",
+        "ground_solid": true,
+        "post_blocks": [
+          "minecraft:polished_deepslate",
+          "minecraft:deepslate_brick_wall",
+          "minecraft:polished_blackstone_wall"
+        ],
+        "structure_built": true,
+        "clear_sides": 4,
+        "ok": true
+      },
+      "npc": {
+        "configured": true,
+        "spawned": true,
+        "name": "Robert de Cotte",
+        "pos": [
+          -2435.5,
+          64.0,
+          -980.5
+        ],
+        "distance_from_target": 0.0,
+        "ground_block": "minecraft:polished_andesite",
+        "ground_solid": true,
+        "space_clear": true,
+        "raw_json_name": false,
+        "ok": true
+      },
+      "media": {
+        "in_catalog": true,
+        "photos": 6,
+        "videos": 1,
+        "valid_videos": 1,
+        "issues": [],
+        "ok": true
+      },
+      "hero_3d_status": "complete",
+      "aprobada_usuario": false
+    },
+    {
+      "index": 6,
+      "numero": "33",
+      "title": "La mort de Molière",
+      "location": "40 rue de Richelieu",
+      "mc_pos": [
+        -2044.1,
+        -1348.9
+      ],
+      "wiki_fr": "Molière",
+      "catalog_id": "mort_de_moliere",
+      "pelle_starck": {
+        "present": true,
+        "pos": [
+          -2043,
+          64,
+          -1350
+        ],
+        "ground_block": "minecraft:polished_andesite",
+        "ground_solid": true,
+        "post_blocks": [
+          "minecraft:polished_deepslate",
+          "minecraft:deepslate_brick_wall",
+          "minecraft:polished_blackstone_wall"
+        ],
+        "structure_built": true,
+        "clear_sides": 4,
+        "ok": true
+      },
+      "npc": {
+        "configured": true,
+        "spawned": true,
+        "name": "Jean-Baptiste Poquelin (Molière)",
+        "pos": [
+          -2042.5,
+          64.0,
+          -1347.5
+        ],
+        "distance_from_target": 0.0,
+        "ground_block": "minecraft:smooth_stone",
+        "ground_solid": true,
+        "space_clear": true,
+        "raw_json_name": false,
+        "ok": true
+      },
+      "media": {
+        "in_catalog": true,
+        "photos": 6,
+        "videos": 1,
+        "valid_videos": 1,
+        "issues": [],
+        "ok": true
+      },
+      "hero_3d_status": "complete",
+      "aprobada_usuario": false
+    },
+    {
+      "index": 7,
+      "numero": "34",
+      "title": "Olympe de Gouges",
+      "location": "270 rue Saint-Honoré",
+      "mc_pos": [
+        -2304.3,
+        -951.9
+      ],
+      "wiki_fr": "Olympe de Gouges",
+      "catalog_id": "olympe_de_gouges",
+      "pelle_starck": {
+        "present": true,
+        "pos": [
+          -2304,
+          64,
+          -950
+        ],
+        "ground_block": "minecraft:polished_andesite",
+        "ground_solid": true,
+        "post_blocks": [
+          "minecraft:polished_deepslate",
+          "minecraft:deepslate_brick_wall",
+          "minecraft:polished_blackstone_wall"
+        ],
+        "structure_built": true,
+        "clear_sides": 4,
+        "ok": true
+      },
+      "npc": {
+        "configured": true,
+        "spawned": true,
+        "name": "Olympe de Gouges",
+        "pos": [
+          -2301.5,
+          64.0,
+          -950.5
+        ],
+        "distance_from_target": 0.0,
+        "ground_block": "minecraft:polished_andesite",
+        "ground_solid": true,
+        "space_clear": true,
+        "raw_json_name": false,
+        "ok": true
+      },
+      "media": {
+        "in_catalog": true,
+        "photos": 6,
+        "videos": 1,
+        "valid_videos": 1,
+        "issues": [],
+        "ok": true
+      },
+      "hero_3d_status": "complete",
+      "aprobada_usuario": false
+    }
+  ]
+}

@@ -1135,16 +1135,21 @@ class Q3PhaseBBuilder:
                 total += len(batch)
             print(f"  Zona {zname}: {len(items):,} bloques enviados")
 
-        # Limpiar entidades previas en cajas ajustadas y colocar Pelles + Placas fachada + 7 NPCs
+        # Limpiar únicamente Pelles/placas/NPCs propios de Fase B en cada sitio (preservando Fase A y carteles previos)
         for sp in PELLE_SPECS:
             bx0, bx1, bz0, bz1 = sp["box"]
             mc_bridge.request_json("/mcp/command", {"command": "forceload remove all"}, timeout=15)
             mc_bridge.request_json("/mcp/command", {"command": f"forceload add {bx0} {bz0} {bx1} {bz1}"}, timeout=20)
-            for etype in ("minecraft:text_display", "minecraft:villager"):
-                dx = bx1 - bx0
-                dz = bz1 - bz0
-                cmd_del = f"kill @e[type={etype},x={bx0},y=62,z={bz0},dx={dx},dy=18,dz={dz}]"
-                mc_bridge.request_json("/mcp/command", {"command": cmd_del}, timeout=15)
+            dx, dz = bx1 - bx0, bz1 - bz0
+            for cmd_del in (
+                f"kill @e[type=minecraft:text_display,tag=paris_history_plaque,x={sp['x']-3},y=62,z={sp['z']-3},dx=6,dy=8,dz=6]",
+                f"kill @e[type=minecraft:text_display,tag=paris_q03_plaque_{sp['id']},x={bx0},y=62,z={bz0},dx={dx},dy=18,dz={dz}]",
+                f"kill @e[type=minecraft:villager,tag=paris_plaque_{sp['id']},x={bx0},y=62,z={bz0},dx={dx},dy=18,dz={dz}]",
+            ):
+                try:
+                    mc_bridge.request_json("/mcp/command", {"command": cmd_del}, timeout=15)
+                except mc_bridge.BridgeConnectionError:
+                    pass
 
         # Invocar 7 Pelles + 7 placas de fachada + 7 NPCs cargando zona local
         for ent in self.pelle_entities:
