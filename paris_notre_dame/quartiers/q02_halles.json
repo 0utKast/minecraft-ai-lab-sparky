@@ -2,7 +2,7 @@
   "quartier_code": 2,
   "quartier_name": "Halles",
   "arrondissement": "1er ARR.",
-  "audited_at": "2026-12-11T02:09:13",
+  "audited_at": "2026-12-11T02:11:27",
   "overworld_dir": "C:\\Users\\educa\\AppData\\Roaming\\PrismLauncher\\instances\\Minecraft 26.3\\minecraft\\saves\\Paris_monumental\\dimensions\\minecraft\\overworld",
   "bounds_mc": {
     "min_x": -1618.1,
@@ -19,17 +19,17 @@
     "built_chunks": 3708,
     "built_chunks_pct": 100.0,
     "breakdown": {
-      "street_plaza": 25634,
-      "building": 30063,
-      "park": 861,
+      "street_plaza": 25630,
+      "building": 30068,
+      "park": 860,
       "park_lawn": 1296,
       "water": 58
     }
   },
   "unbuilt_clusters": [],
   "signs_and_entities_audit": {
-    "total_text_displays": 127,
-    "ok_text_displays": 127,
+    "total_text_displays": 131,
+    "ok_text_displays": 131,
     "issues_3d_count": 0,
     "clipped_count": 0,
     "front_occluded_count": 0,
@@ -40,7 +40,7 @@
     "sign_issues_3d": [],
     "embedded_signs": [],
     "floating_signs": [],
-    "villager_count": 6
+    "villager_count": 8
   },
   "proximity_warnings": [],
   "licenses_section_ok": true,
@@ -63,25 +63,32 @@
           64,
           -974
         ],
-        "ground_block": "minecraft:gravel",
+        "ground_block": "minecraft:polished_andesite",
         "ground_solid": true,
         "post_blocks": [
-          "minecraft:air",
-          "minecraft:air",
-          "minecraft:air"
+          "minecraft:deepslate_brick_wall",
+          "minecraft:iron_bars",
+          "minecraft:deepslate_brick_wall"
         ],
-        "structure_built": false,
+        "structure_built": true,
         "clear_sides": 4,
-        "ok": false
+        "ok": true
       },
       "npc": {
         "configured": true,
-        "spawned": false,
-        "expected_pos": [
+        "spawned": true,
+        "name": "Molière",
+        "pos": [
           -939.5,
           64.0,
           -974.5
-        ]
+        ],
+        "distance_from_target": 0.0,
+        "ground_block": "minecraft:smooth_sandstone",
+        "ground_solid": true,
+        "space_clear": true,
+        "raw_json_name": false,
+        "ok": true
       },
       "media": {
         "in_catalog": true,
@@ -91,7 +98,7 @@
         "issues": [],
         "ok": true
       },
-      "hero_3d_status": "pending",
+      "hero_3d_status": "complete",
       "aprobada_usuario": false
     },
     {
@@ -506,25 +513,32 @@
           64,
           -983
         ],
-        "ground_block": "minecraft:gravel",
+        "ground_block": "minecraft:smooth_sandstone",
         "ground_solid": true,
         "post_blocks": [
-          "minecraft:air",
-          "minecraft:air",
-          "minecraft:air"
+          "minecraft:deepslate_brick_wall",
+          "minecraft:iron_bars",
+          "minecraft:deepslate_brick_wall"
         ],
-        "structure_built": false,
+        "structure_built": true,
         "clear_sides": 4,
-        "ok": false
+        "ok": true
       },
       "npc": {
         "configured": true,
-        "spawned": false,
-        "expected_pos": [
+        "spawned": true,
+        "name": "Duc de Sully",
+        "pos": [
           -623.5,
           64.0,
           -982.5
-        ]
+        ],
+        "distance_from_target": 0.0,
+        "ground_block": "minecraft:smooth_sandstone",
+        "ground_solid": true,
+        "space_clear": true,
+        "raw_json_name": false,
+        "ok": true
       },
       "media": {
         "in_catalog": true,
@@ -534,7 +548,7 @@
         "issues": [],
         "ok": true
       },
-      "hero_3d_status": "pending",
+      "hero_3d_status": "complete",
       "aprobada_usuario": false
     },
     {
