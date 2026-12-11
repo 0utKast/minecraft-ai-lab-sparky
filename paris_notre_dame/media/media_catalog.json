@@ -1069,21 +1069,21 @@
         64,
         -974
       ],
-      "youtube_url": "https://www.youtube.com/results?search_query=Rue+Saint+Honore+Paris+Moliere+histoire+4K",
+      "youtube_url": "https://www.youtube.com/results?search_query=Rue+Saint+Honore+Paris+Croisee+Porte+Saint+Honore+4K",
       "items": [
         {
           "type": "image",
           "title": "Placa oficial real «Rue Saint-Honoré» (1er ARR.)",
-          "caption": "Pelle Starck situada ante el n.º 65 de la histórica calzada real abierta en la Edad Media hacia la colegiata de Saint-Honoré y las murallas.",
-          "credit": "Wikimedia Commons · CC BY-SA 4.0 (Panneau Rue Saint-Honoré.jpg)",
+          "caption": "Pelle Starck situada ante el n.º 65 documentando el antiguo camino de Saint-Ouen, la «Croisée de Paris» bajo Felipe Augusto, las tres Portes Saint-Honoré y sus conventos.",
+          "credit": "Wikimedia Commons (Panneau Rue Saint-Honoré.jpg)",
           "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\rue_saint_honore\\photo_01_panneau.png",
           "url": "https://www.youtube.com/results?search_query=Panneau+Rue+Saint+Honore+Paris"
         },
         {
           "type": "image",
           "title": "Perspectiva actual de la Rue Saint-Honoré en el 1er arrondissement",
-          "caption": "Eje comercial y monumental entre Les Halles, el Louvre, el Palais-Royal y la iglesia de Saint-Roch.",
-          "credit": "Wikimedia Commons · CC BY-SA 4.0 (Rue Saint Honoré - Paris I (FR75) - 2026-01-12 - 1.jpg)",
+          "caption": "Prolongación histórica de la Rue de la Ferronnerie entre Les Halles, l'Oratoire du Louvre y la Rue Royale.",
+          "credit": "Wikimedia Commons (Rue Saint Honoré - Paris I (FR75) - 2026-01-12 - 1.jpg)",
           "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\rue_saint_honore\\photo_02_perspective_2026.png",
           "url": "https://www.youtube.com/results?search_query=Rue+Saint+Honore+Paris+walk+4K"
         },
@@ -1091,39 +1091,39 @@
           "type": "image",
           "title": "Arquitectura parisiense histórica de la Rue Saint-Honoré",
           "caption": "Edificios de piedra caliza con balcones de hierro forjado y plantas comerciales centenarias en el entorno de Les Halles.",
-          "credit": "Wikimedia Commons · CC BY-SA 4.0 (95 rue Saint-Honoré, Paris 1er 1.jpg)",
+          "credit": "Wikimedia Commons (95 rue Saint-Honoré, Paris 1er 1.jpg)",
           "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\rue_saint_honore\\photo_03_fachadas_historicas.png",
           "url": "https://www.youtube.com/results?search_query=Rue+Saint+Honore+Paris+architecture"
         },
         {
           "type": "image",
-          "title": "Esquina de Molière (96 rue Saint-Honoré · angle rue Sauval)",
-          "caption": "Fachada esquinera y busto conmemorativo donde se alzaba el «Pavillon des Singes», casa natal de Jean-Baptiste Poquelin en 1622.",
-          "credit": "Wikimedia Commons · CC BY-SA 4.0 (Maison Molière 96 rue ST Honoré Paris.jpg)",
-          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\rue_saint_honore\\photo_04_maison_moliere.png",
-          "url": "https://www.youtube.com/results?search_query=Maison+natale+Moliere+Rue+Saint+Honore"
+          "title": "La Porte Saint-Honoré hacia 1650 (Le Vieux Paris)",
+          "caption": "Término occidental de la Rue Saint-Honoré desplazado sucesivamente del n.º 111 al n.º 161 en 1380 (Carlos V) y hacia la Rue Royale en 1634 (Luis XIII).",
+          "credit": "Wikimedia Commons · CC0 (Le Vieux Paris La Porte Saint Honoré vers 1650, D.jpg)",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\rue_saint_honore\\photo_04_porte_saint_honore.png",
+          "url": "https://www.youtube.com/results?search_query=Porte+Saint+Honore+Paris+histoire"
         },
         {
           "type": "image",
-          "title": "Antigua casa natal de Molière dibujada en 1830 (Paris Musées)",
-          "caption": "Vista histórica del solar del tapicero real Jean Poquelin junto al carrefour Saint-Honoré en los albores de la reforma urbana.",
-          "credit": "Wikimedia Commons · CC0 (Maison natale de Molière, rue Saint-Honoré, en 1830 recto, D.6612 (2 of 2).jpg)",
-          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\rue_saint_honore\\photo_05_moliere_1830.png",
-          "url": "https://www.youtube.com/results?search_query=Pavillon+des+Singes+Moliere+Paris"
+          "title": "Fontaine de la Croix-du-Trahoir (Rue Saint-Honoré)",
+          "caption": "Cruce histórico de la Rue Saint-Honoré con la Rue de l'Arbre-Sec, hito clásico de la antigua calzada real.",
+          "credit": "Wikimedia Commons · CC0 (Le Vieux Paris La Fontaine de la croix du Trahoir, 1907, D.jpg)",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\rue_saint_honore\\photo_05_croix_du_trahoir.png",
+          "url": "https://www.youtube.com/results?search_query=Fontaine+Croix+du+Trahoir+Rue+Saint+Honore"
         },
         {
           "type": "image",
-          "title": "Archivo fotográfico — «Maison de Molière», Rue Saint-Honoré (BnF)",
-          "caption": "Fotografía de comienzos del siglo XX con la inscripción conmemorativa de Molière en esta arteria legendaria de París.",
-          "credit": "Wikimedia Commons · Public domain (La maison de Molière (sur laquelle est apposée une plaque avec la mention - cette maison a été construite sur l'emplacement de celle où est né Molière le 15 janvier 1622) - btv1b53069680r.jpg)",
-          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\rue_saint_honore\\photo_06_archive_moliere.png",
-          "url": "https://www.youtube.com/results?search_query=Moliere+Rue+Saint+Honore+histoire"
+          "title": "Convento de las Filles-de-l'Assomption (Rue Saint-Honoré)",
+          "caption": "Uno de los grandes conjuntos conventuales jalonando la Rue Saint-Honoré junto al Oratoire, Feuillants, Capucins, Quinze-Vingts y Saint-Honoré.",
+          "credit": "Wikimedia Commons · CC0 (Cour, couvent des Filles-de-l'Assomption (détruit), 263 rue Saint-Honoré, 1er arrondissement, Paris, PH5022.jpg)",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\rue_saint_honore\\photo_06_couvent_assomption.png",
+          "url": "https://www.youtube.com/results?search_query=Couvent+Filles+de+l+Assomption+Rue+Saint+Honore"
         },
         {
           "type": "video_frames",
-          "title": "🎬 Recorrido visual: Rue Saint-Honoré y la cuna de Molière (1622)",
-          "caption": "Clip panorámico en HD recorriendo la Rue Saint-Honoré, sus fachadas clásicas y el solar histórico de Jean-Baptiste Poquelin.",
-          "credit": "Wikimedia Commons · Clip panorámico sobre la Rue Saint-Honoré (perspectiva actual, fachadas históricas y casa de Molière)",
+          "title": "🎬 Recorrido visual: Rue Saint-Honoré, la Croisée de Paris y sus puertas",
+          "caption": "Clip panorámico en HD recorriendo el eje de la Rue Saint-Honoré desde Les Halles hasta las sucesivas Portes Saint-Honoré y sus conventos.",
+          "credit": "Wikimedia Commons · Clip panorámico sobre la Rue Saint-Honoré (La Croisée de Paris, Portes Saint-Honoré y conventos históricos)",
           "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\rue_saint_honore\\clip_01_rue_saint_honore_tour",
           "fps": 10,
           "url": "https://www.youtube.com/results?search_query=Rue+Saint+Honore+Paris+4K"
@@ -1136,7 +1136,7 @@
       "arr": "1er ARR.",
       "location": "6–11 rue de la Ferronnerie (Maisons des Charniers · Henri IV)",
       "pelle_pos": [
-        -626,
+        -622,
         64,
         -983
       ],
@@ -1145,16 +1145,16 @@
         {
           "type": "image",
           "title": "Placa oficial real «Rue de la Ferronnerie» (1er ARR.)",
-          "caption": "Pelle Starck instalada ante el n.º 6 rememorando el gremio de herreros concedido por San Luis y el magnicidio de Enrique IV en 1610.",
-          "credit": "Wikimedia Commons · CC BY-SA 4.0 (Panneau Rue de la Ferronnerie.jpg)",
+          "caption": "Pelle Starck situada junto al paso abovedado de los Charniers, rememorando el gremio de herreros concedido por San Luis y el magnicidio de Enrique IV en 1610.",
+          "credit": "Wikimedia Commons (Panneau Rue de la Ferronnerie.jpg)",
           "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\rue_ferronnerie\\photo_01_panneau.png",
           "url": "https://www.youtube.com/results?search_query=Panneau+Rue+de+la+Ferronnerie+Paris"
         },
         {
           "type": "image",
           "title": "Las «Maisons des Charniers des Innocents» de 1669 en la actualidad",
-          "caption": "Larga fachada uniforme de piedra caliza con arcadas comerciales construida bajo Luis XIV tras el ensanche de la calle.",
-          "credit": "Wikimedia Commons · CC BY 2.0 (Rue de la Ferronnerie, Paris 7 June 2019.jpg)",
+          "caption": "Larga fachada uniforme de piedra caliza con arcadas comerciales y arcos bajos construida bajo Luis XIV tras el ensanche de la calle.",
+          "credit": "Wikimedia Commons (Rue de la Ferronnerie, Paris 7 June 2019.jpg)",
           "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\rue_ferronnerie\\photo_02_rue_arcades.png",
           "url": "https://www.youtube.com/results?search_query=Maisons+des+Charniers+Rue+de+la+Ferronnerie"
         },
@@ -1162,23 +1162,23 @@
           "type": "image",
           "title": "Medallón y losa conmemorativa del asesinato de Enrique IV (1610)",
           "caption": "Marca histórica frente al n.º 11 señalando el punto exacto donde François Ravaillac apuñaló mortalmente al rey el 14 de mayo de 1610.",
-          "credit": "Wikimedia Commons · CC BY-SA 3.0 (Plaque assassinat Henri IV par Ravaillac rue de la Ferronnerie à Paris.JPG)",
+          "credit": "Wikimedia Commons (Plaque assassinat Henri IV par Ravaillac rue de la Ferronnerie à Paris.JPG)",
           "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\rue_ferronnerie\\photo_03_medaillon_henri_iv.png",
           "url": "https://www.youtube.com/results?search_query=Assassinat+Henri+IV+Rue+de+la+Ferronnerie"
         },
         {
           "type": "image",
-          "title": "Antiguo rótulo grabado en piedra «Rue de la Ferronnerie» (Carnavalet)",
-          "caption": "Placa lapidaria del siglo XVIII conservada en el Museo Carnavalet de la Historia de París.",
-          "credit": "Wikimedia Commons · CC BY-SA 4.0 (Paris 3e Musée Carnavalet Rue de la Feronnerie 616.jpg)",
-          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\rue_ferronnerie\\photo_04_carnavalet_sign.png",
-          "url": "https://www.youtube.com/results?search_query=Musee+Carnavalet+Rue+de+la+Ferronnerie"
+          "title": "Arcada y pasaje abovedado hacia la Fontaine des Innocents (Charniers)",
+          "caption": "Paso peatonal bajo los antiguos arcos de piedra de los Charniers des Innocents que conecta la Rue de la Ferronnerie con la Place Joachim-du-Bellay.",
+          "credit": "Wikimedia Commons · CC BY-SA 4.0 (Rue Sainte Opportune - Paris I (FR75) - 2026-09-04 - 1.jpg)",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\rue_ferronnerie\\photo_04_passage_charniers.png",
+          "url": "https://www.youtube.com/results?search_query=Rue+Sainte+Opportune+Charniers+Innocents+Paris"
         },
         {
           "type": "image",
           "title": "Atentado de François Ravaillac contra Enrique IV (14 de mayo de 1610)",
           "caption": "Escena histórica cuando el carruaje real quedó bloqueado por dos carretas en la estrecha calleja rumbo al Arsenal de Sully.",
-          "credit": "Wikimedia Commons · Public domain (Assassinat d'Henri IV par Ravaillac 1.jpg)",
+          "credit": "Wikimedia Commons (Assassinat d'Henri IV par Ravaillac 1.jpg)",
           "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\rue_ferronnerie\\photo_05_assassinat_1610.png",
           "url": "https://www.youtube.com/results?search_query=Henri+IV+Ravaillac+14+mai+1610"
         },
@@ -1186,15 +1186,15 @@
           "type": "image",
           "title": "Iluminación real de la Rue de la Ferronnerie en 1745 (Paris Musées)",
           "caption": "Grabado del siglo XVIII ya tras la apertura de la galería continua de las arcadas de los Charniers.",
-          "credit": "Wikimedia Commons · CC0 (Rue de la Ferronnerie. D.6579.jpg)",
+          "credit": "Wikimedia Commons (Vue perspective de l'illumination de la rue de la Ferronnerie du côté de la rue Saint-Honoré, le 8 septembre 1745. G.3564.jpg)",
           "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\rue_ferronnerie\\photo_06_illumination_1745.png",
           "url": "https://www.youtube.com/results?search_query=Rue+de+la+Ferronnerie+1745+Paris"
         },
         {
           "type": "video_frames",
-          "title": "🎬 Recorrido visual: las arcadas de 1669 y el lugar de Enrique IV",
-          "caption": "Clip panorámico en HD por la Rue de la Ferronnerie, la losa conmemorativa del 14 de mayo de 1610 y sus grabados históricos.",
-          "credit": "Wikimedia Commons · Clip panorámico sobre la Rue de la Ferronnerie (arcadas de 1669, medallón de Enrique IV e iluminación de 1745)",
+          "title": "🎬 Recorrido visual: arcadas de los Charniers, pasaje y losa de Enrique IV",
+          "caption": "Clip panorámico en HD por la Rue de la Ferronnerie, el pasaje abovedado hacia los Inocentes y la losa del 14 de mayo de 1610.",
+          "credit": "Wikimedia Commons · Clip panorámico sobre la Rue de la Ferronnerie (arcadas de 1669, pasaje de los Charniers e iluminación de 1745)",
           "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\rue_ferronnerie\\clip_01_rue_ferronnerie_tour",
           "fps": 10,
           "url": "https://www.youtube.com/results?search_query=Rue+de+la+Ferronnerie+Paris+4K"

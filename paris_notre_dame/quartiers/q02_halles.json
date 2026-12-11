@@ -2,7 +2,7 @@
   "quartier_code": 2,
   "quartier_name": "Halles",
   "arrondissement": "1er ARR.",
-  "audited_at": "2026-12-11T02:11:27",
+  "audited_at": "2026-12-11T02:30:54",
   "overworld_dir": "C:\\Users\\educa\\AppData\\Roaming\\PrismLauncher\\instances\\Minecraft 26.3\\minecraft\\saves\\Paris_monumental\\dimensions\\minecraft\\overworld",
   "bounds_mc": {
     "min_x": -1618.1,
@@ -19,17 +19,17 @@
     "built_chunks": 3708,
     "built_chunks_pct": 100.0,
     "breakdown": {
-      "street_plaza": 25630,
-      "building": 30068,
+      "street_plaza": 25626,
+      "building": 30069,
       "park": 860,
-      "park_lawn": 1296,
+      "park_lawn": 1299,
       "water": 58
     }
   },
   "unbuilt_clusters": [],
   "signs_and_entities_audit": {
-    "total_text_displays": 131,
-    "ok_text_displays": 131,
+    "total_text_displays": 133,
+    "ok_text_displays": 133,
     "issues_3d_count": 0,
     "clipped_count": 0,
     "front_occluded_count": 0,
@@ -40,7 +40,7 @@
     "sign_issues_3d": [],
     "embedded_signs": [],
     "floating_signs": [],
-    "villager_count": 8
+    "villager_count": 10
   },
   "proximity_warnings": [],
   "licenses_section_ok": true,
@@ -77,7 +77,7 @@
       "npc": {
         "configured": true,
         "spawned": true,
-        "name": "Molière",
+        "name": "Nicolas Delamare",
         "pos": [
           -939.5,
           64.0,
@@ -509,7 +509,7 @@
       "pelle_starck": {
         "present": true,
         "pos": [
-          -626,
+          -622,
           64,
           -983
         ],
@@ -529,12 +529,12 @@
         "spawned": true,
         "name": "Duc de Sully",
         "pos": [
-          -623.5,
+          -620.5,
           64.0,
           -982.5
         ],
         "distance_from_target": 0.0,
-        "ground_block": "minecraft:smooth_sandstone",
+        "ground_block": "minecraft:polished_andesite",
         "ground_solid": true,
         "space_clear": true,
         "raw_json_name": false,

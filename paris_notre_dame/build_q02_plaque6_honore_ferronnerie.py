@@ -10,16 +10,16 @@ Incluye:
        Rue Saint-Honoré (X=-945..-936, Z=-966..-960) y Rue de la Ferronnerie
        (X=-636..-614, Z=-991..-987), protegiendo los carteles callejeros existentes.
   2. Wave1_Rue_Saint_Honore:
-     - Reconstrucción de la fachada clásica del «65 Rue Saint-Honoré / Pavillon des Singes»
+     - Reconstrucción de la fachada clásica del «65 Rue Saint-Honoré · La Croisée de Paris»
        con bajos comerciales de madera noble y cristal, orden clásico con pilastras y balcones
        de hierro forjado, cubierta parisiense abuhardillada en pizarra, pavimento urbano,
        4 farolas Oudry, 2 bancos Davioud, Pelle Starck en (-942, 64, -974) y placa de fachada.
   3. Wave2_Rue_de_la_Ferronnerie:
-     - Fachada continua de piedra caliza de 1669 «Maisons des Charniers des Innocents»
-       (arcadas Luis XIV, pilastras, balcones corridos, tejado en pizarra), medallón dorado
-       conmemorativo de Enrique IV (14 de mayo de 1610) en (-626, 63, -980), pavimento
-       adoquinado, 4 farolas Oudry, 3 bancos Davioud, Pelle Starck en (-626, 64, -983) y
-       placa monumental adosada. En --live, invoca a Molière y al Duc de Sully.
+     - Fachada continua de piedra caliza de 1669 «Maisons des Charniers des Innocents» con
+       arcadas abiertas y pasaje abovedado de Rue Sainte-Opportune hacia Fontaine des Innocents,
+       medallón dorado de Enrique IV (14 de mayo de 1610) en (-626, 63, -980), pavimento
+       adoquinado, 4 farolas Oudry, 3 bancos Davioud, Pelle Starck en (-622, 64, -983) y
+       placa monumental adosada. En --live, invoca a Nicolas Delamare y al Duc de Sully.
 
 Uso:
   python paris_notre_dame/build_q02_plaque6_honore_ferronnerie.py --dry-run
@@ -67,6 +67,8 @@ VALID_BLOCKS = VALID_BASE_BLOCKS | {
     "minecraft:chiseled_sandstone",
     "minecraft:smooth_sandstone",
     "minecraft:smooth_sandstone_slab",
+    "minecraft:smooth_sandstone_stairs",
+    "minecraft:sandstone_stairs",
     "minecraft:quartz_pillar",
     "minecraft:smooth_quartz",
     "minecraft:polished_deepslate",
@@ -96,6 +98,8 @@ BLOCK_RGB.update(
         "minecraft:chiseled_sandstone": (212, 198, 156),
         "minecraft:smooth_sandstone": (224, 212, 174),
         "minecraft:smooth_sandstone_slab": (224, 212, 174),
+        "minecraft:smooth_sandstone_stairs": (224, 212, 174),
+        "minecraft:sandstone_stairs": (219, 206, 168),
         "minecraft:quartz_pillar": (236, 232, 224),
         "minecraft:smooth_quartz": (240, 236, 228),
         "minecraft:polished_deepslate": (68, 72, 78),
@@ -144,7 +148,8 @@ class HonoreFerronnerieBuilder:
         self.current_wave = "Wave0_Clear_Honore_Ferronnerie"
         self.display_entities: list[dict[str, Any]] = []
         self.bbox_sh = (-952, -932, -984, -956)
-        self.bbox_fe = (-640, -610, -994, -974)
+        self.bbox_fe = (-642, -570, -1056, -974)
+        self.bbox_fe_plot = (-640, -610, -1012, -974)
         self.protected_signs: list[tuple[int, int]] = [
             (-943, -970),
             (-631, -983),
@@ -184,16 +189,21 @@ class HonoreFerronnerieBuilder:
                     if self.world.get_block(x, y, z) != "minecraft:air":
                         self.set_block(x, y, z, "minecraft:air")
 
-        # Ferronnerie: calzada/acera (-636..-614, -986..-975) y fachada Maisons des Charniers (-637..-613, -992..-987)
+        # Ferronnerie: calzada/acera (-637..-613, -992..-975) y pasaje abovedado Sainte-Opportune (-629..-623, -1009..-992, Y=64..70)
         for x in range(-637, -613):
             for z in range(-992, -974):
                 ymax = 92 if z <= -987 else 72
                 for y in range(64, ymax):
                     if self.world.get_block(x, y, z) != "minecraft:air":
                         self.set_block(x, y, z, "minecraft:air")
+        for x in range(-629, -622):
+            for z in range(-1009, -991):
+                for y in range(64, 71):
+                    if self.world.get_block(x, y, z) != "minecraft:air":
+                        self.set_block(x, y, z, "minecraft:air")
 
     # ------------------------------------------------------------------
-    # WAVE 1: #1 Rue Saint-Honoré (Pavillon des Singes / 65 Rue Saint-Honoré)
+    # WAVE 1: #1 Rue Saint-Honoré (65 Rue Saint-Honoré · La Croisée de Paris)
     # ------------------------------------------------------------------
     def build_wave1_saint_honore(self) -> None:
         self.current_wave = "Wave1_Rue_Saint_Honore"
@@ -205,7 +215,7 @@ class HonoreFerronnerieBuilder:
                     continue
                 self.set_block(x, 63, z, "minecraft:polished_andesite" if (x + z) % 2 == 0 else "minecraft:smooth_sandstone")
 
-        # 2) Fachada histórica 65 Rue Saint-Honoré & evocación Pavillon des Singes (x=-945..-935, z=-966..-959, Y=64..86)
+        # 2) Fachada histórica 65 Rue Saint-Honoré (x=-945..-935, z=-966..-959, Y=64..86)
         for x in range(-945, -934):
             for z in range(-966, -958):
                 self.set_block(x, 63, z, "minecraft:smooth_sandstone")
@@ -272,7 +282,7 @@ class HonoreFerronnerieBuilder:
             {
                 "kind": "pelle",
                 "title": "RUE SAINT-HONORÉ",
-                "full_text": "HISTOIRE DE PARIS · 1er ARR.\nRUE SAINT-HONORÉ\n65 rue Saint-Honoré · Cuna de Molière (1622)",
+                "full_text": "HISTOIRE DE PARIS · 1er ARR.\nRUE SAINT-HONORÉ\n65 rue Saint-Honoré · La Croisée de Paris (XIIe s.)",
                 "x": px + 0.50,
                 "y": py + 3.45,
                 "z": pz - 0.06,
@@ -281,7 +291,7 @@ class HonoreFerronnerieBuilder:
                 "nbt": build_pelle_starck_nbt(
                     "RUE SAINT-HONORÉ",
                     "1er ARR.",
-                    "65 rue Saint-Honoré · Cuna de Molière (1622)",
+                    "65 rue Saint-Honoré · La Croisée de Paris (XIIe s.)",
                     180,
                     scale=0.80,
                 ),
@@ -294,17 +304,17 @@ class HonoreFerronnerieBuilder:
         self.display_entities.append(
             {
                 "kind": "facade",
-                "title": "RUE SAINT-HONORÉ · 1622",
-                "full_text": "PAVILLON DES SINGES · 1622\nRUE SAINT-HONORÉ\nCuna de Molière · N.º 65–96",
+                "title": "RUE SAINT-HONORÉ · XIIe s.",
+                "full_text": "LA CROISÉE DE PARIS · XIIe–XVIIe s.\nRUE SAINT-HONORÉ\n65 Rue Saint-Honoré · Quartier des Halles",
                 "x": -940.50,
                 "y": 67.15,
                 "z": -966.06,
                 "yaw": 180.0,
                 "scale": 0.45,
                 "nbt": _native_plaque_nbt(
-                    "PAVILLON DES SINGES · 1622",
+                    "LA CROISÉE DE PARIS · XIIe–XVIIe s.",
                     "RUE SAINT-HONORÉ",
-                    "Cuna de Molière · N.º 65–96",
+                    "65 Rue Saint-Honoré · Quartier des Halles",
                     yaw_deg=180.0,
                     scale=0.45,
                 ),
@@ -312,14 +322,17 @@ class HonoreFerronnerieBuilder:
         )
 
     # ------------------------------------------------------------------
-    # WAVE 2: #10 Rue de la Ferronnerie (Maisons des Charniers 1669 & Henri IV 1610)
+    # WAVE 2: #10 Rue de la Ferronnerie (Arcadas Charniers 1669, Pasaje & Henri IV 1610)
     # ------------------------------------------------------------------
     def build_wave2_ferronnerie(self) -> None:
         self.current_wave = "Wave2_Rue_de_la_Ferronnerie"
 
-        # 1) Pavimento adoquinado de Rue de la Ferronnerie (x=-637..-613, z=-986..-975)
+        # 1) Pavimento adoquinado continuo de Rue de la Ferronnerie + salida norte hacia Rue des Innocents
         for x in range(-637, -613):
             for z in range(-986, -974):
+                self.set_block(x, 63, z, "minecraft:polished_andesite" if (x + z) % 2 == 0 else "minecraft:smooth_sandstone")
+        for x in range(-629, -622):
+            for z in range(-1010, -986):
                 self.set_block(x, 63, z, "minecraft:polished_andesite" if (x + z) % 2 == 0 else "minecraft:smooth_sandstone")
 
         # Medallón Conmemorativo de Enrique IV (14 de mayo de 1610) incrustado en (-626, 63, -980)
@@ -335,60 +348,121 @@ class HonoreFerronnerieBuilder:
                 )
                 self.set_block(hx + dx, 63, hz + dz, blk)
 
-        # 2) Fachada continua de 1669 «Maisons des Charniers des Innocents» (x=-637..-613, z=-992..-987, Y=64..86)
+        # 2) Plantas superiores de 1669 «Maisons des Charniers des Innocents» (Y=71..86) + pilares y arcadas abiertas (Y=64..70)
         for x in range(-637, -613):
             for z in range(-992, -986):
                 self.set_block(x, 63, z, "minecraft:smooth_sandstone")
                 is_front = (z == -987)
                 is_side = x in (-637, -614) or z == -992
-                if not (is_front or is_side):
+                if is_front or is_side:
+                    is_arch_top = ((x - (-636)) % 4 in (1, 2)) and (-636 <= x <= -615)
+                    for y in range(71, 83):
+                        ry = y - 64
+                        if ry in (12, 17):
+                            self.set_block(x, y, z, "minecraft:chiseled_sandstone" if ry == 17 else "minecraft:cut_sandstone")
+                        elif 7 <= ry <= 16:
+                            if is_front and is_arch_top and (ry in (8, 9, 10, 14, 15)):
+                                self.set_block(x, y, z, "minecraft:cyan_stained_glass")
+                            elif not is_arch_top and is_front:
+                                self.set_block(x, y, z, "minecraft:quartz_pillar")
+                            else:
+                                self.set_block(x, y, z, "minecraft:smooth_sandstone")
+                        else:
+                            self.set_block(x, y, z, "minecraft:deepslate_tiles")
+                    if is_front and is_arch_top and x not in (-619, -618, -617):
+                        self.set_block(x, 71, -986, "minecraft:iron_bars")
+                        self.set_block(x, 77, -986, "minecraft:iron_bars")
+                else:
+                    self.set_block(x, 70, z, "minecraft:smooth_sandstone")
                     self.set_block(x, 82, z, "minecraft:deepslate_tiles")
-                    continue
-                is_arch = ((x - (-636)) % 4 in (1, 2)) and (-636 <= x <= -615)
-                for y in range(64, 83):
-                    ry = y - 64
-                    if ry in (0, 6, 12, 17):
-                        self.set_block(x, y, z, "minecraft:chiseled_sandstone" if ry == 17 else "minecraft:cut_sandstone")
-                    elif 1 <= ry <= 5:
-                        # Arcadas comerciales uniformes de Luis XIV (1669)
-                        if is_front and is_arch:
-                            self.set_block(x, y, z, "minecraft:light_blue_stained_glass" if ry >= 2 else "minecraft:dark_oak_planks")
-                        else:
-                            self.set_block(x, y, z, "minecraft:cut_sandstone")
-                    elif 7 <= ry <= 16:
-                        if is_front and is_arch and (ry in (8, 9, 10, 14, 15)):
-                            self.set_block(x, y, z, "minecraft:cyan_stained_glass")
-                        elif not is_arch and is_front:
-                            self.set_block(x, y, z, "minecraft:quartz_pillar")
-                        else:
-                            self.set_block(x, y, z, "minecraft:smooth_sandstone")
-                    else:
-                        self.set_block(x, y, z, "minecraft:deepslate_tiles")
-                if is_front and is_arch:
-                    self.set_block(x, 71, -986, "minecraft:iron_bars")
-                    self.set_block(x, 77, -986, "minecraft:iron_bars")
                 roof_h = 86 - max(0, abs(z - (-990)) - 1)
+                is_dormer = ((x - (-636)) % 4 in (1, 2)) and (-636 <= x <= -615)
                 for y in range(82, roof_h + 1):
                     blk = "minecraft:waxed_oxidized_copper" if (y == 86 and z == -990) else "minecraft:deepslate_tiles"
-                    if is_front and z == -987 and is_arch and y == 83:
+                    if is_front and z == -987 and is_dormer and y == 83:
                         blk = "minecraft:cyan_stained_glass"
                     self.set_block(x, y, z, blk)
 
+        # 2b) Bajos porticados históricos de los Charniers (x=-637..-613, z=-991..-987, Y=64..70)
+        # Escaparates remetidos al fondo de la galería (z=-990) fuera del pasaje central
+        for x in range(-637, -613):
+            if -629 <= x <= -623:
+                continue
+            for y in range(64, 71):
+                if y == 64:
+                    self.set_block(x, y, -990, "minecraft:dark_oak_planks")
+                elif 65 <= y <= 67 and x not in (-637, -633, -629, -623, -619, -618, -617, -613):
+                    self.set_block(x, y, -990, "minecraft:light_blue_stained_glass")
+                else:
+                    self.set_block(x, y, -990, "minecraft:cut_sandstone")
+
+        # Techo abovedado continuo de la galería oeste y este (Y=69..70) + faroles colgantes
+        for x in range(-637, -613):
+            for z in (-989, -988, -987):
+                self.set_block(x, 70, z, "minecraft:cut_sandstone" if z == -987 else "minecraft:smooth_sandstone")
+        for gx, gx1 in ((-636, -634), (-632, -630), (-622, -620), (-616, -614)):
+            self.fill_box(gx, 64, -989, gx1, 68, -987, "minecraft:air")
+            self.fill_box(gx, 69, -989, gx1, 69, -987, "minecraft:smooth_sandstone")
+            # Enjutas del arco de piedra en z=-987 (Y=68)
+            self.set_block(gx, 68, -987, "minecraft:smooth_sandstone_stairs[facing=west,half=top]")
+            self.set_block(gx1, 68, -987, "minecraft:smooth_sandstone_stairs[facing=east,half=top]")
+            self.set_block((gx + gx1) // 2, 68, -988, "minecraft:lantern[hanging=true]")
+
+        # Pilares macizos de piedra caliza entre arcos (z=-987) y refuerzo en z=-988..-989
+        for px_pier in (-637, -633, -629, -623, -619, -618, -617, -613):
+            for y in range(64, 71):
+                blk = "minecraft:chiseled_sandstone" if y == 69 else "minecraft:cut_sandstone"
+                self.set_block(px_pier, y, -987, blk)
+            if px_pier in (-637, -629, -623, -613):
+                for y in range(64, 71):
+                    self.set_block(px_pier, y, -988, "minecraft:smooth_sandstone")
+                    self.set_block(px_pier, y, -989, "minecraft:smooth_sandstone")
+
+        # 2c) Pasaje abovedado transitable «Rue Sainte-Opportune / Charniers -> Fontaine des Innocents»
+        # Caja libre de 5 bloques de ancho (x=-628..-624) atravesando el edificio desde z=-986 hasta z=-1009 (Y=64..70)
+        self.fill_box(-628, 64, -1009, -624, 69, -986, "minecraft:air")
+        for z in range(-1007, -986):
+            for y in range(64, 71):
+                if y == 70:
+                    for x in range(-629, -622):
+                        self.set_block(x, y, z, "minecraft:smooth_sandstone")
+                elif z >= -1006:
+                    # Muros laterales de sillería del túnel respetando las plantas superiores (Y>=71)
+                    self.set_block(-629, y, z, "minecraft:cut_sandstone" if y in (64, 68, 69) else "minecraft:smooth_sandstone")
+                    self.set_block(-623, y, z, "minecraft:cut_sandstone" if y in (64, 68, 69) else "minecraft:smooth_sandstone")
+
+        # Arcos fajones de piedra y bóveda con clave cada 4 bloques dentro del pasaje (sin bloquear el paso Y=64..67)
+        for rz in (-987, -991, -995, -999, -1003, -1006):
+            self.set_block(-628, 69, rz, "minecraft:cut_sandstone")
+            self.set_block(-627, 69, rz, "minecraft:smooth_sandstone_stairs[facing=west,half=top]")
+            self.set_block(-626, 69, rz, "minecraft:cut_sandstone")
+            self.set_block(-625, 69, rz, "minecraft:smooth_sandstone_stairs[facing=east,half=top]")
+            self.set_block(-624, 69, rz, "minecraft:cut_sandstone")
+            self.set_block(-628, 68, rz, "minecraft:smooth_sandstone_stairs[facing=west,half=top]")
+            self.set_block(-624, 68, rz, "minecraft:smooth_sandstone_stairs[facing=east,half=top]")
+            if rz in (-987, -1006):
+                self.set_block(-626, 70, rz, "minecraft:chiseled_sandstone")
+        for lz in (-989, -993, -997, -1001, -1005):
+            self.set_block(-626, 68 if lz == -1005 else 69, lz, "minecraft:lantern[hanging=true]")
+
+        # Despeje seguro en ambos extremos del túnel para vista directa a Rue des Innocents y Henri IV
+        self.fill_box(-628, 64, -1009, -624, 67, -1006, "minecraft:air")
+
         # 3) 4 Farolas Oudry y 3 Bancos Davioud sobre Rue de la Ferronnerie
-        for lx, lz in [(-634, -984), (-620, -984), (-634, -977), (-618, -977)]:
+        for lx, lz in [(-634, -984), (-614, -984), (-634, -977), (-614, -977)]:
             self.set_block(lx, 64, lz, "minecraft:polished_deepslate")
             self.set_block(lx, 65, lz, "minecraft:deepslate_brick_wall")
             self.set_block(lx, 66, lz, "minecraft:deepslate_brick_wall")
             self.set_block(lx, 67, lz, "minecraft:deepslate_brick_wall")
             self.set_block(lx, 68, lz, "minecraft:lantern")
-        for bx, bz, face in [(-629, -984, "south"), (-621, -978, "north"), (-616, -981, "west")]:
+        for bx, bz, face in [(-631, -977, "north"), (-620, -977, "north"), (-614, -981, "west")]:
             for off in (-1, 0, 1):
                 tx = bx + (off if face in ("north", "south") else 0)
                 tz = bz + (off if face in ("east", "west") else 0)
                 self.set_block(tx, 64, tz, f"minecraft:dark_oak_stairs[facing={face}]")
 
-        # 4) Pelle Starck oficial #10 «RUE DE LA FERRONNERIE» en (-626, 64, -983) mirando al sur (yaw=0)
-        px, py, pz = -626, 64, -983
+        # 4) Pelle Starck oficial #10 «RUE DE LA FERRONNERIE» junto al pilar este del arco en (-622, 64, -983)
+        px, py, pz = -622, 64, -983
         p_blocks: dict[tuple[int, int, int], str] = {}
         add_pelle_blocks(p_blocks, px, py, pz)
         for pt, blk in p_blocks.items():
@@ -400,7 +474,7 @@ class HonoreFerronnerieBuilder:
             {
                 "kind": "pelle",
                 "title": "RUE DE LA FERRONNERIE",
-                "full_text": "HISTOIRE DE PARIS · 1er ARR.\nRUE DE LA FERRONNERIE\n14 mai 1610 · Assassinat d'Henri IV · Arcades 1669",
+                "full_text": "HISTOIRE DE PARIS · 1er ARR.\nRUE DE LA FERRONNERIE\n14 mai 1610 · Henri IV · Arcades & Passage Charniers",
                 "x": px + 0.50,
                 "y": py + 3.45,
                 "z": pz + 1.06,
@@ -409,22 +483,22 @@ class HonoreFerronnerieBuilder:
                 "nbt": build_pelle_starck_nbt(
                     "RUE DE LA FERRONNERIE",
                     "1er ARR.",
-                    "14 mai 1610 · Assassinat d'Henri IV · Arcades 1669",
+                    "14 mai 1610 · Henri IV · Arcades & Passage Charniers",
                     0,
                     scale=0.80,
                 ),
             }
         )
 
-        # 5) Placa monumental de fachada sobre las arcadas (respaldo macizo x=-624..-622, z=-987, frente en z=-985.94)
-        self.fill_box(-624, 64, -987, -622, 70, -987, "minecraft:smooth_sandstone")
-        self.fill_box(-624, 64, -986, -622, 70, -985, "minecraft:air")
+        # 5) Placa monumental de fachada sobre el pilar macizo este (x=-619..-617, z=-987, frente en z=-985.94)
+        self.fill_box(-619, 64, -987, -617, 70, -987, "minecraft:smooth_sandstone")
+        self.fill_box(-619, 64, -986, -617, 70, -985, "minecraft:air")
         self.display_entities.append(
             {
                 "kind": "facade",
                 "title": "14 MAI 1610 · HENRI IV",
-                "full_text": "CHARNIERS · 1669\n14 MAI 1610 · HENRI IV\nN.º 11 Rue de la Ferronnerie",
-                "x": -622.50,
+                "full_text": "CHARNIERS · 1669\n14 MAI 1610 · HENRI IV\nN.º 11 Ferronnerie · Passage Innocents",
+                "x": -617.50,
                 "y": 67.15,
                 "z": -985.94,
                 "yaw": 0.0,
@@ -432,7 +506,7 @@ class HonoreFerronnerieBuilder:
                 "nbt": _native_plaque_nbt(
                     "CHARNIERS · 1669",
                     "14 MAI 1610 · HENRI IV",
-                    "N.º 11 Rue de la Ferronnerie",
+                    "N.º 11 Ferronnerie · Passage Innocents",
                     yaw_deg=0.0,
                     scale=0.45,
                 ),
@@ -490,12 +564,17 @@ class HonoreFerronnerieBuilder:
         specs = [
             ("sh_spawn_tp", vis_sh, (-943, 64, -979), 0),
             ("sh_pelle", vis_sh, (-942, 64, -974), 3),
-            ("sh_npc_moliere", vis_sh, (-940, 64, -975), 0),
+            ("sh_npc_delamare", vis_sh, (-940, 64, -975), 0),
             ("sh_fachada_65", vis_sh, (-941, 64, -968), 2),
             ("fe_spawn_tp", vis_fe, (-627, 64, -979), 0),
-            ("fe_pelle", vis_fe, (-626, 64, -983), 3),
-            ("fe_npc_sully", vis_fe, (-624, 64, -983), 0),
-            ("fe_medallon_1610", vis_fe, (-626, 64, -980), 2),
+            ("fe_medallon_1610", vis_fe, (-626, 64, -980), 0),
+            ("fe_pelle", vis_fe, (-622, 64, -983), 3),
+            ("fe_npc_sully", vis_fe, (-621, 64, -983), 0),
+            ("fe_arcade_west", vis_fe, (-635, 64, -988), 0),
+            ("fe_arcade_east", vis_fe, (-621, 64, -988), 0),
+            ("fe_passage_mid", vis_fe, (-626, 64, -996), 0),
+            ("fe_passage_north", vis_fe, (-626, 64, -1009), 0),
+            ("fe_fontaine_innocents", vis_fe, (-577, 64, -1048), 2),
         ]
         res: dict[str, Any] = {}
         all_ok = True
@@ -532,8 +611,15 @@ class HonoreFerronnerieBuilder:
             for ent in self.world.iter_entities_in_bbox(*ent_box):
                 if ent.get("id") != "minecraft:text_display":
                     continue
-                if "paris_honore_ferronnerie_hero" in (ent.get("Tags") or []):
+                tags = ent.get("Tags") or []
+                if "paris_honore_ferronnerie_hero" in tags:
                     continue
+                if "paris_history_plaque" in tags:
+                    ex, ey, ez = (float(v) for v in ent["Pos"])
+                    if ((ex + 942.0) ** 2 + (ey - 64.0) ** 2 + (ez + 974.0) ** 2) <= 64.0:
+                        continue
+                    if ((ex + 624.0) ** 2 + (ey - 64.0) ** 2 + (ez + 983.0) ** 2) <= 100.0:
+                        continue
                 flags = aq.audit_single_text_display_3d(ov, ent).get("flags", [])
                 if flags:
                     issues.append(
@@ -547,7 +633,7 @@ class HonoreFerronnerieBuilder:
         return len(issues) == 0, issues
 
     def render_elevations(self, ov: OverlayWorld, bfs: dict[str, Any]) -> Path:
-        img = Image.new("RGB", (1180, 640), (16, 20, 28))
+        img = Image.new("RGB", (1180, 700), (16, 20, 28))
         draw = ImageDraw.Draw(img)
 
         def draw_plan(box: tuple[int, int, int, int], ox: int, oy: int, scale: int, prefix: str, label: str) -> None:
@@ -577,8 +663,8 @@ class HonoreFerronnerieBuilder:
                 draw.ellipse([px - 5, pz - 5, px + 5, pz + 5], fill=col, outline=(0, 0, 0))
                 draw.text((px + 7, pz - 6), nm, fill=(240, 248, 255))
 
-        draw_plan(self.bbox_sh, 24, 58, 12, "sh_", "Planta #1 · Rue Saint-Honoré & Fachada 65/Molière")
-        draw_plan(self.bbox_fe, 430, 58, 12, "fe_", "Planta #10 · Rue de la Ferronnerie & Arcadas Charniers")
+        draw_plan(self.bbox_sh, 24, 58, 12, "sh_", "Planta #1 · Rue Saint-Honoré & Fachada 65 (Croisée)")
+        draw_plan(self.bbox_fe_plot, 430, 58, 10, "fe_", "Planta #10 · Ferronnerie, Arcadas 1669 & Pasaje Inocentes")
 
         # Alzado Norte de Fachada 65 Rue Saint-Honoré
         sx0, sx1, sy0, sy1 = -946, -934, 62, 88
@@ -590,21 +676,21 @@ class HonoreFerronnerieBuilder:
                     if b != "minecraft:air":
                         a1[sy1 - y, ix] = BLOCK_RGB.get(b, (210, 200, 180))
                         break
-        img.paste(Image.fromarray(a1).resize(((sx1 - sx0 + 1) * 16, (sy1 - sy0 + 1) * 8), Image.Resampling.NEAREST), (24, 410))
-        draw.text((24, 388), "Alzado Norte · 65 Rue Saint-Honoré / Pavillon des Singes", fill=(245, 210, 120))
+        img.paste(Image.fromarray(a1).resize(((sx1 - sx0 + 1) * 16, (sy1 - sy0 + 1) * 8), Image.Resampling.NEAREST), (24, 460))
+        draw.text((24, 438), "Alzado Norte · 65 Rue Saint-Honoré (La Croisée de Paris)", fill=(245, 210, 120))
 
         # Alzado Sur de Maisons des Charniers (Ferronnerie)
         fx0, fx1 = -637, -613
         a2 = np.full((sy1 - sy0 + 1, fx1 - fx0 + 1, 3), (18, 28, 42), dtype=np.uint8)
         for ix, x in enumerate(range(fx0, fx1 + 1)):
             for y in range(sy0, sy1 + 1):
-                for z in range(-985, -993, -1):
+                for z in range(-986, -993, -1):
                     b = base_block_id(ov.get_block(x, y, z))
                     if b != "minecraft:air":
                         a2[sy1 - y, ix] = BLOCK_RGB.get(b, (210, 200, 180))
                         break
-        img.paste(Image.fromarray(a2).resize(((fx1 - fx0 + 1) * 16, (sy1 - sy0 + 1) * 8), Image.Resampling.NEAREST), (430, 410))
-        draw.text((430, 388), "Alzado Sur · Maisons des Charniers (1669) & Rue de la Ferronnerie", fill=(245, 210, 120))
+        img.paste(Image.fromarray(a2).resize(((fx1 - fx0 + 1) * 16, (sy1 - sy0 + 1) * 8), Image.Resampling.NEAREST), (430, 460))
+        draw.text((430, 438), "Alzado Sur · Arcadas Charniers (1669) & Pasaje Sainte-Opportune", fill=(245, 210, 120))
 
         draw.text((24, 10), "FASE B · BLOQUE 6: RUE SAINT-HONORE & RUE DE LA FERRONNERIE", fill=(248, 232, 182))
         img.save(ELEVATIONS_PNG)
@@ -646,15 +732,15 @@ class HonoreFerronnerieBuilder:
         im = Image.fromarray(canvas)
         draw = ImageDraw.Draw(im)
         draw.text((24, 16), "VISTA 3D ISOMETRICA - BLOQUE 6: RUE SAINT-HONORE (IZQ.) & RUE DE LA FERRONNERIE (DER.)", fill=(248, 232, 182))
-        draw.text((24, 38), "65 Rue Saint-Honore / Pavillon des Singes (Moliere) · Arcadas 1669 & Medallon Henri IV (Duc de Sully)", fill=(135, 220, 250))
+        draw.text((24, 38), "65 Rue Saint-Honore (Nicolas Delamare) · Arcadas Charniers 1669, Pasaje Inocentes & Henri IV (Duc de Sully)", fill=(135, 220, 250))
         im.save(ISO_3D_PNG)
         return ISO_3D_PNG
 
 
 def _summon_npc_cmds() -> list[tuple[str, str]]:
     specs = [
-        ("Molière", "rue_saint_honore", -939.50, 64.00, -974.50, 120.0, "minecraft:librarian", "minecraft:plains"),
-        ("Duc de Sully", "rue_ferronnerie", -623.50, 64.00, -982.50, 25.0, "minecraft:cleric", "minecraft:taiga"),
+        ("Nicolas Delamare", "rue_saint_honore", -939.50, 64.00, -974.50, 120.0, "minecraft:librarian", "minecraft:plains"),
+        ("Duc de Sully", "rue_ferronnerie", -620.50, 64.00, -982.50, 25.0, "minecraft:cleric", "minecraft:taiga"),
     ]
     out: list[tuple[str, str]] = []
     for name, pid, x, y, z, yaw, prof, vtype in specs:
@@ -675,9 +761,9 @@ def inject_live(builder: HonoreFerronnerieBuilder, batch_size: int = 12288) -> N
     print(f"[Live OK] Minecraft {health.get('mc_version')} | Jugadores: {health.get('players')}")
 
     regions = [
-        ("Wave0_Clear_Honore_Ferronnerie", "forceload add -960 -992 -928 -944", "forceload add -656 -1008 -608 -960"),
+        ("Wave0_Clear_Honore_Ferronnerie", "forceload add -960 -992 -928 -944", "forceload add -656 -1024 -608 -960"),
         ("Wave1_Rue_Saint_Honore", "forceload add -960 -992 -928 -944", None),
-        ("Wave2_Rue_de_la_Ferronnerie", "forceload add -656 -1008 -608 -960", None),
+        ("Wave2_Rue_de_la_Ferronnerie", "forceload add -656 -1024 -608 -960", None),
     ]
     total_sent = 0
     for wname, f1, f2 in regions:
@@ -698,13 +784,15 @@ def inject_live(builder: HonoreFerronnerieBuilder, batch_size: int = 12288) -> N
 
     mc_bridge.request_json("/mcp/command", {"command": "forceload remove all"})
     mc_bridge.request_json("/mcp/command", {"command": "forceload add -960 -992 -928 -944"})
-    mc_bridge.request_json("/mcp/command", {"command": "forceload add -656 -1008 -608 -960"})
+    mc_bridge.request_json("/mcp/command", {"command": "forceload add -656 -1024 -608 -960"})
     time.sleep(0.25)
 
     for cleanup in (
         "kill @e[tag=paris_honore_ferronnerie_hero]",
-        "execute positioned -942 64 -974 if entity @e[tag=paris_history_plaque,distance=..6] run kill @e[tag=paris_history_plaque,distance=..6]",
-        "execute positioned -626 64 -983 if entity @e[tag=paris_history_plaque,distance=..6] run kill @e[tag=paris_history_plaque,distance=..6]",
+        "kill @e[tag=paris_npc_id_rue_saint_honore]",
+        "kill @e[tag=paris_npc_id_rue_ferronnerie]",
+        "execute positioned -942 64 -974 if entity @e[tag=paris_history_plaque,distance=..8] run kill @e[tag=paris_history_plaque,distance=..8]",
+        "execute positioned -624 64 -983 if entity @e[tag=paris_history_plaque,distance=..10] run kill @e[tag=paris_history_plaque,distance=..10]",
     ):
         try:
             mc_bridge.request_json("/mcp/command", {"command": cleanup})
@@ -723,6 +811,12 @@ def inject_live(builder: HonoreFerronnerieBuilder, batch_size: int = 12288) -> N
     for npc_name, cmd in _summon_npc_cmds():
         res_npc = mc_bridge.request_json("/mcp/command", {"command": cmd})
         print(f"  [Live] Guía NPC {npc_name}: ok={res_npc.get('ok')}", flush=True)
+
+    try:
+        reload_res = mc_bridge.request_json("/mcp/command", {"command": "execute as Prueba_Sparsky run paris recargar"})
+        print(f"  [Live] Recarga /paris recargar: ok={reload_res.get('ok')}", flush=True)
+    except Exception as exc:
+        print(f"  [Live] Aviso /paris recargar: {exc}", flush=True)
 
     mc_bridge.request_json("/mcp/command", {"command": "forceload remove all"})
     save_res = mc_bridge.request_json("/mcp/save", {})
