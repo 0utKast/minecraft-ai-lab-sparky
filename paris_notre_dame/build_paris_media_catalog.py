@@ -1445,6 +1445,97 @@ PLAQUE_SPECS: list[dict[str, Any]] = [
             },
         ],
     },
+    {
+        "id": "saint_leu_saint_gilles",
+        "title": "Église Saint-Leu-Saint-Gilles",
+        "arr": "1er ARR.",
+        "location": "Rue Saint-Denis, angle rue du Cygne",
+        "pelle_pos": [-568, 64, -1506],
+        "youtube_url": "https://www.youtube.com/results?search_query=Eglise+Saint+Leu+Saint+Gilles+Paris+4K",
+        "items": [
+            {
+                "type": "image",
+                "file_out": "photo_01_panneau.png",
+                "source": {
+                    "file": "Panneau Église Saint-Leu-Saint-Gilles.jpg",
+                    "fallback_file": "Église Saint-Leu-Saint-Gilles Paris.jpg",
+                },
+                "title": "Placa oficial real «Église Saint-Leu-Saint-Gilles» (1er ARR.)",
+                "caption": "Pelle Starck situada en el encuentro de la Rue Saint-Denis y la Rue du Cygne frente a las dos torres de la portada gótica.",
+                "url": "https://www.youtube.com/results?search_query=Panneau+Eglise+Saint+Leu+Saint+Gilles+Paris",
+            },
+            {
+                "type": "image",
+                "file_out": "photo_02_facade_ouest.png",
+                "source": {
+                    "file": "Église Saint-Leu-Saint-Gilles Paris.jpg",
+                    "fallback_file": "Porte de l'église Saint-Leu-Saint-Gilles (34243142085).jpg",
+                },
+                "title": "Fachada occidental de 1320 y torres gemelas sobre Rue Saint-Denis",
+                "caption": "Portada gótica flanqueada por dos esbeltos torreones campanario de aguja y gablete calado sobre el antiguo camino real.",
+                "url": "https://www.youtube.com/results?search_query=Eglise+Saint+Leu+Saint+Gilles+Rue+Saint+Denis",
+            },
+            {
+                "type": "image",
+                "file_out": "photo_03_nef_interieur.png",
+                "source": {
+                    "file": "Paris, Saint-Leu-Saint-Gilles, Innenansicht (3).jpg",
+                    "fallback_file": "Saint Leu-Saint Gilles nave..jpg",
+                },
+                "title": "Nave gótica y coro elevado sobre la cripta (siglo XVII)",
+                "caption": "Alzado de tres naves coronado por el presbiterio sobreelevado hacia 1611 sobre la cripta del Santo Sepulcro y reliquias de Santa Elena.",
+                "url": "https://www.youtube.com/results?search_query=Eglise+Saint+Leu+Saint+Gilles+interieur",
+            },
+            {
+                "type": "image",
+                "file_out": "photo_04_grand_orgue.png",
+                "source": {
+                    "file": "Paris, Saint-Leu-Saint-Gilles, Hauptorgel (4).jpg",
+                    "fallback_file": "Paris, Saint-Leu-Saint-Gilles, Hauptorgel (2).jpg",
+                },
+                "title": "El Gran Órgano histórico de François-Henri Clicquot (1788)",
+                "caption": "Monumental tribuna occidental con caja de madera tallada del siglo XVIII salvada durante las reformas del Segundo Imperio.",
+                "url": "https://www.youtube.com/results?search_query=Grand+orgue+Saint+Leu+Saint+Gilles+Clicquot",
+            },
+            {
+                "type": "image",
+                "file_out": "photo_05_vitraux.png",
+                "source": {
+                    "file": "Stained glass @ Eglise Saint-Leu Saint-Gilles @ Paris (32801429876).jpg",
+                    "fallback_file": "Stained glass @ Eglise Saint-Leu Saint-Gilles @ Paris (31999427994).jpg",
+                },
+                "title": "Vidrieras historiadas de la cabecera y capillas laterales",
+                "caption": "Conjunto de ventanales ojivales restaurados en el siglo XIX tras la reorganización espacial de la iglesia.",
+                "url": "https://www.youtube.com/results?search_query=Vitraux+Saint+Leu+Saint+Gilles+Paris",
+            },
+            {
+                "type": "image",
+                "file_out": "photo_06_chevet_baltard_1858.png",
+                "source": {
+                    "file": "Saint-Leu chevet de Saint-Leu depuis sa modification. D.8021(1301bis).jpg",
+                    "fallback_file": "Le Vieux Paris L'église Saint Leu,1902, D.jpg",
+                },
+                "title": "El célebre ábside semicircular de Victor Baltard (1858)",
+                "caption": "Grabado de archivo mostrando la cabecera remodelada por Baltard tras el trazado del Boulevard de Sébastopol bajo Haussmann.",
+                "url": "https://www.youtube.com/results?search_query=Chevet+Saint+Leu+Victor+Baltard+Sebastopol",
+            },
+            {
+                "type": "photo_pan_clip",
+                "dir_out": "clip_01_saint_leu_tour",
+                "sources": [
+                    "photo_02_facade_ouest.png",
+                    "photo_03_nef_interieur.png",
+                    "photo_04_grand_orgue.png",
+                    "photo_06_chevet_baltard_1858.png",
+                ],
+                "fps": 10,
+                "pan_credit": "Wikimedia Commons · Clip panorámico sobre l'Église Saint-Leu-Saint-Gilles (fachada oeste, nave, órgano Clicquot y ábside de Baltard)",
+                "title": "🎬 Recorrido visual: fachada gótica, órgano Clicquot y ábside de Baltard",
+                "caption": "Clip panorámico en HD recorriendo la portada de Rue Saint-Denis, la nave y el presbiterio elevado, el órgano de 1788 y el ábside de 1858.",
+                "url": "https://www.youtube.com/results?search_query=Eglise+Saint+Leu+Saint+Gilles+Paris+histoire",
+            },
+        ],
+    },
 ]
 
 

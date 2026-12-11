@@ -933,7 +933,7 @@
           "type": "image",
           "title": "Placa oficial real «Fontaine des Innocents» (1er ARR.)",
           "caption": "Pelle Starck situada en el ángulo de Rue Saint-Denis y Rue Berger junto al solar original donde en 1549 se erigió la fuente para la entrada de Enrique II.",
-          "credit": "Wikimedia Commons · CC BY-SA 4.0 (Panneau Fontaine des Innocents.jpg)",
+          "credit": "Wikimedia Commons (Panneau Fontaine des Innocents.jpg)",
           "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\fontaine_innocents\\photo_01_panneau.png",
           "url": "https://www.youtube.com/results?search_query=Panneau+Fontaine+des+Innocents+Paris"
         },
@@ -941,7 +941,7 @@
           "type": "image",
           "title": "La Fontaine des Innocents en el centro de la Place Joachim-du-Bellay",
           "caption": "Única fuente monumental del Renacimiento parisiense conservada en pie, reconstruida como pabellón cuadrangular aislado en 1788 sobre el antiguo cementerio.",
-          "credit": "Wikimedia Commons · CC BY 2.0 (Fontaine des Innocents in Paris, 1 May 2016.jpg)",
+          "credit": "Wikimedia Commons (Fontaine des Innocents in Paris, 1 May 2016.jpg)",
           "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\fontaine_innocents\\photo_02_fontaine_place.png",
           "url": "https://www.youtube.com/results?search_query=Place+Joachim+du+Bellay+Fontaine+des+Innocents"
         },
@@ -949,7 +949,7 @@
           "type": "image",
           "title": "Arcos corintios, frontones y pirámide de pilas de Davioud (1860)",
           "caption": "Alzado clásico diseñado por Pierre Lescot y ampliado por Augustin Pajou y Gabriel Davioud con seis pilas escalonadas y leones surtidores de agua.",
-          "credit": "Wikimedia Commons · CC BY 2.0 (Fontaine des Innocents, Paris 28 May 2017 001.jpg)",
+          "credit": "Wikimedia Commons (Fontaine des Innocents, Paris 28 May 2017 001.jpg)",
           "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\fontaine_innocents\\photo_03_pavillon_cascade.png",
           "url": "https://www.youtube.com/results?search_query=Fontaine+des+Innocents+Pierre+Lescot"
         },
@@ -957,7 +957,7 @@
           "type": "image",
           "title": "Ninfas y tritones — Bajorrelieves originales de Jean Goujon (Louvre)",
           "caption": "Obra maestra del manierismo francés hacia 1549 célebre por sus paños mojados («draperie mouillée») que parecen adherirse al mármol con el agua.",
-          "credit": "Wikimedia Commons · CC0 (Nymphe et Triton entourés de deux petits génies - Jean Goujon - Musée du Louvre Sculptures MR 1738 ; N 15105 ; MR 1737.jpg)",
+          "credit": "Wikimedia Commons (Nymphe et Triton entourés de deux petits génies - Jean Goujon - Musée du Louvre Sculptures MR 1738 ; N 15105 ; MR 1737.jpg)",
           "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\fontaine_innocents\\photo_04_nymphes_goujon.png",
           "url": "https://www.youtube.com/results?search_query=Jean+Goujon+nymphes+Fontaine+des+Innocents"
         },
@@ -965,7 +965,7 @@
           "type": "image",
           "title": "El mercado de Les Halles y la fuente trasladada (siglo XVIII–XIX)",
           "caption": "Estampa de época (Paris Musées) tras el cierre del Cimetière des Innocents y la transformación de la explanada en plaza-mercado abierta.",
-          "credit": "Wikimedia Commons · CC0 (Vues de Paris. La halle et la fontaine des Innocens. sic, Paris Musées 20230619132611.jpg)",
+          "credit": "Wikimedia Commons (Vues de Paris. La halle et la fontaine des Innocens. sic, Paris Musées 20230619132611.jpg)",
           "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\fontaine_innocents\\photo_05_fontaine_1787.png",
           "url": "https://www.youtube.com/results?search_query=Fontaine+des+Innocents+1788+Pajou"
         },
@@ -973,7 +973,7 @@
           "type": "image",
           "title": "El desaparecido Cimetière des Innocents y sus osarios medievales",
           "caption": "Durante seis siglos fue el mayor cementerio parroquial de París hasta su clausura sanitaria en 1780–1786 y traslado de restos a las Catacumbas.",
-          "credit": "Wikimedia Commons · CC0 (Cimetière des Innocents. Vue des charniers Cimetière des Innocents. Paris Musées 20230619081430.jpg)",
+          "credit": "Wikimedia Commons (Cimetière des Innocents. Vue des charniers Cimetière des Innocents. Paris Musées 20230619081430.jpg)",
           "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\fontaine_innocents\\photo_06_cimetiere_innocents.png",
           "url": "https://www.youtube.com/results?search_query=Cimetiere+des+Innocents+Paris+Catacombes"
         },
@@ -985,6 +985,77 @@
           "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\fontaine_innocents\\clip_01_fontaine_innocents_tour",
           "fps": 10,
           "url": "https://www.youtube.com/results?search_query=Fontaine+des+Innocents+Les+Halles+Paris+4K"
+        }
+      ]
+    },
+    {
+      "id": "saint_leu_saint_gilles",
+      "title": "Église Saint-Leu-Saint-Gilles",
+      "arr": "1er ARR.",
+      "location": "Rue Saint-Denis, angle rue du Cygne",
+      "pelle_pos": [
+        -568,
+        64,
+        -1506
+      ],
+      "youtube_url": "https://www.youtube.com/results?search_query=Eglise+Saint+Leu+Saint+Gilles+Paris+4K",
+      "items": [
+        {
+          "type": "image",
+          "title": "Placa oficial real «Église Saint-Leu-Saint-Gilles» (1er ARR.)",
+          "caption": "Pelle Starck situada en el encuentro de la Rue Saint-Denis y la Rue du Cygne frente a las dos torres de la portada gótica.",
+          "credit": "Wikimedia Commons · CC BY-SA 4.0 (Panneau Église Saint-Leu-Saint-Gilles.jpg)",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\saint_leu_saint_gilles\\photo_01_panneau.png",
+          "url": "https://www.youtube.com/results?search_query=Panneau+Eglise+Saint+Leu+Saint+Gilles+Paris"
+        },
+        {
+          "type": "image",
+          "title": "Fachada occidental de 1320 y torres gemelas sobre Rue Saint-Denis",
+          "caption": "Portada gótica flanqueada por dos esbeltos torreones campanario de aguja y gablete calado sobre el antiguo camino real.",
+          "credit": "Wikimedia Commons · CC BY-SA 4.0 (Église Saint-Leu-Saint-Gilles Paris.jpg)",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\saint_leu_saint_gilles\\photo_02_facade_ouest.png",
+          "url": "https://www.youtube.com/results?search_query=Eglise+Saint+Leu+Saint+Gilles+Rue+Saint+Denis"
+        },
+        {
+          "type": "image",
+          "title": "Nave gótica y coro elevado sobre la cripta (siglo XVII)",
+          "caption": "Alzado de tres naves coronado por el presbiterio sobreelevado hacia 1611 sobre la cripta del Santo Sepulcro y reliquias de Santa Elena.",
+          "credit": "Wikimedia Commons · CC BY-SA 4.0 (Paris, Saint-Leu-Saint-Gilles, Innenansicht (3).jpg)",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\saint_leu_saint_gilles\\photo_03_nef_interieur.png",
+          "url": "https://www.youtube.com/results?search_query=Eglise+Saint+Leu+Saint+Gilles+interieur"
+        },
+        {
+          "type": "image",
+          "title": "El Gran Órgano histórico de François-Henri Clicquot (1788)",
+          "caption": "Monumental tribuna occidental con caja de madera tallada del siglo XVIII salvada durante las reformas del Segundo Imperio.",
+          "credit": "Wikimedia Commons · CC BY-SA 4.0 (Paris, Saint-Leu-Saint-Gilles, Hauptorgel (4).jpg)",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\saint_leu_saint_gilles\\photo_04_grand_orgue.png",
+          "url": "https://www.youtube.com/results?search_query=Grand+orgue+Saint+Leu+Saint+Gilles+Clicquot"
+        },
+        {
+          "type": "image",
+          "title": "Vidrieras historiadas de la cabecera y capillas laterales",
+          "caption": "Conjunto de ventanales ojivales restaurados en el siglo XIX tras la reorganización espacial de la iglesia.",
+          "credit": "Wikimedia Commons · CC BY 2.0 (Stained glass @ Eglise Saint-Leu Saint-Gilles @ Paris (32801429876).jpg)",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\saint_leu_saint_gilles\\photo_05_vitraux.png",
+          "url": "https://www.youtube.com/results?search_query=Vitraux+Saint+Leu+Saint+Gilles+Paris"
+        },
+        {
+          "type": "image",
+          "title": "El célebre ábside semicircular de Victor Baltard (1858)",
+          "caption": "Grabado de archivo mostrando la cabecera remodelada por Baltard tras el trazado del Boulevard de Sébastopol bajo Haussmann.",
+          "credit": "Wikimedia Commons · CC0 (Saint-Leu chevet de Saint-Leu depuis sa modification. D.8021(1301bis).jpg)",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\saint_leu_saint_gilles\\photo_06_chevet_baltard_1858.png",
+          "url": "https://www.youtube.com/results?search_query=Chevet+Saint+Leu+Victor+Baltard+Sebastopol"
+        },
+        {
+          "type": "video_frames",
+          "title": "🎬 Recorrido visual: fachada gótica, órgano Clicquot y ábside de Baltard",
+          "caption": "Clip panorámico en HD recorriendo la portada de Rue Saint-Denis, la nave y el presbiterio elevado, el órgano de 1788 y el ábside de 1858.",
+          "credit": "Wikimedia Commons · Clip panorámico sobre l'Église Saint-Leu-Saint-Gilles (fachada oeste, nave, órgano Clicquot y ábside de Baltard)",
+          "path": "C:\\proyectos_python\\Mods_Minecraft\\paris_notre_dame\\media\\saint_leu_saint_gilles\\clip_01_saint_leu_tour",
+          "fps": 10,
+          "url": "https://www.youtube.com/results?search_query=Eglise+Saint+Leu+Saint+Gilles+Paris+histoire"
         }
       ]
     }

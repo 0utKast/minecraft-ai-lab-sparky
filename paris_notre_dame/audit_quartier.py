@@ -1262,6 +1262,7 @@ def run_audit(quartier_code: int, overworld_dir: Path, save_dossier: bool, rende
         "bourse_de_commerce",
         "colonne_astrologique",
         "fontaine_innocents",
+        "saint_leu_saint_gilles",
     }
     for pa in plaques_audit:
         prev = prev_manual.get(str(pa["title"]), {})
