@@ -2,7 +2,7 @@
   "quartier_code": 2,
   "quartier_name": "Halles",
   "arrondissement": "1er ARR.",
-  "audited_at": "2026-12-11T00:54:27",
+  "audited_at": "2026-12-11T01:07:46",
   "overworld_dir": "C:\\Users\\educa\\AppData\\Roaming\\PrismLauncher\\instances\\Minecraft 26.3\\minecraft\\saves\\Paris_monumental\\dimensions\\minecraft\\overworld",
   "bounds_mc": {
     "min_x": -1618.1,
@@ -19,11 +19,11 @@
     "built_chunks": 3708,
     "built_chunks_pct": 100.0,
     "breakdown": {
-      "street_plaza": 26036,
+      "street_plaza": 25872,
       "building": 30053,
       "park": 861,
-      "park_lawn": 953,
-      "water": 9
+      "park_lawn": 1099,
+      "water": 27
     }
   },
   "unbuilt_clusters": [],
@@ -157,7 +157,7 @@
         "ok": true
       },
       "hero_3d_status": "complete",
-      "aprobada_usuario": false
+      "aprobada_usuario": true
     },
     {
       "index": 4,
@@ -254,21 +254,41 @@
         -1113.6
       ],
       "wiki_fr": "Colonne Médicis",
-      "catalog_id": null,
+      "catalog_id": "colonne_astrologique",
       "pelle_starck": {
-        "present": false
+        "present": true,
+        "pos": [
+          -1218,
+          64,
+          -1114
+        ],
+        "ground_block": "minecraft:gravel",
+        "ground_solid": true,
+        "post_blocks": [
+          "minecraft:air",
+          "minecraft:air",
+          "minecraft:air"
+        ],
+        "structure_built": false,
+        "clear_sides": 4,
+        "ok": false
       },
       "npc": {
-        "configured": false,
-        "spawned": false
+        "configured": true,
+        "spawned": false,
+        "expected_pos": [
+          -1215.5,
+          64.0,
+          -1115.5
+        ]
       },
       "media": {
-        "in_catalog": false,
-        "photos": 0,
-        "videos": 0,
-        "valid_videos": 0,
+        "in_catalog": true,
+        "photos": 6,
+        "videos": 1,
+        "valid_videos": 1,
         "issues": [],
-        "ok": false
+        "ok": true
       },
       "hero_3d_status": "pending",
       "aprobada_usuario": false
@@ -283,21 +303,41 @@
         -1168.0
       ],
       "wiki_fr": "Bourse de commerce de Paris",
-      "catalog_id": null,
+      "catalog_id": "bourse_de_commerce",
       "pelle_starck": {
-        "present": false
+        "present": true,
+        "pos": [
+          -1300,
+          64,
+          -1168
+        ],
+        "ground_block": "minecraft:polished_andesite",
+        "ground_solid": true,
+        "post_blocks": [
+          "minecraft:air",
+          "minecraft:air",
+          "minecraft:air"
+        ],
+        "structure_built": false,
+        "clear_sides": 4,
+        "ok": false
       },
       "npc": {
-        "configured": false,
-        "spawned": false
+        "configured": true,
+        "spawned": false,
+        "expected_pos": [
+          -1297.5,
+          64.0,
+          -1165.5
+        ]
       },
       "media": {
-        "in_catalog": false,
-        "photos": 0,
-        "videos": 0,
-        "valid_videos": 0,
+        "in_catalog": true,
+        "photos": 6,
+        "videos": 1,
+        "valid_videos": 1,
         "issues": [],
-        "ok": false
+        "ok": true
       },
       "hero_3d_status": "pending",
       "aprobada_usuario": false

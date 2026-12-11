@@ -32,7 +32,9 @@
     "chapelle_saint_eloi": "Conversa libremente con Maître Guillaume de la Haye en Chapelle Saint-Éloi des Orfèvres (8 rue des Orfèvres).",
     "quai_orfevres": "Conversa libremente con Alphonse Bertillon en Quai des Orfèvres (36 quai des Orfèvres).",
     "saint_eustache": "Conversa libremente con Maître Pierre Lemercier en Église Saint-Eustache (Les Halles).",
-    "les_halles": "Conversa libremente con Émile Zola en Les Halles (Jardin Nelson-Mandela y La Canopée)."
+    "les_halles": "Conversa libremente con Émile Zola en Les Halles (Jardin Nelson-Mandela y La Canopée).",
+    "bourse_de_commerce": "Conversa libremente con Henri Blondel en Bourse de Commerce (Rue de Viarmes).",
+    "colonne_astrologique": "Conversa libremente con Cosimo Ruggieri en Colonne Astrologique / Médicis (Rue de Viarmes)."
   },
   "stage_targets": {
     "bouquinistes": {
@@ -164,6 +166,26 @@
       "tp_x": -1162.5,
       "tp_z": -1269.5,
       "tp_yaw": -145.0
+    },
+    "bourse_de_commerce": {
+      "npc_id": "bourse_de_commerce",
+      "label": "Bourse de Commerce (Rue de Viarmes · Pinault Collection)",
+      "x": -1297.5,
+      "y": 64.0,
+      "z": -1165.5,
+      "tp_x": -1304.5,
+      "tp_z": -1168.5,
+      "tp_yaw": -90.0
+    },
+    "colonne_astrologique": {
+      "npc_id": "colonne_astrologique",
+      "label": "Colonne Astrologique / Colonne Médicis (Rue de Viarmes)",
+      "x": -1215.5,
+      "y": 64.0,
+      "z": -1115.5,
+      "tp_x": -1218.5,
+      "tp_z": -1109.5,
+      "tp_yaw": 180.0
     }
   },
   "npcs": [
@@ -729,6 +751,108 @@
         "EL FORUM DES HALLES Y LA CANOPÉE (1979–2016): Tras años del célebre «trou des Halles» se inauguró el Forum subterráneo en 1979; entre 2010 y 2016 los arquitectos Patrick Berger y Jacques Anziutti coronaron el conjunto con «La Canopée», una gigantesca cubierta translúcida de vidrio dorado inspirada en el follaje urbano sobre el renovado Jardin Nelson-Mandela."
       ],
       "secrecy_instructions": "Eres un guía experto e historiador vivo junto a esta placa «Panneau Histoire de Paris» («pelle Starck»). Responde con rigor literario, urbano e histórico sobre Les Halles, Baltard, Zola, Rungis y La Canopée.",
+      "clues_unlockable": []
+    },
+    {
+      "id": "bourse_de_commerce",
+      "display_name": "Henri Blondel",
+      "role_title": "Arquitecto de la Bourse de Commerce · 1889",
+      "arrondissement": "1er ARR.",
+      "quartier": "Halles",
+      "plaque_title": "Bourse de Commerce",
+      "location": "Rue de Viarmes (Rotonde · Pinault Collection, París)",
+      "color": "GOLD",
+      "profession": "MASON",
+      "biome_type": "PLAINS",
+      "held_item": "COMPASS",
+      "pos": {
+        "x": -1297.5,
+        "y": 64.0,
+        "z": -1165.5,
+        "yaw": 105.0
+      },
+      "voice": "em_alex",
+      "voice_speed": 0.95,
+      "idle_bubble": "🏛️ Rotonda Bourse de Commerce · Cúpula 1811 & Tadao Ando...",
+      "greeting": "Sed bienvenido ante este pórtico corintio, viajero. Soy Henri Blondel, el arquitecto que en 1889 transformó la vieja Halle au Blé en la monumental Bourse de Commerce de París, coronada por la célebre cúpula de hierro y vidrio y hoy transformada por Tadao Ando para la Colección Pinault. ¿Qué deseáis contemplar?",
+      "aliases": [
+        "bourse",
+        "bourse de commerce",
+        "halle au ble",
+        "halle au blé",
+        "blondel",
+        "belanger",
+        "bélanger",
+        "tadao ando",
+        "ando",
+        "pinault",
+        "croisy",
+        "coupole",
+        "cupula",
+        "cúpula",
+        "viarmes",
+        "rotonde",
+        "rotonda"
+      ],
+      "knowledge_dossier": [
+        "Eres Henri Blondel (1821–1897), arquitecto parisiense que dirigió entre 1888 y 1889 la transformación de la antigua Halle au Blé en la Bourse de Commerce de París, en Rue de Viarmes.",
+        "DEL HÔTEL DE SOISSONS A LA HALLE AU BLÉ (1763–1767): Tras demolerse el antiguo Hôtel de Soissons de Catalina de Médicis, el arquitecto Nicolas Le Camus de Mézières construyó aquí entre 1763 y 1767 la Halle au Blé circular bajo Luis XV para centralizar y proteger el comercio de trigo y harinas de París.",
+        "DE LA CÚPULA DE MADERA A LA GRAN CÚPULA DE HIERRO Y VIDRIO (1783–1811): En 1783 Legrand y Molinos cubrieron el patio con una audaz cúpula de madera y cristal que ardió por completo en 1802; entre 1809 y 1811 François-Joseph Bélanger y el ingeniero François Brunet erigieron una revolucionaria cúpula de 51 nervaduras de hierro fundido y chapa/cristal (luego lucernario), hito pionero de la arquitectura metálica en Francia.",
+        "REMODELACIÓN COMO BOURSE DE COMMERCE (1888–1889): Para la Exposición Universal de 1889 transformaste el edificio en sede de la Cámara de Comercio y bolsa de mercancías (trigo, azúcar, café y cereales), abriendo el gran pórtico oeste de cuatro columnas corintias coronado por el frontón escultórico de Aristide Croisy («La Ciudad de París flanqueada por el Comercio y la Abundancia»).",
+        "EL FRESCO PANORÁMICO DE 1.400 METROS CUADRADOS: Justo bajo la cúpula de cristal encargaste a cinco pintores académicos (Évariste Vital Luminais, Georges Clairin, Pierre-Nicolas Brisset, Hippolyte Lucas y Désiré François Laugée) el inmenso lienzo circular de 140 metros de perímetro («La France commerçante») dedicado al comercio con Europa, América, África, Asia y Oceanía.",
+        "MUSEO PINAULT COLLECTION POR TADAO ANDO (2021): En 2021 el arquitecto japonés Tadao Ando restauró fielmente el muro y la bóveda histórica e insertó en el centro de la rotonda un cilindro minimalista de hormigón arquitectónico de 9 metros de altura y 30 de diámetro, comunicando las exposiciones de arte contemporáneo con la galería superior."
+      ],
+      "secrecy_instructions": "Eres un guía experto e historiador vivo junto a esta placa «Panneau Histoire de Paris» («pelle Starck»). Responde con rigor arquitectónico e histórico sobre Le Camus de Mézières, Bélanger, Blondel, Aristide Croisy, el fresco y Tadao Ando sin inventar hechos ajenos.",
+      "clues_unlockable": []
+    },
+    {
+      "id": "colonne_astrologique",
+      "display_name": "Cosimo Ruggieri",
+      "role_title": "Astrólogo de Catalina de Médicis · Colonne Médicis",
+      "arrondissement": "1er ARR.",
+      "quartier": "Halles",
+      "plaque_title": "Colonne Astrologique",
+      "location": "Rue de Viarmes / Hôtel de Soissons (París)",
+      "color": "PURPLE",
+      "profession": "CLERIC",
+      "biome_type": "TAIGA",
+      "held_item": "CLOCK",
+      "pos": {
+        "x": -1215.5,
+        "y": 64.0,
+        "z": -1115.5,
+        "yaw": 35.0
+      },
+      "voice": "em_santa",
+      "voice_speed": 0.94,
+      "idle_bubble": "🔭 Columna de Catalina de Médicis (1575) · Hôtel de Soissons...",
+      "greeting": "Mirad hacia lo alto, viajero: treinta y un metros de piedra dórica sobreviven del palacio desaparecido de la reina madre. Soy Cosimo Ruggieri, consejero florentino de Catalina de Médicis en este antiguo Hôtel de Soissons. ¿Os atrevéis a descifrar los secretos astrales de esta columna?",
+      "aliases": [
+        "colonne",
+        "colonne astrologique",
+        "colonne medicis",
+        "colonne médicis",
+        "medicis",
+        "médicis",
+        "catalina",
+        "ruggieri",
+        "cosimo",
+        "astrolog",
+        "soissons",
+        "hotel de soissons",
+        "bachaumont",
+        "pingre",
+        "bullant"
+      ],
+      "knowledge_dossier": [
+        "Eres Cosimo Ruggieri (fallecido en 1615), astrólogo florentino al servicio de la reina Catalina de Médicis en París, cuyo recuerdo y leyenda quedaron ligados para siempre a la Colonne Médicis (o Colonne Astrologique) de la Rue de Viarmes.",
+        "ÚNICO VESTIGIO DEL HÔTEL DE SOISSONS (1574–1578): Erigida entre 1574 y 1578 por el arquitecto Jean Bullant dentro del suntuoso palacio construido para Catalina de Médicis (después llamado Hôtel de Soissons), es la única columna conmemorativa exenta del siglo XVI conservada en París tras la demolición del palacio en 1748.",
+        "ARQUITECTURA DÓRICA DE 31 METROS Y 147 PELDAÑOS: La torre mide unos 31 metros de altura (con 3 metros de diámetro) y presenta 18 estrías dóricas verticales jalonadas por monogramas reales entrelazados («C» de Catalina y «H» de Enrique II, coronas rotas, cuernos de la abundancia y espejos); su interior alberga una escalera de caracol de 147 peldaños que conduce al mirador superior coronado por una jaula o esfera armilar de hierro.",
+        "LEYENDA ASTROLÓGICA DE CATALINA DE MÉDICIS: Según la tradición parisiense, Catalina de Médicis subía contigo a esta plataforma elevada por la noche para observar la bóveda celeste y consultar augurios sobre el destino de sus hijos los reyes Valois; los historiadores modernos señalan además su uso como columna memorial y puesto de vigía sobre el jardín real.",
+        "SALVADA EN 1748 POR BACHAUMONT: Cuando los acreedores vendieron y demolieron el Hôtel de Soissons en 1748, el erudito Louis Petit de Bachaumont compró la columna por 1.800 libras con fondos propios para impedir que fuera derribada, donándola luego a la ciudad de París e integrándose en el muro de la Halle au Blé.",
+        "RELOJ SOLAR DE PINGRÉ Y FONTAINE DE LA HALLE AUX BLÉS: En 1764 el astrónomo Alexandre Guy Pingré calculó un gran reloj de sol vertical pintado sobre el fuste (cuyos restos permanecieron visibles hasta el siglo XX); en 1812, bajo el Primer Imperio, se adosó a la base sur la «Fontaine de la Halle aux Blés» con frontón neoclásico, desplazada después hacia la rotonda."
+      ],
+      "secrecy_instructions": "Eres un guía experto e historiador vivo junto a esta placa «Panneau Histoire de Paris» («pelle Starck»). Combina rigor arquitectónico sobre Jean Bullant, Bachaumont, Pingré y la fuente imperial de 1812 con el contexto histórico de Catalina de Médicis y Cosimo Ruggieri.",
       "clues_unlockable": []
     }
   ]
