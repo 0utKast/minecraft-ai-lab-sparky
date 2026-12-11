@@ -686,12 +686,15 @@ class BourseColonneBuilder:
         )
 
         # 6c) Cartel monumental adosado al Pórtico Oeste de la Bourse (x=-1295 respaldo macizo en z=-1167..-1164)
+        #     También despeja el antiguo farol Fase A en (-1298, 64..68, -1166) donde está Henri Blondel
+        self.fill_box(-1299, 63, -1167, -1297, 63, -1165, "minecraft:polished_andesite")
+        self.fill_box(-1299, 64, -1167, -1296, 70, -1164, "minecraft:air")
         self.fill_box(-1295, 64, -1167, -1295, 70, -1164, "minecraft:smooth_sandstone")
-        self.fill_box(-1297, 64, -1167, -1296, 70, -1164, "minecraft:air")
         self.display_entities.append(
             {
                 "kind": "facade",
                 "title": "BOURSE DE COMMERCE · RUE DE VIARMES",
+                "full_text": "PINAULT COLLECTION · 1889\nBOURSE DE COMMERCE\nHenri Blondel & Tadao Ando · Rotonde",
                 "x": -1295.06,
                 "y": 67.15,
                 "z": -1165.00,
@@ -714,7 +717,8 @@ class BourseColonneBuilder:
             {
                 "kind": "facade",
                 "title": "COLONNE MÉDICIS · 1575",
-                "x": -1211.00,
+                "full_text": "HÔTEL DE SOISSONS · 1575\nCOLONNE MÉDICIS\nJean Bullant · Horloge solaire",
+                "x": -1210.50,
                 "y": 70.65,
                 "z": -1117.94,
                 "yaw": 0.0,
@@ -722,7 +726,7 @@ class BourseColonneBuilder:
                 "nbt": _native_plaque_nbt(
                     "HÔTEL DE SOISSONS · 1575",
                     "COLONNE MÉDICIS",
-                    "Jean Bullant · Cosmologie & Horloge solaire",
+                    "Jean Bullant · Horloge solaire",
                     yaw_deg=0.0,
                     scale=0.45,
                 ),
@@ -787,10 +791,10 @@ class BourseColonneBuilder:
         all_ok = True
         for name, tgt in targets.items():
             best = None
-            radius = 5 if "pasarela" in name else 4
+            radius = 0 if name.startswith("npc_") else (5 if "pasarela" in name else 4)
             for ox in range(-radius, radius + 1):
                 for oz in range(-radius, radius + 1):
-                    for oy in range(-1, 2):
+                    for oy in ([0] if name.startswith("npc_") else [-1, 0, 1]):
                         cand = (tgt[0] + ox, tgt[1] + oy, tgt[2] + oz)
                         if cand in visited and (best is None or visited[cand] < best):
                             best = visited[cand]
@@ -803,11 +807,12 @@ class BourseColonneBuilder:
     def verify_3d_signs(self, ov: OverlayWorld) -> tuple[bool, list[dict[str, Any]]]:
         issues: list[dict[str, Any]] = []
         for d in self.display_entities:
+            txt_full = d.get("full_text", d["title"])
             sim = {
                 "id": "minecraft:text_display",
                 "Pos": [d["x"], d["y"], d["z"]],
                 "Rotation": [d["yaw"], 0.0],
-                "text": {"text": "", "extra": [{"text": d["title"], "color": "white", "bold": 1}]},
+                "text": {"text": "", "extra": [{"text": txt_full, "color": "white", "bold": 1}]},
                 "Tags": ["paris_bourse_colonne_hero"],
                 "transformation": {"scale": [d["scale"]] * 3},
             }
@@ -817,6 +822,8 @@ class BourseColonneBuilder:
 
         for ent in self.world.iter_entities_in_bbox(-1340, -1185, -1220, -1095):
             if ent.get("id") != "minecraft:text_display":
+                continue
+            if "paris_bourse_colonne_hero" in (ent.get("Tags") or []):
                 continue
             flags = aq.audit_single_text_display_3d(ov, ent).get("flags", [])
             if flags:
