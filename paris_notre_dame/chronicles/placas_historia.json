@@ -550,8 +550,8 @@
         "place de l'ecole",
         "place de l'école",
         "bralle",
-        "fontaine",
-        "fuente",
+        "fontaine de bralle",
+        "fontaine ecole",
         "escuela",
         "arbre-sec",
         "arbre sec",
@@ -598,12 +598,11 @@
         "saint-éloi",
         "chapelle",
         "capilla",
-        "orfevres",
-        "orfèvres",
         "orfebres",
         "joyeros",
         "guillaume",
         "rue des orfevres",
+        "rue des orfèvres",
         "philbert de l'orme"
       ],
       "knowledge_dossier": [
@@ -891,8 +890,6 @@
       "aliases": [
         "innocents",
         "fontaine des innocents",
-        "fontaine",
-        "fuente",
         "goujon",
         "jean goujon",
         "lescot",

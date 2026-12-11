@@ -792,19 +792,45 @@ public final class ParisChroniclesManager {
 			return;
 		}
 		NpcDef matched = null;
+		// Pasada 1: coincidencia exacta por id, titulo de placa o alias
 		for (NpcDef def : this.chronicle.npcs()) {
-			if (normalize(def.id()).equals(q) || normalize(def.displayName()).contains(q) || normalize(def.roleTitle()).contains(q)) {
+			if (normalize(def.id()).equals(q) || normalize(def.plaqueTitle()).equals(q)) {
 				matched = def;
 				break;
 			}
 			for (String alias : def.aliases()) {
-				if (normalize(alias).contains(q) || q.contains(normalize(alias))) {
+				if (normalize(alias).equals(q)) {
 					matched = def;
 					break;
 				}
 			}
 			if (matched != null) {
 				break;
+			}
+		}
+		// Pasada 2: subcadena directa en id, titulo de placa, nombre o rol
+		if (matched == null) {
+			for (NpcDef def : this.chronicle.npcs()) {
+				if (normalize(def.id()).contains(q)
+					|| normalize(def.plaqueTitle()).contains(q)
+					|| normalize(def.displayName()).contains(q)
+					|| normalize(def.roleTitle()).contains(q)) {
+					matched = def;
+					break;
+				}
+			}
+		}
+		// Pasada 3: alias por subcadena priorizando el alias mas largo
+		if (matched == null) {
+			int bestAliasLen = -1;
+			for (NpcDef def : this.chronicle.npcs()) {
+				for (String alias : def.aliases()) {
+					String na = normalize(alias);
+					if (!na.isBlank() && (na.contains(q) || q.contains(na)) && na.length() > bestAliasLen) {
+						bestAliasLen = na.length();
+						matched = def;
+					}
+				}
 			}
 		}
 		StageTarget t = matched != null ? targetForStage(matched.id()) : null;
