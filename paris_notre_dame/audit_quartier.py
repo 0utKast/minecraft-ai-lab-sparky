@@ -1263,6 +1263,8 @@ def run_audit(quartier_code: int, overworld_dir: Path, save_dossier: bool, rende
         "colonne_astrologique",
         "fontaine_innocents",
         "saint_leu_saint_gilles",
+        "rue_saint_honore",
+        "rue_ferronnerie",
     }
     for pa in plaques_audit:
         prev = prev_manual.get(str(pa["title"]), {})
