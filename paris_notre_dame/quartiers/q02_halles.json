@@ -2,7 +2,7 @@
   "quartier_code": 2,
   "quartier_name": "Halles",
   "arrondissement": "1er ARR.",
-  "audited_at": "2026-12-11T02:30:54",
+  "audited_at": "2026-12-11T02:44:08",
   "overworld_dir": "C:\\Users\\educa\\AppData\\Roaming\\PrismLauncher\\instances\\Minecraft 26.3\\minecraft\\saves\\Paris_monumental\\dimensions\\minecraft\\overworld",
   "bounds_mc": {
     "min_x": -1618.1,
@@ -19,8 +19,8 @@
     "built_chunks": 3708,
     "built_chunks_pct": 100.0,
     "breakdown": {
-      "street_plaza": 25626,
-      "building": 30069,
+      "street_plaza": 25507,
+      "building": 30188,
       "park": 860,
       "park_lawn": 1299,
       "water": 58
@@ -28,8 +28,8 @@
   },
   "unbuilt_clusters": [],
   "signs_and_entities_audit": {
-    "total_text_displays": 133,
-    "ok_text_displays": 133,
+    "total_text_displays": 140,
+    "ok_text_displays": 140,
     "issues_3d_count": 0,
     "clipped_count": 0,
     "front_occluded_count": 0,
@@ -40,7 +40,7 @@
     "sign_issues_3d": [],
     "embedded_signs": [],
     "floating_signs": [],
-    "villager_count": 10
+    "villager_count": 12
   },
   "proximity_warnings": [],
   "licenses_section_ok": true,
@@ -447,23 +447,50 @@
         -1452.3
       ],
       "wiki_fr": "Groupe Caisse d'épargne",
-      "catalog_id": null,
+      "catalog_id": "caisse_epargne",
       "pelle_starck": {
-        "present": false
+        "present": true,
+        "pos": [
+          -1395,
+          64,
+          -1447
+        ],
+        "ground_block": "minecraft:polished_andesite",
+        "ground_solid": true,
+        "post_blocks": [
+          "minecraft:deepslate_brick_wall",
+          "minecraft:iron_bars",
+          "minecraft:deepslate_brick_wall"
+        ],
+        "structure_built": true,
+        "clear_sides": 4,
+        "ok": true
       },
       "npc": {
-        "configured": false,
-        "spawned": false
+        "configured": true,
+        "spawned": true,
+        "name": "Benjamin Delessert",
+        "pos": [
+          -1394.5,
+          64.0,
+          -1444.5
+        ],
+        "distance_from_target": 0.0,
+        "ground_block": "minecraft:polished_andesite",
+        "ground_solid": true,
+        "space_clear": true,
+        "raw_json_name": false,
+        "ok": true
       },
       "media": {
-        "in_catalog": false,
-        "photos": 0,
-        "videos": 0,
-        "valid_videos": 0,
+        "in_catalog": true,
+        "photos": 6,
+        "videos": 1,
+        "valid_videos": 1,
         "issues": [],
-        "ok": false
+        "ok": true
       },
-      "hero_3d_status": "pending",
+      "hero_3d_status": "complete",
       "aprobada_usuario": false
     },
     {
@@ -476,23 +503,50 @@
         -1053.7
       ],
       "wiki_fr": "Galerie Véro-Dodat",
-      "catalog_id": null,
+      "catalog_id": "galerie_vero_dodat",
       "pelle_starck": {
-        "present": false
+        "present": true,
+        "pos": [
+          -1565,
+          64,
+          -1058
+        ],
+        "ground_block": "minecraft:smooth_sandstone",
+        "ground_solid": true,
+        "post_blocks": [
+          "minecraft:deepslate_brick_wall",
+          "minecraft:iron_bars",
+          "minecraft:deepslate_brick_wall"
+        ],
+        "structure_built": true,
+        "clear_sides": 4,
+        "ok": true
       },
       "npc": {
-        "configured": false,
-        "spawned": false
+        "configured": true,
+        "spawned": true,
+        "name": "Benoît Véro",
+        "pos": [
+          -1564.5,
+          64.0,
+          -1056.5
+        ],
+        "distance_from_target": 0.0,
+        "ground_block": "minecraft:polished_andesite",
+        "ground_solid": true,
+        "space_clear": true,
+        "raw_json_name": false,
+        "ok": true
       },
       "media": {
-        "in_catalog": false,
-        "photos": 0,
-        "videos": 0,
-        "valid_videos": 0,
+        "in_catalog": true,
+        "photos": 6,
+        "videos": 1,
+        "valid_videos": 1,
         "issues": [],
-        "ok": false
+        "ok": true
       },
-      "hero_3d_status": "pending",
+      "hero_3d_status": "complete",
       "aprobada_usuario": false
     },
     {
@@ -561,23 +615,50 @@
         -895.1
       ],
       "wiki_fr": "Temple protestant de l'Oratoire du Louvre",
-      "catalog_id": null,
+      "catalog_id": "oratoire_du_louvre",
       "pelle_starck": {
-        "present": false
+        "present": true,
+        "pos": [
+          -1460,
+          64,
+          -897
+        ],
+        "ground_block": "minecraft:smooth_sandstone",
+        "ground_solid": true,
+        "post_blocks": [
+          "minecraft:deepslate_brick_wall",
+          "minecraft:iron_bars",
+          "minecraft:deepslate_brick_wall"
+        ],
+        "structure_built": true,
+        "clear_sides": 4,
+        "ok": true
       },
       "npc": {
-        "configured": false,
-        "spawned": false
+        "configured": true,
+        "spawned": true,
+        "name": "Pasteur Paul-Henri Marron",
+        "pos": [
+          -1457.5,
+          64.0,
+          -897.5
+        ],
+        "distance_from_target": 0.0,
+        "ground_block": "minecraft:polished_andesite",
+        "ground_solid": true,
+        "space_clear": true,
+        "raw_json_name": false,
+        "ok": true
       },
       "media": {
-        "in_catalog": false,
-        "photos": 0,
-        "videos": 0,
-        "valid_videos": 0,
+        "in_catalog": true,
+        "photos": 6,
+        "videos": 1,
+        "valid_videos": 1,
         "issues": [],
-        "ok": false
+        "ok": true
       },
-      "hero_3d_status": "pending",
+      "hero_3d_status": "complete",
       "aprobada_usuario": false
     }
   ]
