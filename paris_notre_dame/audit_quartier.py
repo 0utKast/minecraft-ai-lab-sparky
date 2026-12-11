@@ -1268,6 +1268,13 @@ def run_audit(quartier_code: int, overworld_dir: Path, save_dossier: bool, rende
         "caisse_epargne",
         "galerie_vero_dodat",
         "oratoire_du_louvre",
+        "hospice_quinze_vingts",
+        "banque_de_france",
+        "hotel_lully",
+        "porte_saint_honore",
+        "eglise_saint_roch",
+        "mort_de_moliere",
+        "olympe_de_gouges",
     }
     for pa in plaques_audit:
         prev = prev_manual.get(str(pa["title"]), {})

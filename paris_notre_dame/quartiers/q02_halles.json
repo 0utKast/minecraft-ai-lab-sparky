@@ -491,7 +491,7 @@
         "ok": true
       },
       "hero_3d_status": "complete",
-      "aprobada_usuario": false
+      "aprobada_usuario": true
     },
     {
       "index": 9,
@@ -547,7 +547,7 @@
         "ok": true
       },
       "hero_3d_status": "complete",
-      "aprobada_usuario": false
+      "aprobada_usuario": true
     },
     {
       "index": 10,
@@ -659,7 +659,7 @@
         "ok": true
       },
       "hero_3d_status": "complete",
-      "aprobada_usuario": false
+      "aprobada_usuario": true
     }
   ]
 }
