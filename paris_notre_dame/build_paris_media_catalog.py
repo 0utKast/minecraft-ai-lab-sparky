@@ -1354,6 +1354,97 @@ PLAQUE_SPECS: list[dict[str, Any]] = [
             },
         ],
     },
+    {
+        "id": "fontaine_innocents",
+        "title": "Fontaine des Innocents",
+        "arr": "1er ARR.",
+        "location": "Place Joachim-du-Bellay / Angle rue Saint-Denis et rue Berger",
+        "pelle_pos": [-522, 64, -1101],
+        "youtube_url": "https://www.youtube.com/results?search_query=Fontaine+des+Innocents+Paris+histoire+4K",
+        "items": [
+            {
+                "type": "image",
+                "file_out": "photo_01_panneau.png",
+                "source": {
+                    "file": "Panneau Fontaine des Innocents.jpg",
+                    "fallback_file": "Elévation de la fontaine des Innocents, face à la rue Saint-Denis en 1787, actuel 1er arrondissement. D.410.jpg",
+                },
+                "title": "Placa oficial real «Fontaine des Innocents» (1er ARR.)",
+                "caption": "Pelle Starck situada en el ángulo de Rue Saint-Denis y Rue Berger junto al solar original donde en 1549 se erigió la fuente para la entrada de Enrique II.",
+                "url": "https://www.youtube.com/results?search_query=Panneau+Fontaine+des+Innocents+Paris",
+            },
+            {
+                "type": "image",
+                "file_out": "photo_02_fontaine_place.png",
+                "source": {
+                    "file": "Fontaine des Innocents in Paris, 1 May 2016.jpg",
+                    "fallback_file": "Paris 1er Fontaine des Innocents 602.jpg",
+                },
+                "title": "La Fontaine des Innocents en el centro de la Place Joachim-du-Bellay",
+                "caption": "Única fuente monumental del Renacimiento parisiense conservada en pie, reconstruida como pabellón cuadrangular aislado en 1788 sobre el antiguo cementerio.",
+                "url": "https://www.youtube.com/results?search_query=Place+Joachim+du+Bellay+Fontaine+des+Innocents",
+            },
+            {
+                "type": "image",
+                "file_out": "photo_03_pavillon_cascade.png",
+                "source": {
+                    "file": "Fontaine des Innocents, Paris 28 May 2017 001.jpg",
+                    "fallback_file": "Paris 1er Fontaine des Innocents 603.jpg",
+                },
+                "title": "Arcos corintios, frontones y pirámide de pilas de Davioud (1860)",
+                "caption": "Alzado clásico diseñado por Pierre Lescot y ampliado por Augustin Pajou y Gabriel Davioud con seis pilas escalonadas y leones surtidores de agua.",
+                "url": "https://www.youtube.com/results?search_query=Fontaine+des+Innocents+Pierre+Lescot",
+            },
+            {
+                "type": "image",
+                "file_out": "photo_04_nymphes_goujon.png",
+                "source": {
+                    "file": "Nymphe et Triton entourés de deux petits génies - Jean Goujon - Musée du Louvre Sculptures MR 1738 ; N 15105 ; MR 1737.jpg",
+                    "fallback_file": "Bas-relief de la fontaine des Innocents sculpté par Jean Goujon, D.12659.jpg",
+                },
+                "title": "Ninfas y tritones — Bajorrelieves originales de Jean Goujon (Louvre)",
+                "caption": "Obra maestra del manierismo francés hacia 1549 célebre por sus paños mojados («draperie mouillée») que parecen adherirse al mármol con el agua.",
+                "url": "https://www.youtube.com/results?search_query=Jean+Goujon+nymphes+Fontaine+des+Innocents",
+            },
+            {
+                "type": "image",
+                "file_out": "photo_05_fontaine_1787.png",
+                "source": {
+                    "file": "Vues de Paris. La halle et la fontaine des Innocens. sic, Paris Musées 20230619132611.jpg",
+                    "fallback_file": "Elévation de la fontaine des Innocents, face à la rue Saint-Denis en 1787, actuel 1er arrondissement. D.410.jpg",
+                },
+                "title": "El mercado de Les Halles y la fuente trasladada (siglo XVIII–XIX)",
+                "caption": "Estampa de época (Paris Musées) tras el cierre del Cimetière des Innocents y la transformación de la explanada en plaza-mercado abierta.",
+                "url": "https://www.youtube.com/results?search_query=Fontaine+des+Innocents+1788+Pajou",
+            },
+            {
+                "type": "image",
+                "file_out": "photo_06_cimetiere_innocents.png",
+                "source": {
+                    "file": "Cimetière des Innocents. Vue des charniers Cimetière des Innocents. Paris Musées 20230619081430.jpg",
+                    "fallback_file": "Cimetière des Innocents. Paris Musées 20230617231738.jpg",
+                },
+                "title": "El desaparecido Cimetière des Innocents y sus osarios medievales",
+                "caption": "Durante seis siglos fue el mayor cementerio parroquial de París hasta su clausura sanitaria en 1780–1786 y traslado de restos a las Catacumbas.",
+                "url": "https://www.youtube.com/results?search_query=Cimetiere+des+Innocents+Paris+Catacombes",
+            },
+            {
+                "type": "photo_pan_clip",
+                "dir_out": "clip_01_fontaine_innocents_tour",
+                "sources": [
+                    "photo_02_fontaine_place.png",
+                    "photo_03_pavillon_cascade.png",
+                    "photo_04_nymphes_goujon.png",
+                    "photo_05_fontaine_1787.png",
+                ],
+                "fps": 10,
+                "pan_credit": "Wikimedia Commons · Clip panorámico sobre la Fontaine des Innocents (Place Joachim-du-Bellay, ninfas de Jean Goujon y mercado antiguo)",
+                "title": "🎬 Recorrido visual: la Fontaine des Innocents y las ninfas de Jean Goujon",
+                "caption": "Clip panorámico en HD por la Place Joachim-du-Bellay, el pabellón renacentista de Pierre Lescot, los bajorrelieves de Goujon y el antiguo mercado.",
+                "url": "https://www.youtube.com/results?search_query=Fontaine+des+Innocents+Les+Halles+Paris+4K",
+            },
+        ],
+    },
 ]
 
 
